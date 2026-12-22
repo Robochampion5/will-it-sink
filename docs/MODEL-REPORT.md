@@ -1,0 +1,109 @@
+# Flood model report
+
+**Result: our model did not beat a simple rain cutoff, so the app doesn't use it.** The app uses a plain table of past
+days instead.
+
+We trained a small model to answer one question: from the rain forecast, will at least one main road in Bangkok flood
+that day? To earn a place in the app, it had to catch more flood days than simply picking the rainiest days.
+
+## The test
+
+We ran it once, on 1 January to 2 October 2026: 272 days, 46 of them with a flood. The model and its alert level were
+published before we opened the 2026 results.
+
+| Alert when | Alert days | Flood days caught | Missed | False alarms |
+|---|---|---|---|---|
+| Forecast is 20 mm or more, or the model says so | 50 | 21 | 25 | 29 |
+| Forecast is among the 50 highest (plain rain cutoff) | 50 | 21 | 25 | 29 |
+| Forecast is 20 mm or more | 8 | 4 | 42 | 4 |
+
+It was a tie. The rule was "more", so the model lost. We didn't change it and try again.
+
+All three miss more than half of the flood days. That is why the app shows "At risk" on dry days too.
+
+## Were its percentages right?
+
+They were too low. This is 2026:
+
+| The model said | Days | Average it said | What happened |
+|---|---|---|---|
+| Under 10% | 166 | 3% | 7% |
+| 10 to 25% | 66 | 16% | 23% |
+| 25 to 50% | 37 | 35% | 46% |
+| 50% or more | 3 | 56% | 67% |
+
+We also compared them with a rain table made from the same training years (lower is better):
+
+| Log loss | 2025 | 2026 |
+|---|---|---|
+| Model | 0.410 | 0.386 |
+| Rain table from 2022 to 2024 | 0.402 | 0.399 |
+
+The model was slightly worse in 2025 and slightly better in 2026. Before the test, we decided that the percentage on
+screen would come from the rain table either way, and we kept to that.
+
+## How we built it
+
+- **Input:** forecast rain only, never measured rain. The day's total, its peak hour, how much falls after noon, the number of
+  rainy hours, the forecast for the day before, and the time of year.
+- **Answer:** did any main road flood that day, in the city's records?
+- **Learning:** 2022 to 2024, 1,095 days, 127 with a flood.
+- **Choosing:** we tried 19 settings on 2025 (15 logistic regressions and 4 small decision trees) and kept the best one, a
+  logistic regression. Rain alone scored almost the same: 0.4100 against 0.4096.
+- **Alert level:** the lowest chance at which at least half of the 2025 days at or above it had a flood. That was 0.2185, with
+  exactly 32 of 64 days, so one flood fewer would have moved it.
+
+On 2025 it caught 34 of 70 flood days, against 32 for the rain cutoff. That looked like a small lead, but 2025 was also the
+year we used to choose it. The lead was gone in 2026.
+
+## The days we used
+
+| Year | Days used | With a flood |
+|---|---|---|
+| 2022 | 364 | 43 |
+| 2023 | 365 | 40 |
+| 2024 | 366 | 44 |
+| 2025 | 365 | 70 |
+| 2026, to 2 October | 272 | 46 |
+
+- Days after 2 October 2026, the last flood record, are left out. We don't know what happened on them.
+- One report covers 25 to 27 September 2026 without saying which day. All three days are left out, not counted as dry.
+- 1 January 2022 is left out, because the model needs the day before.
+- A day with no flood record counts as dry. It really means "no flood recorded".
+
+The published table has 1,733 days and 243 flood days. We have 1,732 and 243. The one missing day is 1 January 2022. Days in each
+rain band differ a little, probably because the forecasts were downloaded differently. We couldn't confirm why:
+
+| Forecast rain | Our days (with a flood) | Published table |
+|---|---|---|
+| Under 1 mm | 763 (15) | 734 (9) |
+| 1 to under 5 mm | 413 (52) | 396 (47) |
+| 5 to under 10 mm | 272 (59) | 298 (64) |
+| 10 to under 20 mm | 195 (70) | 220 (77) |
+| 20 mm or more | 89 (47) | 85 (46) |
+
+## What to keep in mind
+
+- **Real forecasts are older.** The saved forecasts join the first hours of many forecast runs, so they are fresher than what a
+  driver sees for tomorrow. Results for tomorrow are probably worse. We didn't test that properly.
+- **The app looks at two days** and uses the wetter one. The test looked at one day at a time.
+- **A hint of 2026:** an early run printed counts from which rough 2026 totals could be worked out. The model had already been
+  picked, and it didn't change afterwards.
+- The weather models behind the forecasts changed over the years, and 2025 had many more flood days than the years before.
+
+## What the app does instead
+
+One line in the rain panel, from the published table: how often a main road somewhere in Bangkok flooded on days with a forecast like
+this. It is for the whole city, not one street, and it never changes the answer.
+
+## Check it yourself
+
+```bash
+python3 scripts/train_outlook.py                # trains again and gives the same model
+python3 -m unittest discover scripts            # tests
+```
+
+The model is in `data/outlook-model.json` and the test result in `data/outlook-final-test.json`. The script refuses to run the
+2026 test again while that result exists.
+
+Forecasts: Open-Meteo.com. Floods: ThaiFloodRisk.com, from the Bangkok Metropolitan Administration. Both CC BY 4.0.

@@ -1,0 +1,109 @@
+{
+  "testYear": 2026,
+  "firstDay": "2026-01-01",
+  "lastDay": "2026-10-02",
+  "days": 272,
+  "floodDays": 46,
+  "model": {
+    "alertDays": 50,
+    "caught": 21,
+    "missed": 25,
+    "falseAlarms": 29
+  },
+  "rainCutoff": {
+    "alertDays": 50,
+    "caught": 21,
+    "missed": 25,
+    "falseAlarms": 29
+  },
+  "rain20mm": {
+    "alertDays": 8,
+    "caught": 4,
+    "missed": 42,
+    "falseAlarms": 4
+  },
+  "modelWins": false,
+  "scoreModel": {
+    "logLoss": 0.3855,
+    "brier": 0.1204
+  },
+  "scorePublishedTableWhichIncludesThisYear": {
+    "logLoss": 0.397,
+    "brier": 0.1219
+  },
+  "scoreRainTableFromTrainYears": {
+    "logLoss": 0.3994,
+    "brier": 0.1239
+  },
+  "calibration": [
+    {
+      "from": 0,
+      "to": 0.1,
+      "days": 166,
+      "floodDays": 12,
+      "predicted": 0.034,
+      "actual": 0.072
+    },
+    {
+      "from": 0.1,
+      "to": 0.25,
+      "days": 66,
+      "floodDays": 15,
+      "predicted": 0.163,
+      "actual": 0.227
+    },
+    {
+      "from": 0.25,
+      "to": 0.5,
+      "days": 37,
+      "floodDays": 17,
+      "predicted": 0.351,
+      "actual": 0.459
+    },
+    {
+      "from": 0.5,
+      "to": 1,
+      "days": 3,
+      "floodDays": 2,
+      "predicted": 0.562,
+      "actual": 0.667
+    }
+  ],
+  "allYearsByForecastRain": [
+    {
+      "fromMm": 0.0,
+      "days": 763,
+      "floodDays": 15,
+      "tableDays": 734,
+      "tableFloodDays": 9
+    },
+    {
+      "fromMm": 1.0,
+      "days": 413,
+      "floodDays": 52,
+      "tableDays": 396,
+      "tableFloodDays": 47
+    },
+    {
+      "fromMm": 5.0,
+      "days": 272,
+      "floodDays": 59,
+      "tableDays": 298,
+      "tableFloodDays": 64
+    },
+    {
+      "fromMm": 10.0,
+      "days": 195,
+      "floodDays": 70,
+      "tableDays": 220,
+      "tableFloodDays": 77
+    },
+    {
+      "fromMm": 20.0,
+      "days": 89,
+      "floodDays": 47,
+      "tableDays": 85,
+      "tableFloodDays": 46
+    }
+  ]
+}

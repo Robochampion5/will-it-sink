@@ -13,7 +13,7 @@ The model wins only if it catches more flood days than the same number of rainie
 Needs only the Python standard library.
 
 Run: python3 scripts/train_outlook.py
-Writes: public/data/outlook-model.json
+Writes: data/outlook-model.json
 Then once: python3 scripts/train_outlook.py --final-test
 Writes: data/outlook-final-test.json
 """
@@ -29,7 +29,7 @@ from build_roads import read_csv
 from fetch_forecast_rain import HOURS, OUT as RAIN
 
 ODDS = ROOT / "data/raw/bangkok-flood-odds-by-forecast-rain.csv"
-MODEL = ROOT / "public/data/outlook-model.json"
+MODEL = ROOT / "data/outlook-model.json"
 RESULT = ROOT / "data/outlook-final-test.json"
 TRAIN_YEARS, TUNE_YEAR, TEST_YEAR = (2022, 2023, 2024), 2025, 2026
 HEAVY_MM = 20
