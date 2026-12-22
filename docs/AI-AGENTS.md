@@ -44,3 +44,4 @@ each had one job.
 | 22 Dec | reviewer | Tried to break the finished screen | Found that "Stay away" vanished if you changed the kind of spot before choosing a car. Also found that only 3 of 16 deliberate mistakes failed a test. Fixed, and now all 16 do |
 | 22 Dec | reviewer | Tried to break the map | Found errors when the map closed during a zoom, and that a tap zoomed the map back out. Both fixed |
 | 22 Dec | reviewer | Checked everything together, with 2.2 million combinations and random clicks in a browser | "Stay away" always held. Found that a garage height typed for one road stayed for the next, and could say Safe for a garage nobody measured. Fixed |
+| 22 Dec | reviewer | Checked the map on all 185 roads at six screen widths, with about 2,200 taps, zooms and drags | The pin and all three numbers could always be seen. Found that no test would notice if the line from a moved number to its car park was missing. Added |

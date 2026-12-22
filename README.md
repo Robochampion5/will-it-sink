@@ -1,5 +1,7 @@
 # Will It Sink?
 
+**Try it: [will-it-sink.vercel.app](https://will-it-sink.vercel.app)**
+
 Checks your parking spot in Bangkok against past floods and tells you if your car is at risk.
 
 Pick your road, how you park and your car. You get one answer: **Safe**, **At risk** or **Remove now**, with higher
