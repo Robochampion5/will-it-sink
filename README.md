@@ -19,6 +19,7 @@ parking nearby. If water is already there, it tells you to stay away. First city
 - Every past flood on that road, and how many reached your car's height
 - Road not listed? Tap the map: our own model compares your spot with other places, using public flood reports
 - Rain for the next 7 days. Only today and tomorrow count towards the answer
+- A Share button. The link holds only your road, spot and car, so whoever opens it gets a fresh answer. Your pin is added only if you say so
 - How often a main road somewhere in Bangkok flooded on days with a forecast like that
 
 If water is already around the car, the map, car parks and directions all disappear. No car is worth going back for.

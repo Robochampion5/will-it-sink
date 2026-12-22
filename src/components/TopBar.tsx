@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import type { Spot } from '@/lib/result'
 import { SITE_NAME } from '@/lib/site'
 import type { Car, ParkingType, RoadRecord } from '@/lib/types'
@@ -9,7 +10,15 @@ import { RoadPicker } from './RoadPicker'
 
 const SPOTS: [ParkingType, string][] = [['street', 'Street'], ['basement', 'Basement'], ['upper', 'Upper floor']]
 
-export function TopBar({ roads, cars, spot, onChange }: { roads: RoadRecord[]; cars: Car[]; spot: Spot; onChange: (spot: Spot) => void }) {
+export function TopBar({ roads, cars, spot, onChange, onPickCar, onForget }: {
+  roads: RoadRecord[]
+  cars: Car[]
+  spot: Spot
+  onChange: (spot: Spot) => void
+  onPickCar?: (car: Spot['car']) => void // also when it is the car already shown
+  onForget?: (() => void) | null // given only while a car is remembered
+}) {
+  const carField = useRef<HTMLDivElement>(null)
   const change = (part: Partial<Spot>) => onChange({ ...spot, ...part })
 
   return (
@@ -37,7 +46,28 @@ export function TopBar({ roads, cars, spot, onChange }: { roads: RoadRecord[]; c
               onChange={(garageHeight) => change({ garageHeight })}
             />
           ) : (
-            <CarPicker cars={cars} car={spot.car} onSelect={(car) => change({ car })} />
+            <div className="car" ref={carField}>
+              <CarPicker
+                cars={cars}
+                car={spot.car}
+                onSelect={(car) => {
+                  onPickCar?.(car)
+                  change({ car })
+                }}
+              />
+              {onForget && (
+                <button
+                  type="button"
+                  className="forget"
+                  onClick={() => {
+                    onForget()
+                    carField.current?.querySelector('input')?.focus() // this button goes away
+                  }}
+                >
+                  Forget my car
+                </button>
+              )}
+            </div>
           )}
           {spot.parking === 'street' && spot.car === 'unlisted' && (
             <HeightBox label="How high is its underside? (cm)" kind="car" value={spot.carHeight} onChange={(carHeight) => change({ carHeight })} />

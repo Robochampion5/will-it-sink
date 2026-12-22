@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { DISCLAIMER, type Result } from '@/lib/result'
 import type { ParkingType, Status } from '@/lib/types'
 
@@ -11,11 +12,12 @@ const icons: Record<Status, string> = {
 // A height prompt is not a verdict, so it gets a measuring arrow instead of the question mark.
 const MEASURE = 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'
 
-export function StatusCard({ result, parking, waterPresent, onWaterChange }: {
+export function StatusCard({ result, parking, waterPresent, onWaterChange, children }: {
   result: Result
   parking: ParkingType
   waterPresent: boolean
   onWaterChange: (waterPresent: boolean) => void
+  children?: ReactNode
 }) {
   const { status, title, reason, details, needsHeight } = result
   return (
@@ -35,6 +37,7 @@ export function StatusCard({ result, parking, waterPresent, onWaterChange }: {
         <span>{parking === 'basement' ? 'Water is already on the road or ramp' : 'Water is already around my car'}</span>
       </label>
       <p className="fine">{DISCLAIMER}</p>
+      {children}
     </div>
   )
 }

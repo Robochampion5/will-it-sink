@@ -5,6 +5,7 @@ import { loadParking, loadRoads } from '@/lib/data'
 import type { Forecast } from '@/lib/forecast'
 import { findSafeParking } from '@/lib/parking'
 import { Checker } from './Checker'
+import '../../tests/jsdomStorage'
 
 type Pin = { lat: number; lon: number }
 type MapProps = { road: unknown; pin: Pin | null; places: { id: string }[]; onPinChange: (pin: Pin) => void }
@@ -51,6 +52,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  localStorage.clear() // a car picked in one test must not be preselected in the next
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()

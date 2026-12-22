@@ -57,3 +57,5 @@ each had one job.
 | 23 Dec | core-builder | Connected the level to the rules and read the data file in the browser | All 98,057 squares read the same in the app as in Python |
 | 23 Dec | reviewer | Compared 3.3 million answers before and after | Only the intended answers changed. Found a sentence that wasn't true outside Bangkok, a wrong claim in the report, and a level that wasn't read out. All fixed |
 | 23 Dec | ui-builder | Built the panel for unlisted roads | It is read out by screen readers after a tap, and disappears when water is there |
+| 23 Dec | test-writer, core-builder, ui-builder | Built the Share link and "Forget my car", tests first | A link only opens if the app would write exactly the same link again |
+| 23 Dec | reviewer | Attacked the links with junk, code and 100,000 repeated values | None got through. Found that the wrong car could stay remembered, and that no test would notice a link unticking a warning. Both fixed |

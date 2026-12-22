@@ -39,7 +39,7 @@ export function Combobox<T>({ label, placeholder, selected, unlistedLabel, match
   }
   const choose = (choice: T | 'unlisted') => {
     close()
-    if (choice !== selected) onSelect(choice)
+    onSelect(choice)
   }
 
   return (

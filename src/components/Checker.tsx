@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { bangkokDate } from '@/lib/bangkokDate'
 import { loadCars, loadParking, loadRoads } from '@/lib/data'
 import type { Forecast } from '@/lib/forecast'
@@ -9,12 +9,15 @@ import { fetchForecast, needsRefresh } from '@/lib/forecastClient'
 import { fetchFloodReports, type FloodReports } from '@/lib/floodReports'
 import { drawingKey, placeText, roadsReachedText } from '@/lib/panels'
 import { findSafeParking } from '@/lib/parking'
+import { forgetCar, rememberCar, rememberedCar } from '@/lib/rememberCar'
 import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, MORE_LIKELY, type RainAnswer, type Spot } from '@/lib/result'
+import { readShare, shareHash } from '@/lib/share'
 import { FloodHistory } from './FloodHistory'
 import { MapBoundary } from './MapBoundary'
 import { PlaceReports } from './PlaceReports'
 import { RainPanel } from './RainPanel'
 import { SafeParkingList } from './SafeParkingList'
+import { Share } from './Share'
 import { SpotDrawing } from './SpotDrawing'
 import { StatusCard } from './StatusCard'
 import { TopBar } from './TopBar'
@@ -22,6 +25,7 @@ import { TopBar } from './TopBar'
 const roads = loadRoads()
 const cars = loadCars()
 const parking = loadParking()
+const noSubscribe = () => () => {}
 
 const MapView = dynamic(() => import('./MapView').then((m) => m.MapView), {
   ssr: false,
@@ -81,6 +85,30 @@ export function Checker() {
   const { forecast, rainAnswer, setRainAnswer } = useRain()
   const [mapBroken, setMapBroken] = useState(false)
   const answer = useRef<HTMLElement>(null)
+  // Read again on every render. false while prerendering.
+  const remembered = useSyncExternalStore(noSubscribe, () => rememberedCar(cars) !== null, () => false)
+
+  // A shared link and the remembered car are read after mount: the page is prerendered without them.
+  // Water and the warning are never touched here, so a link can't untick them.
+  useEffect(() => {
+    const openLink = () => {
+      if (!window.location.hash) return
+      const link = readShare(window.location.hash, roads, cars)
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      if (!link) return
+      // Not through change(): the link's garage height belongs to the link's road.
+      setSpot({ ...link.spot, car: link.spot.car ?? rememberedCar(cars) })
+      setMovedPin(link.pin)
+      setExample(false)
+    }
+    const car = rememberedCar(cars)
+    // Once, after mount: the prerendered page can't know the stored car.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSpot((now) => (now.car ? now : { ...now, car }))
+    openLink()
+    window.addEventListener('hashchange', openLink)
+    return () => window.removeEventListener('hashchange', openLink)
+  }, [])
 
   // The button that was pressed is gone, so the answer takes the focus.
   useEffect(() => {
@@ -97,6 +125,12 @@ export function Checker() {
     // The height belongs to the garage on the old road.
     const otherGarage = road !== null && next.road !== road
     setSpot(otherGarage ? { ...next, garageHeight: '' } : next)
+  }
+
+  const forget = () => {
+    forgetCar()
+    setExample(false)
+    setSpot((now) => ({ ...now, car: null }))
   }
 
   const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
@@ -118,11 +152,13 @@ export function Checker() {
   // Read out after a tap, unless the answer already says it.
   const spoken = result && movedPin && nearby && !result.reason.includes(MORE_LIKELY) ? [nearby.title, ...nearby.lines].join('. ').replaceAll('..', '.') : ''
   const showParking = result !== null && !stay
+  const link = shareHash(spot)
   const places = useMemo(() => (showParking && pin ? findSafeParking(pin, parking) : []), [showParking, pin])
 
   return (
     <>
-      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} />
+      {/* Only a car the driver picks is remembered, never the example's or a link's. */}
+      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} onPickCar={rememberCar} onForget={remembered ? forget : null} />
       <main>
         {/* Always on the page, so screen readers read out the first answer too. */}
         <p role="status" className="sr-only">
@@ -135,7 +171,9 @@ export function Checker() {
         {result ? (
           <>
             <section className="hero" ref={answer} tabIndex={-1} aria-label="Answer">
-              <StatusCard result={result} parking={spot.parking} waterPresent={waterPresent} onWaterChange={setWaterPresent} />
+              <StatusCard result={result} parking={spot.parking} waterPresent={waterPresent} onWaterChange={setWaterPresent}>
+                {!stay && link && <Share spot={spot} pin={movedPin} answer={`${result.title} ${result.reason}`} />}
+              </StatusCard>
               <SpotDrawing
                 parking={spot.parking}
                 body={car && car !== 'unlisted' ? car.body : 'sedan'}
