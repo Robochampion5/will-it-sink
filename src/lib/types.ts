@@ -6,6 +6,7 @@ export interface RoadRecord {
   id: string            // "bangkok-lak-si|แจ้งวัฒนะ"
   roadTh: string        // for matching and search only, never shown
   roadEn: string
+  searchNames: string[] // other names to find it by, some in Thai. Never shown
   districtSlug: string; districtEn: string
   floodDays: number; worstCm: number; medianCm: number;
   planWorstCm: number   // worst depth to plan for: with under 5 flood days, the worst on this road in any district

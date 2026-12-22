@@ -29,6 +29,11 @@ class RoadNames(unittest.TestCase):
         self.assertEqual(english_road("เอกมัย", "Soi Sukhumvit 63"), "Ekkamai")
         self.assertEqual(english_road("บางนา-ตราด", "Debaratna Road"), "Bang Na-Trat")
 
+    def test_merged_roads(self):
+        self.assertEqual(english_road("สุขุมวิท 21(อโศก)", "Asok Montri Road"), "Sukhumvit 21 (Asok)")
+        self.assertEqual(english_road("เพชรบุรี", "Phetchaburi"), "Phetchaburi")
+        self.assertEqual(english_road("อุดมสุข", "Udom Suk Road"), "Sukhumvit 103 (Udom Suk)")
+
     def test_no_name_is_made_up(self):
         self.assertIsNone(english_road("ไม่มีในรายการ", None))
         self.assertIsNone(english_road("ไม่มีในรายการ", "ถนนไทย"))

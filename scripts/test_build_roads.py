@@ -8,10 +8,10 @@ class BuildRoads(unittest.TestCase):
     """The numbers must hold for a fresh build and for the finished file on disk."""
 
     def check(self, roads):
-        self.assertEqual(len(roads), 189)
-        self.assertEqual(sum(r["floodDays"] for r in roads), 1372)
+        self.assertEqual(len(roads), 185)
+        self.assertEqual(sum(r["floodDays"] for r in roads), 1369)
         self.assertEqual(sum(r["floodDays"] >= 3 for r in roads), 105)
-        self.assertEqual(len({r["id"] for r in roads}), 189)
+        self.assertEqual(len({r["id"] for r in roads}), 185)
         self.assertTrue(all(r["worstCm"] >= r["medianCm"] > 0 for r in roads))
         self.assertTrue(all(13.4 < r["lat"] < 14.1 and 100.3 < r["lon"] < 101.0 for r in roads))
         for r in roads:
@@ -61,6 +61,10 @@ class BuildRoads(unittest.TestCase):
             ("bangkok-phaya-thai", "ประดิพัทธิ", "ประดิพัทธ์"),
             ("bangkok-sathorn", "เซนต์หลุยส์", "เซนหลุยส์"),
             ("bangkok-lak-si", "เเจ้งวัฒนะ", "แจ้งวัฒนะ"),
+            ("bangkok-watthana", "อโศกมนตรี", "สุขุมวิท 21(อโศก)"),
+            ("bangkok-huai-khwang", "เพชรบุรีตัดใหม่", "เพชรบุรี"),
+            ("bangkok-ratchathewi", "เพชรบุรีตัดใหม่", "เพชรบุรี"),
+            ("bangkok-bang-na", "สุขุมวิท 103", "อุดมสุข"),
         ]:
             self.assertNotIn(f"{slug}|{old}", roads)
             self.assertIn(f"{slug}|{new}", roads)
@@ -68,6 +72,18 @@ class BuildRoads(unittest.TestCase):
         self.assertEqual((merged["floodDays"], merged["worstCm"]), (10, 40))
         # Same words in another district: not on the list, so not merged.
         self.assertIn("bangkok-lat-phrao|เสนานิคม 1 ซอย 1", roads)
+
+    def test_old_names_still_find_the_road(self):
+        roads = {r["id"]: r for r in build()}
+        for road, old_names in [
+            ("bangkok-watthana|สุขุมวิท 21(อโศก)", ["Asok Montri", "อโศกมนตรี"]),
+            ("bangkok-huai-khwang|เพชรบุรี", ["New Phetchaburi", "เพชรบุรีตัดใหม่"]),
+            ("bangkok-prawet|อุดมสุข", ["Udom Suk", "สุขุมวิท 103"]),
+            ("bangkok-lak-si|แจ้งวัฒนะ", ["เเจ้งวัฒนะ"]),
+            ("bangkok-chatuchak|เสนานิคม", ["เสนานิคม 1 ซอย 1"]),
+            ("bangkok-watthana|สุขุมวิท", []),
+        ]:
+            self.assertEqual(roads[road]["searchNames"], old_names)
 
     def test_hotspots_order_by_days_then_depth_then_name(self):
         rows = [("d1", "ข", 10), ("d1", "ข", 20), ("d2", "ก", 30), ("d3", "ค", 5), ("d4", "ค", 5), ("d5", "ก2", 30)]

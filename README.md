@@ -21,14 +21,17 @@ We replayed past floods in date order, guessing each one using only the floods b
 
 | Past flood days on that road | Margin | Cases tested | Real flood was deeper than our guess |
 |---|---|---|---|
-| 3 or more | 10 cm | 947 | 5 |
-| 1 or 2 | 15 cm | 236 | 1 |
+| 3 or more | 10 cm | 950 | 5 |
+| 1 or 2 | 15 cm | 234 | 1 |
 
 If a road has fewer than 5 flood days, we have little to go on. So we plan for the deepest flood on any road with
 that name, in any district. We added this rule after looking at the results: one road had only four shallow floods
 in one district, but deeper ones next door. So this table is not a fresh test of that rule.
 
 Run it yourself: `python3 scripts/backtest_depth.py`
+
+Some streets are recorded under two names. We joined them first, so our counts differ a little from the source.
+The list is in `scripts/road_names.py`.
 
 ## How much the forecast helps
 
@@ -57,14 +60,14 @@ python3 -m unittest discover scripts   # data script tests
 - A record means the road flooded somewhere, not at every point on it.
 - Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
-- 21 of the 189 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
+- 17 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
 - Some English road names are our own spelling, because the map has none or uses a name people rarely say. They're listed in `scripts/road_names.py`.
 - Some car park names are our own translations. If a car park has no clear name, we don't make one up.
 - It can't say when a flood will start. We tested that and it didn't work.
 
 ## Data and credits
 
-- 1,372 flood days on 189 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
+- 1,369 flood days on 185 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
 - Maps: © OpenStreetMap contributors, ODbL
 - Forecast: Open-Meteo
 - Font: Bai Jamjuree, SIL Open Font License

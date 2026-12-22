@@ -17,7 +17,7 @@ from collections import defaultdict
 from statistics import median
 
 from backtest_depth import ROOT, SOURCE, deepest_by_road_name, load_flood_days, plan_worst, road_id
-from road_names import english_road
+from road_names import english_road, search_names
 
 DISTRICTS = ROOT / "data/raw/thailand-flood-risk-zones.csv"
 ENGLISH_NAMES = ROOT / "data/raw/bangkok-flooded-roads-2021-2026.csv"
@@ -66,6 +66,7 @@ def build():
             "id": key,
             "roadTh": name,
             "roadEn": english_road(name, english.get(name)),
+            "searchNames": search_names(slug, name),
             "districtSlug": slug,
             "districtEn": district["name_en"],
             "floodDays": len(days),

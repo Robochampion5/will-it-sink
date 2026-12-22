@@ -13,10 +13,20 @@ SAME_ROAD = {
     "สาธรใต้": "สาทรใต้",
     "ประดิพัทธิ": "ประดิพัทธ์",
     "เซนต์หลุยส์": "เซนหลุยส์",
+    "อโศกมนตรี": "สุขุมวิท 21(อโศก)",
+    "เพชรบุรีตัดใหม่": "เพชรบุรี",
+    "สุขุมวิท 103": "อุดมสุข",
     "เเจ้งวัฒนะ": "แจ้งวัฒนะ",  # typed with two "เ" instead of one "แ"
 }
 SAME_ROAD_IN_DISTRICT = {
     ("bangkok-chatuchak", "เสนานิคม 1 ซอย 1"): "เสนานิคม",
+}
+
+# English names people may still type for a joined road.
+ALSO_CALLED = {
+    "สุขุมวิท 21(อโศก)": ["Asok Montri"],
+    "เพชรบุรี": ["New Phetchaburi"],
+    "อุดมสุข": ["Udom Suk"],
 }
 
 
@@ -25,9 +35,16 @@ def fix_road(district_slug, name):
     return SAME_ROAD_IN_DISTRICT.get((district_slug, name)) or SAME_ROAD.get(name, name)
 
 
+def search_names(district_slug, name):
+    """Return the other names this road can be found by. For search only, never shown."""
+    old = [o for o, new in SAME_ROAD.items() if new == name]
+    old += [o for (slug, o), new in SAME_ROAD_IN_DISTRICT.items() if (slug, new) == (district_slug, name)]
+    return ALSO_CALLED.get(name, []) + old
+
+
 OUR_ENGLISH = {
     "สุขุมวิท 21(อโศก)": "Sukhumvit 21 (Asok)",
-    "สุขุมวิท 103": "Sukhumvit 103 (Udom Suk)",
+    "อุดมสุข": "Sukhumvit 103 (Udom Suk)",
     "เอกมัย": "Ekkamai",
     "บางนา-ตราด": "Bang Na-Trat",
     "อินทามระ": "Inthamara",
@@ -37,7 +54,6 @@ OUR_ENGLISH = {
     "ประชาราษฎร์ 1": "Pracha Rat 1",
     "ประชาราษฎร์ 2": "Pracha Rat 2",
     "ตก": "Thanon Tok",
-    "เพชรบุรีตัดใหม่": "New Phetchaburi",
     "เพชรเกษม (ซอย 69 อินทาปัจ) (หนองแขม)": "Phet Kasem 69",
     "พระราม 3": "Rama 3",
     "เซนหลุยส์": "Saint Louis",

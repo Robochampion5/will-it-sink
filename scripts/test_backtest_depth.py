@@ -24,9 +24,9 @@ class PlanWorst(unittest.TestCase):
 
     def test_real_floods(self):
         result = backtest(load_flood_days())
-        self.assertEqual((result["roads"], result["flood_days"]), (189, 1372))
-        self.assertEqual((result["3_or_more"]["cases"], result["3_or_more"]["deeper_than_guess"]["10"]), (947, 5))
-        self.assertEqual((result["1_or_2"]["cases"], result["1_or_2"]["deeper_than_guess"]["15"]), (236, 1))
+        self.assertEqual((result["roads"], result["flood_days"]), (185, 1369))
+        self.assertEqual((result["3_or_more"]["cases"], result["3_or_more"]["deeper_than_guess"]["10"]), (950, 5))
+        self.assertEqual((result["1_or_2"]["cases"], result["1_or_2"]["deeper_than_guess"]["15"]), (234, 1))
 
 
 if __name__ == "__main__":

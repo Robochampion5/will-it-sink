@@ -4,10 +4,10 @@ import { checkCars, checkParking, checkRoads, loadCars, loadParking, loadRoads }
 const uniqueIds = (rows: { id: string }[]) => new Set(rows.map((row) => row.id)).size
 
 describe('roads', () => {
-  it('loads 189 unique roads, 105 of them with 3 or more flood days', () => {
+  it('loads 185 unique roads, 105 of them with 3 or more flood days', () => {
     const roads = loadRoads()
-    expect(roads).toHaveLength(189)
-    expect(uniqueIds(roads)).toBe(189)
+    expect(roads).toHaveLength(185)
+    expect(uniqueIds(roads)).toBe(185)
     expect(roads.filter((road) => road.floodDays >= 3)).toHaveLength(105)
   })
 
@@ -24,7 +24,17 @@ describe('English only', () => {
   it('gives every road an English name, different from the others in its district', () => {
     const roads = loadRoads()
     expect(roads.filter((road) => !road.roadEn || thai.test(road.roadEn))).toEqual([])
-    expect(new Set(roads.map((road) => `${road.districtSlug}|${road.roadEn}`)).size).toBe(189)
+    expect(new Set(roads.map((road) => `${road.districtSlug}|${road.roadEn}`)).size).toBe(185)
+  })
+
+  it.each([
+    ['Asok Montri', 'Sukhumvit 21 (Asok)', ['Khlong Toei', 'Watthana']],
+    ['New Phetchaburi', 'Phetchaburi', ['Huai Khwang', 'Ratchathewi']],
+    ['Udom Suk', 'Sukhumvit 103 (Udom Suk)', ['Bang Na', 'Prawet']],
+  ])('finds a merged road by its old name, %s', (oldName, roadEn, districts) => {
+    const found = loadRoads().filter((road) => road.searchNames.includes(oldName))
+    expect([...new Set(found.map((road) => road.roadEn))]).toEqual([roadEn])
+    expect(found.map((road) => road.districtEn).sort()).toEqual(districts)
   })
 
   it('has no Thai letters in a car park nameEn or nearRoadEn', () => {
@@ -71,7 +81,7 @@ describe('parking', () => {
 
 describe('bad data throws and names the record', () => {
   const road = {
-    id: 'road-a', roadEn: 'Road A', floodDays: 2, worstCm: 20, planWorstCm: 30, lat: 13.7, lon: 100.5,
+    id: 'road-a', roadEn: 'Road A', searchNames: [], floodDays: 2, worstCm: 20, planWorstCm: 30, lat: 13.7, lon: 100.5,
     floods: [{ date: '2024-01-01', depthCm: 10 }, { date: '2024-01-02', depthCm: 20 }],
   }
   const car = { id: 'car-a', clearanceMm: 160, sourceUrl: 'https://example.com' }
@@ -93,6 +103,7 @@ describe('bad data throws and names the record', () => {
     ['worstCm too low', { worstCm: 10 }, /road-a.*worstCm/],
     ['worstCm missing', { worstCm: undefined }, /road-a.*worstCm/],
     ['depths in metres', { worstCm: 0.2, floods: [{ date: '2024-01-01', depthCm: 0.1 }, { date: '2024-01-02', depthCm: 0.2 }] }, /road-a.*depth/],
+    ['searchNames missing', { searchNames: undefined }, /road-a.*searchNames/],
     ['English name missing', { roadEn: null }, /road-a.*English/],
     ['Thai letters in the English name', { roadEn: 'ถนน A' }, /road-a.*English/],
     ['planWorstCm missing', { planWorstCm: undefined }, /road-a.*planWorstCm/],

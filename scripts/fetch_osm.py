@@ -273,7 +273,10 @@ def locate(roads, districts, index):
     """Move matched roads onto the map. Returns the pieces of roads with 3+ flood days."""
     grid = defaultdict(set)  # a set: one road can have a record in several districts
     for road in roads:
-        match = match_road(road["roadTh"], districts[road["districtSlug"]], index, districts.values())
+        # A joined road may be on the map under one of its old names.
+        names = [road["roadTh"], *road["searchNames"]]
+        matches = (match_road(name, districts[road["districtSlug"]], index, districts.values()) for name in names)
+        match = next(filter(None, matches), None)
         if not match:
             continue
         road.update(lat=match.lat, lon=match.lon, precision="road", roadEn=road["roadEn"] or english_road(road["roadTh"], match.name_en))
@@ -314,7 +317,7 @@ def usable(tags):
 
 def named_road_grid(ways, roads):
     """Pieces of every road with an English name, to describe where a car park is."""
-    ours = {name_key(r["roadTh"]): r["roadEn"] for r in roads}
+    ours = {name_key(name): r["roadEn"] for r in roads for name in (r["roadTh"], *r["searchNames"])}
     grid = defaultdict(list)
     for way in ways:
         tags = way["tags"]

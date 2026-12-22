@@ -29,7 +29,7 @@ NEXT_DOOR = district(13.74, 100.50, 13.78, 100.54)
 
 
 def road(**fields):
-    base = {"roadTh": "ทดสอบ", "roadEn": None, "districtSlug": "home", "floodDays": 3,
+    base = {"roadTh": "ทดสอบ", "roadEn": None, "districtSlug": "home", "floodDays": 3, "searchNames": [],
             "lat": 13.72, "lon": 100.52, "precision": "district"}
     return {**base, **fields}
 
@@ -126,6 +126,12 @@ class Matching(unittest.TestCase):
         self.assertTrue(on_road)
         self.assertTrue(13.70 <= found.lat <= 13.74 and 100.50 <= found.lon <= 100.54)
 
+    def test_a_merged_road_is_found_under_its_old_name(self):
+        ways = index_ways([way("ถนนชื่อเก่า", [(13.71, 100.51), (13.73, 100.51)], name_en="Old Name Road")])
+        roads = [road(searchNames=["Old Name", "ชื่อเก่า"]), road()]
+        locate(roads, {"home": HOME}, ways)
+        self.assertEqual([r["precision"] for r in roads], ["road", "district"])
+
     def test_same_name_in_two_districts_gets_two_points(self):
         ways = index_ways([way("ถนนทดสอบ", [(13.72, 100.50), (13.72, 100.60)])])
         other = district(13.70, 100.56, 13.74, 100.60)
@@ -219,6 +225,8 @@ class NearRoad(unittest.TestCase):
         shown = lambda w: near_road(13.72, 100.52, named_road_grid([w], ours))
         self.assertEqual(shown(way("ถนนทดสอบ", line, name_en="Test Road")), "Our Name")
         self.assertEqual(shown(way("ซอยทดสอบ", line, name_en="Soi Test")), "Soi Test")
+        ours[0]["searchNames"] = ["ชื่อเก่า"]  # a joined road, still under its old name on the map
+        self.assertEqual(shown(way("ถนนชื่อเก่า", line, name_en="Old Name Road")), "Our Name")
         service = way("ถนนทดสอบ", line, name_en="Test Road")
         service["tags"]["highway"] = "service"
         self.assertIsNone(shown(service))
