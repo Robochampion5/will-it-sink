@@ -18,3 +18,5 @@ each had one job.
 | 22 Dec | reviewer | Checked the project setup | Found that the README gave a Node.js version too old to run the tests. Fixed |
 | 22 Dec | data-engineer | Opened the source page for all 27 Thai cars | Corrected 11 ground clearances, moved foreign figures to Thai pages and added 4 cars |
 | 22 Dec | reviewer | Opened every car source link again | All the numbers matched. Found three entries that could make a car look higher than it is. Fixed |
+| 22 Dec | data-engineer | Built the flood records, then found roads and car parks on OpenStreetMap | 195 roads, 169 of them placed on the map, and 1,640 car parks |
+| 22 Dec | reviewer | Recalculated the flood records and map distances | The flood records matched. Found one road pinned about 3.5 km from where it really is, and about 95 open car parks shown as further from a flood road than they are. Fixed |
