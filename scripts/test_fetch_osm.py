@@ -132,6 +132,19 @@ class Matching(unittest.TestCase):
         locate(roads, {"home": HOME}, ways)
         self.assertEqual([r["precision"] for r in roads], ["road", "district"])
 
+    def test_pracha_rat_1_and_2_are_on_the_map_as_sai_1_and_2(self):
+        roads = {r["roadEn"]: r for r in json.loads(ROADS.read_text(encoding="utf-8")) if r["districtSlug"] == "bangkok-bang-sue"}
+        for number in "12":
+            found = roads[f"Pracha Rat {number}"]
+            self.assertEqual(found["precision"], "road")
+            self.assertEqual(found["searchNames"], [f"Pracha Rat Sai {number}", f"ประชาราษฎร์สาย {number}"])
+        self.assertEqual((roads["Pracha Rat"]["precision"], roads["Pracha Rat"]["searchNames"]), ("district", []))
+
+    def test_car_parks_beside_pracha_rat_2_are_measured_from_it(self):
+        places = {p["id"]: p for p in json.loads(PARKING_OUT.read_text(encoding="utf-8"))}
+        for number in ("481501999", "481502000", "481502001", "481502002"):
+            self.assertLess(places[f"way/{number}"]["metresFromFloodRoad"] or 9999, 100)
+
     def test_same_name_in_two_districts_gets_two_points(self):
         ways = index_ways([way("ถนนทดสอบ", [(13.72, 100.50), (13.72, 100.60)])])
         other = district(13.70, 100.56, 13.74, 100.60)

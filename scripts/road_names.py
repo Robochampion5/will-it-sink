@@ -22,11 +22,13 @@ SAME_ROAD_IN_DISTRICT = {
     ("bangkok-chatuchak", "เสนานิคม 1 ซอย 1"): "เสนานิคม",
 }
 
-# English names people may still type for a joined road.
+# Other names for a road: what people may type, and what OpenStreetMap calls it.
 ALSO_CALLED = {
     "สุขุมวิท 21(อโศก)": ["Asok Montri"],
     "เพชรบุรี": ["New Phetchaburi"],
     "อุดมสุข": ["Udom Suk"],
+    "ประชาราษฎร์ 1": ["Pracha Rat Sai 1", "ประชาราษฎร์สาย 1"],
+    "ประชาราษฎร์ 2": ["Pracha Rat Sai 2", "ประชาราษฎร์สาย 2"],
 }
 
 
