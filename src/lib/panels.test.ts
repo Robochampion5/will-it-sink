@@ -129,6 +129,14 @@ describe('parkingText', () => {
     expect(parkingText('SAFE', false).note).toBe(`${calm}We don't know if spaces are free. Call or check before you go.`)
   })
 
+  it('points to the official warning when the answer is Safe', () => {
+    expect(parkingText('SAFE', true, true)).toEqual({
+      title: 'Other parking nearby',
+      note: `Your spot is higher than the floods on record, but follow what the official warning tells you. ${note}`,
+    })
+    expect(parkingText('AT_RISK', true, true)).toEqual({ title: 'Safer parking nearby', note })
+  })
+
   it('does not mention an upper floor when every place is an open car park', () => {
     expect(parkingText('AT_RISK', false).note).toBe("We don't know if spaces are free. Call or check before you go.")
   })

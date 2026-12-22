@@ -76,7 +76,7 @@ export function checkSpot(spot: Spot, c: Conditions): Result | null {
   if (status === 'STAY_AWAY') return say('Water is already there. Do not go to your car.', ["A car can be replaced. You can't."])
   if (parking === 'upper')
     return say("Street floods can't reach an upper floor.", [
-      'Leave it there. The roads around it can still flood, so check before you drive.',
+      `${c.officialWarning ? '' : 'Leave it there. '}The roads around it can still flood, so check before you drive.`,
     ])
 
   if (limitCm === null) {
@@ -100,7 +100,7 @@ export function checkSpot(spot: Spot, c: Conditions): Result | null {
   const few = road.planWorstCm > road.worstCm ? [FEW_RECORDS] : []
 
   if (status === 'SAFE')
-    return say(`The worst flood on ${placeName(road)} was ${worst}. That doesn't reach ${mine}.`, ['You can leave it where it is.', ...few])
+    return say(`The worst flood on ${placeName(road)} was ${worst}. That doesn't reach ${mine}.`, [...(c.officialWarning ? [] : ['You can leave it where it is.']), ...few])
   if (status === 'REMOVE_NOW') return say('If the road is still dry, move your car now.', [`${whyHigh(c)} ${floodedTo}`, ...few])
 
   const atRisk = (reason: string) => say(reason, [FLOODS_WITHOUT_RAIN, ...few])

@@ -92,11 +92,19 @@ describe('the reasons table', () => {
   })
 
   it('upper floor', () => {
-    expect(checkSpot(upper(road([30], 50)), warned)).toEqual(
+    expect(checkSpot(upper(road([30], 50)), dry)).toEqual(
       result('SAFE', 'Safe', "Street floods can't reach an upper floor.", [
         'Leave it there. The roads around it can still flood, so check before you drive.',
       ]),
     )
+  })
+
+  it('Safe never says to leave the car there against an official warning', () => {
+    expect(checkSpot(upper(road([30], 50)), warned)?.details).toEqual([
+      'The roads around it can still flood, so check before you drive.',
+    ])
+    const safe = checkSpot(basement(road([10, 10, 10, 10, 10]), '50'), warned)
+    expect(safe).toMatchObject({ status: 'SAFE', details: [] })
   })
 
   const cannot = "We can't check entrances of 1 metre or higher."

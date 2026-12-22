@@ -2,10 +2,10 @@ import { parkingText } from '@/lib/panels'
 import { distanceText, NO_PARKING_NEARBY, type SaferPlace } from '@/lib/parking'
 import type { Status } from '@/lib/types'
 
-type Props = { status: Status; places: SaferPlace[]; needsPin: boolean; mapBroken?: boolean }
+type Props = { status: Status; places: SaferPlace[]; needsPin: boolean; mapBroken?: boolean; officialWarning?: boolean }
 
-export function SafeParkingList({ status, places, needsPin, mapBroken }: Props) {
-  const { title, note } = parkingText(status, places.some((place) => place.multistorey))
+export function SafeParkingList({ status, places, needsPin, mapBroken, officialWarning }: Props) {
+  const { title, note } = parkingText(status, places.some((place) => place.multistorey), officialWarning)
   // Nobody is sent to their car when water is there.
   const stay = status === 'STAY_AWAY'
   const missing = needsPin

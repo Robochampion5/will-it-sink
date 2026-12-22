@@ -117,7 +117,13 @@ export function Checker() {
               />
             </section>
             <div className={stay ? 'wide' : 'side'}>
-              <SafeParkingList status={result.status} places={places} needsPin={pin === null} mapBroken={mapBroken} />
+              <SafeParkingList
+                status={result.status}
+                places={places}
+                needsPin={pin === null}
+                mapBroken={mapBroken}
+                officialWarning={officialWarning}
+              />
             </div>
           </>
         ) : (

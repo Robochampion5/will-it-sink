@@ -78,7 +78,7 @@ export function rainBars(days: RainDay[]): { label: string; text: string; share:
 }
 
 // An open car park has no upper floor to use.
-export function parkingText(status: Status, hasMultistorey = true): { title: string; note: string } {
+export function parkingText(status: Status, hasMultistorey = true, officialWarning = false): { title: string; note: string } {
   if (status === 'STAY_AWAY')
     return {
       title: 'Leave the car where it is',
@@ -87,7 +87,10 @@ export function parkingText(status: Status, hasMultistorey = true): { title: str
   const title =
     status === 'REMOVE_NOW' ? 'Move it to one of these' : status === 'SAFE' ? 'Other parking nearby' : 'Safer parking nearby'
   const note = [
-    status === 'SAFE' && "You don't need to move. These are here if you want them.",
+    status === 'SAFE' &&
+      (officialWarning
+        ? 'Your spot is higher than the floods on record, but follow what the official warning tells you.'
+        : "You don't need to move. These are here if you want them."),
     hasMultistorey && 'In a multi-storey car park, use an upper floor.',
     "We don't know if spaces are free. Call or check before you go.",
   ]

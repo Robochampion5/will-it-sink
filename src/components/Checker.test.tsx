@@ -197,6 +197,17 @@ describe('water and warnings', () => {
     expect(screen.getByText('If the road is still dry, move your car now.')).toBeTruthy()
   })
 
+  it('an official warning with a Safe answer does not say to stay', async () => {
+    await start()
+    await showExample()
+    await click(radio('Upper floor'))
+    expect(main()).toContain("You don't need to move.")
+    await click(checkbox(WARNING))
+    expect(status()).toBe('SAFE')
+    expect(main()).toContain('Your spot is higher than the floods on record, but follow what the official warning tells you.')
+    expect(main()).not.toMatch(/don't need to move|leave it/i)
+  })
+
   it('heavy rain on day 4 only does not', async () => {
     fetchMock.mockImplementation(() => ok(forecast([0, 0, 0, 80, 0, 0, 0])))
     await start()
