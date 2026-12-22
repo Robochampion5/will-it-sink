@@ -23,15 +23,15 @@ const garage = (id: string, north: number, change: Partial<ParkingPlace> = {}) =
 const ids = (places: ParkingPlace[], limit?: number) => findSafeParking(from, places, limit).map((p) => p.id)
 
 describe('how many', () => {
-  const places = [500, 100, 400, 200, 300].map((m) => place(`${m}`, m))
+  const places = [1500, 300, 1200, 600, 900].map((m) => place(`${m}`, m))
 
   it('gives 3 by default', () => {
-    expect(ids(places)).toEqual(['100', '200', '300'])
+    expect(ids(places)).toEqual(['300', '600', '900'])
   })
 
   it('takes a custom limit', () => {
-    expect(ids(places, 1)).toEqual(['100'])
-    expect(ids(places, 5)).toEqual(['100', '200', '300', '400', '500'])
+    expect(ids(places, 1)).toEqual(['300'])
+    expect(ids(places, 5)).toEqual(['300', '600', '900', '1200', '1500'])
   })
 
   it('gives fewer when there are fewer', () => {
@@ -63,6 +63,52 @@ describe('order', () => {
     const before = structuredClone(places)
     findSafeParking(from, places)
     expect(places).toEqual(before)
+  })
+})
+
+describe('the same place twice', () => {
+  it.each([
+    [199, ['a']],
+    [201, ['a', 'b']],
+  ])('car parks %s m apart give %j', (apart, expected) => {
+    expect(ids([garage('a', 1000), garage('b', 1000 + apart)])).toEqual(expected)
+  })
+
+  it('compares with the car parks already chosen, not with the skipped ones', () => {
+    expect(ids([garage('a', 1000), garage('skipped', 1150), garage('b', 1300)])).toEqual(['a', 'b'])
+  })
+
+  it('keeps the multi-storey, not a nearer open car park beside it', () => {
+    expect(ids([place('open', 900), garage('garage', 1000)])).toEqual(['garage'])
+  })
+
+  it('fills the free place with the next one, or gives fewer', () => {
+    const places = [garage('a', 1000), garage('b', 1050), garage('c', 1100), place('d', 2000)]
+    expect(ids(places)).toEqual(['a', 'd'])
+    expect(ids([...places, place('e', 3000)])).toEqual(['a', 'd', 'e'])
+  })
+})
+
+describe('shown name', () => {
+  const names = (places: ParkingPlace[]) => findSafeParking(from, places).map((p) => p.shownName)
+
+  it('is the English name, or the kind and the road', () => {
+    expect(
+      names([
+        garage('1', 300, { nameEn: 'Central Garage', nearRoadEn: 'Si Lom' }),
+        garage('2', 600, { name: 'ที่จอดรถ', nearRoadEn: 'Si Lom' }),
+        place('3', 900),
+      ]),
+    ).toEqual(['Central Garage', 'Multi-storey car park near Si Lom', 'Open car park'])
+  })
+
+  it('has the distance when two places would look the same', () => {
+    const places = [garage('1', 300), garage('2', 600), garage('3', 900, { nearRoadEn: 'Si Lom' })]
+    expect(names(places)).toEqual([
+      'Multi-storey car park (300 m away)',
+      'Multi-storey car park (600 m away)',
+      'Multi-storey car park near Si Lom',
+    ])
   })
 })
 
@@ -104,6 +150,10 @@ describe('distance', () => {
   })
 })
 
+// Flat-map distance, worked out separately from the code under test.
+const metresApart = (a: ParkingPlace, b: ParkingPlace) =>
+  Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((13.75 * Math.PI) / 180)) * METRES_PER_DEGREE
+
 describe('real car parks', () => {
   it('keeps the rules from every road', () => {
     const places = loadParking()
@@ -122,6 +172,11 @@ describe('real car parks', () => {
         if (broken) violations.push(`${road.id} ${p.id}`)
       })
       if (found.length > 3) violations.push(`${road.id} has ${found.length}`)
+      if (new Set(found.map((p) => p.shownName)).size < found.length) violations.push(`${road.id} repeats a name`)
+      if (found.some((p) => /[\u0e00-\u0e7f]/.test(p.shownName))) violations.push(`${road.id} shows Thai`)
+      found.forEach((p, i) => {
+        if (found.slice(i + 1).some((other) => metresApart(p, other) <= 200)) violations.push(`${road.id} repeats ${p.id}`)
+      })
     }
     expect(violations).toEqual([])
     expect(results).toBeGreaterThan(0)
