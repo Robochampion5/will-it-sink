@@ -1,0 +1,161 @@
+{
+  "testYear": 2026,
+  "season": [ "2026-05-01", "2026-10-31" ],
+  "recipe": "40 trees, 3 questions, all inputs",
+  "knownBefore": "A quick check on 2026 gave about 0.60 for a simple model and 0.59 for counting within 500 m",
+  "wholeSeason": {
+    "places": 87106,
+    "flooded": 26165,
+    "aucModel": 0.689,
+    "aucCount200": 0.681,
+    "gapToCount200": {
+      "gap": 0.008,
+      "range95": [ 0.0022, 0.0139 ],
+      "drawsWon": 0.998
+    },
+    "aucCount500": 0.6653,
+    "gapToCount500": {
+      "gap": 0.0236,
+      "range95": [ 0.0164, 0.0294 ],
+      "drawsWon": 1.0
+    },
+    "modelWins": true
+  },
+  "calibration": [
+    {
+      "places": 8710,
+      "predicted": 0.014,
+      "actual": 0.119
+    },
+    {
+      "places": 8711,
+      "predicted": 0.022,
+      "actual": 0.169
+    },
+    {
+      "places": 8710,
+      "predicted": 0.032,
+      "actual": 0.185
+    },
+    {
+      "places": 8711,
+      "predicted": 0.044,
+      "actual": 0.217
+    },
+    {
+      "places": 8711,
+      "predicted": 0.057,
+      "actual": 0.255
+    },
+    {
+      "places": 8710,
+      "predicted": 0.073,
+      "actual": 0.284
+    },
+    {
+      "places": 8711,
+      "predicted": 0.094,
+      "actual": 0.329
+    },
+    {
+      "places": 8710,
+      "predicted": 0.127,
+      "actual": 0.368
+    },
+    {
+      "places": 8711,
+      "predicted": 0.189,
+      "actual": 0.45
+    },
+    {
+      "places": 8711,
+      "predicted": 0.368,
+      "actual": 0.627
+    }
+  ],
+  "levels": {
+    "lower": {
+      "places": 35313,
+      "actual": 0.174
+    },
+    "average": {
+      "places": 34969,
+      "actual": 0.311
+    },
+    "higher": {
+      "places": 16824,
+      "actual": 0.544
+    }
+  },
+  "withoutBigFlood": {
+    "leftOut": [ "2026-09-20", "2026-10-12" ],
+    "places": 87106,
+    "flooded": 11107,
+    "aucModel": 0.722,
+    "aucCount200": 0.6932,
+    "gapToCount200": {
+      "gap": 0.0288,
+      "range95": [ 0.0239, 0.0336 ],
+      "drawsWon": 1.0
+    },
+    "aucCount500": 0.6686,
+    "gapToCount500": {
+      "gap": 0.0534,
+      "range95": [ 0.0458, 0.0602 ],
+      "drawsWon": 1.0
+    },
+    "modelWins": true
+  },
+  "calibrationWithoutBigFlood": [
+    {
+      "places": 8710,
+      "predicted": 0.014,
+      "actual": 0.029
+    },
+    {
+      "places": 8711,
+      "predicted": 0.022,
+      "actual": 0.041
+    },
+    {
+      "places": 8710,
+      "predicted": 0.032,
+      "actual": 0.057
+    },
+    {
+      "places": 8711,
+      "predicted": 0.044,
+      "actual": 0.072
+    },
+    {
+      "places": 8711,
+      "predicted": 0.057,
+      "actual": 0.094
+    },
+    {
+      "places": 8710,
+      "predicted": 0.073,
+      "actual": 0.11
+    },
+    {
+      "places": 8711,
+      "predicted": 0.094,
+      "actual": 0.14
+    },
+    {
+      "places": 8710,
+      "predicted": 0.127,
+      "actual": 0.176
+    },
+    {
+      "places": 8711,
+      "predicted": 0.189,
+      "actual": 0.213
+    },
+    {
+      "places": 8711,
+      "predicted": 0.368,
+      "actual": 0.343
+    }
+  ]
+}
