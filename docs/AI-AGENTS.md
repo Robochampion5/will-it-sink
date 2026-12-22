@@ -24,3 +24,6 @@ each had one job.
 | 22 Dec | reviewer | Fed bad records to the loader | A height ten times too big got through. The loader now checks ranges |
 | 22 Dec | reviewer | Recalculated the new depth test and checked every English name | The numbers matched and no future floods leaked in. Found two car parks labelled with a road when they are on a side street. Fixed |
 | 22 Dec | reviewer | Recalculated everything after more roads were joined and 8 car parks removed | The numbers matched. Found one rule with no test. Added |
+| 22 Dec | test-writer | Wrote the decision rule tests before the code existed | Covered all 17 example cases and thousands of combinations of the safety rules |
+| 22 Dec | core-builder | Wrote the decision rules | Passed every test without changing one. Bad flood records count as no record |
+| 22 Dec | reviewer | Wrote the rules again separately and compared 13.5 million answers | No differences. Found that a car height typed in millimetres (163, not 16.3) came out as Safe. Fixed |
