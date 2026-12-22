@@ -8,5 +8,5 @@ https://doi.org/10.5281/zenodo.23260465. Licence: CC BY 4.0 (see `LICENSE-CC-BY-
 Original flood records: Bangkok Metropolitan Administration, Drainage and Sewerage Department.
 Files made from them in `public/data/` are changed: grouped by road and day.
 
-Car parks, road positions and some English road names in `public/data/`: © OpenStreetMap contributors, ODbL.
+Car parks, road positions, road lines and some English road names in `public/data/`: © OpenStreetMap contributors, ODbL.
 https://www.openstreetmap.org/copyright

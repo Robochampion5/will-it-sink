@@ -35,3 +35,4 @@ each had one job.
 | 22 Dec | reviewer | Ranked all 1,632 car parks again with separate code, from 5,185 places | No differences. Found one flood road that the map lists under a slightly different name. Fixed later that day |
 | 22 Dec | reviewer | Checked the rules, forecast and parking together, with over a million combinations | No wrong Safe, and no Remove now with water present. Found three forecast checks with no test. Added |
 | 22 Dec | reviewer | Checked the map fix and the rule that stops one place being suggested twice, with separate code | No differences on 185 roads and 5,000 random points. Found a missing test for the shown names. Added |
+| 22 Dec | data-engineer | Cut the lines of our flood roads out of the saved map data | 170 roads in a 117 KB file. The other 15 have no line, because we don't draw guesses |

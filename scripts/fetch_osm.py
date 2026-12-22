@@ -6,6 +6,7 @@ This script rebuilds the flood records itself, so it never depends on what is
 in roads.json already:
   1. python3 scripts/build_roads.py
   2. python3 scripts/fetch_osm.py
+  3. python3 scripts/build_road_lines.py
 
 A road is matched only by its exact Thai name (after tidying spaces, digits and
 prefixes such as "ถนน"), inside Bangkok, in or within 2 km of its own district. A road
@@ -269,14 +270,18 @@ def summarise(lines, is_local, in_district, kind):
     return Match(*to_latlon(*middle(closest[1])), name_en, pieces, in_district, kind)
 
 
+def find_road(road, districts, index):
+    """Match one flood record. A joined road may be on the map under one of its old names."""
+    names = [road["roadTh"], *road["searchNames"]]
+    matches = (match_road(name, districts[road["districtSlug"]], index, districts.values()) for name in names)
+    return next(filter(None, matches), None)
+
+
 def locate(roads, districts, index):
     """Move matched roads onto the map. Returns the pieces of roads with 3+ flood days."""
     grid = defaultdict(set)  # a set: one road can have a record in several districts
     for road in roads:
-        # A joined road may be on the map under one of its old names.
-        names = [road["roadTh"], *road["searchNames"]]
-        matches = (match_road(name, districts[road["districtSlug"]], index, districts.values()) for name in names)
-        match = next(filter(None, matches), None)
+        match = find_road(road, districts, index)
         if not match:
             continue
         road.update(lat=match.lat, lon=match.lon, precision="road", roadEn=road["roadEn"] or english_road(road["roadTh"], match.name_en))
@@ -363,13 +368,17 @@ def parking_places(elements, districts, grid, named_roads):
     return sorted(places, key=lambda p: p["id"])
 
 
-def main():
-    relations, ways, parking = fetch_all()
+def bangkok_districts(relations):
     by_name = {name_key(r["tags"]["name"])[1]: r for r in relations if "name" in r["tags"]}
-    districts = {
+    return {
         d["slug"]: District(by_name["เขต" + d["name_th"]])
         for d in read_csv(DISTRICTS) if d["region"] == "bangkok"
     }
+
+
+def main():
+    relations, ways, parking = fetch_all()
+    districts = bangkok_districts(relations)
     roads = build()
     grid = locate(roads, districts, index_ways(ways))
     places = parking_places(parking, districts.values(), grid, named_road_grid(ways, roads))
