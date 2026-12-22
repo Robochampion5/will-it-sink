@@ -473,7 +473,7 @@ describe('what the review found', () => {
   })
 
   it('keeps the focus on Share and the ticked pin when the forecast changes the answer', async () => {
-    let arrive = (_: Response) => {}
+    let arrive: (r: Response) => void = () => {}
     fetchMock.mockImplementation((url) =>
       url.includes('/api/forecast') ? new Promise<Response>((done) => (arrive = done)) : Promise.resolve(new Response('', { status: 404 })),
     )
