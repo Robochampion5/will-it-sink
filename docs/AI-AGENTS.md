@@ -27,3 +27,6 @@ each had one job.
 | 22 Dec | test-writer | Wrote the decision rule tests before the code existed | Covered all 17 example cases and thousands of combinations of the safety rules |
 | 22 Dec | core-builder | Wrote the decision rules | Passed every test without changing one. Bad flood records count as no record |
 | 22 Dec | reviewer | Wrote the rules again separately and compared 13.5 million answers | No differences. Found that a car height typed in millimetres (163, not 16.3) came out as Safe. Fixed |
+| 22 Dec | test-writer | Wrote the forecast tests before the code existed | Covered timeouts, errors, broken replies and old numbers |
+| 22 Dec | core-builder | Wrote the forecast and outlook code | Passed every test. Noticed that a saved forecast could miss a day just after midnight. Fixed |
+| 22 Dec | reviewer | Sent the forecast code slow, old and broken replies | A failed forecast never turned into low rain. Found that a reply for the wrong dates was accepted as today's. Fixed |
