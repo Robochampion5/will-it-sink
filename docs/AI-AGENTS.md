@@ -59,3 +59,9 @@ each had one job.
 | 23 Dec | ui-builder | Built the panel for unlisted roads | It is read out by screen readers after a tap, and disappears when water is there |
 | 23 Dec | test-writer, core-builder, ui-builder | Built the Share link and "Forget my car", tests first | A link only opens if the app would write exactly the same link again |
 | 23 Dec | reviewer | Attacked the links with junk, code and 100,000 repeated values | None got through. Found that the wrong car could stay remembered, and that no test would notice a link unticking a warning. Both fixed |
+| 23 Dec | data-engineer | Added the official Thai names of districts and roads to the data | Nothing else in the two files changed |
+| 23 Dec | test-writer | Wrote tests that fail if a sentence is missing in Thai, a number differs, or English is left on the Thai screen | Two of its guesses about Thai text were wrong and were corrected |
+| 23 Dec | core-builder | Moved every sentence into one file and wrote the Thai | The English stayed the same in more than 50,000 comparisons |
+| 23 Dec | reviewer | Translated the Thai back without seeing the English, then compared | No order had become weaker. One Safe sentence claimed more than the English. Fixed, with about ten others that read badly |
+| 23 Dec | ui-builder | Built the language switch and put both languages on every screen | Also found that the map background was read out in English |
+| 23 Dec | reviewer | Attacked the finished Thai screens in two browsers | No answer changed with the language. But swapping the Thai labels for "basement" and "upper floor" passed every unit test. Now each of those sentences is checked word for word |

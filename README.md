@@ -19,6 +19,7 @@ parking nearby. If water is already there, it tells you to stay away. First city
 - Every past flood on that road, and how many reached your car's height
 - Road not listed? Tap the map: our own model compares your spot with other places, using public flood reports
 - Rain for the next 7 days. Only today and tomorrow count towards the answer
+- English and Thai, with a switch at the top
 - A Share button. The link holds only your road, spot and car, so whoever opens it gets a fresh answer. Your pin is added only if you say so
 - How often a main road somewhere in Bangkok flooded on days with a forecast like that
 
@@ -108,6 +109,7 @@ python3 -m unittest discover scripts   # data script tests
 - 15 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
 - Some English road names are our own spelling, because the map has none or uses a name people rarely say. They're listed in `scripts/road_names.py`.
 - Some car park names are our own translations. If a car park has no clear name, we don't make one up.
+- The Thai was written with AI and hasn't been checked by a native speaker yet.
 - It can't say when a flood will start. We tested that and it didn't work.
 
 ## Data and credits
@@ -115,7 +117,7 @@ python3 -m unittest discover scripts   # data script tests
 - 1,369 flood days on 185 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
 - Flood reports: [Traffy Fondue](https://bangkok.traffy.in.th), by NECTEC and the Bangkok Metropolitan Administration. We publish only totals for 100 m squares
 - Roads, road lines and car parks: © OpenStreetMap contributors, ODbL
-- Map background: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap. Its labels are in Thai, so we leave them out and add our own in English
+- Map background: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap. We leave out its labels and add our own, in English or Thai
 - Live and past forecasts: [Open-Meteo](https://open-meteo.com), CC BY 4.0
 - Font: Bai Jamjuree, SIL Open Font License
 
