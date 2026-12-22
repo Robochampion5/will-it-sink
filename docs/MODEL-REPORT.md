@@ -9,7 +9,7 @@ We trained two small models on public data. We tested each one once on 2026, aga
 
 # Model 1, in the app: which places will get a flood report?
 
-Our flood records cover 185 main roads. Most people park somewhere else. So we trained a model on about 1.1 million public
+Our flood records cover 185 main roads. People park on many other streets too. So we trained a model on about 1.1 million public
 reports to Traffy Fondue, the city's reporting app, to say something about the small streets too.
 
 **The question:** will someone report a flood within 100 m of this place in the next rainy season (1 May to 31 October)?

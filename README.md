@@ -1,42 +1,77 @@
 # Will It Sink?
 
-**Try it: [will-it-sink.vercel.app](https://will-it-sink.vercel.app)**
+**Try it: [will-it-sink.vercel.app](https://will-it-sink.vercel.app)** (English and Thai, nothing to install, no account)
 
-Checks your parking spot in Bangkok against past floods and tells you if your car is at risk.
-
-Pick your road, how you park and your car. You get one answer: **Safe**, **At risk** or **Remove now**, with higher
-parking nearby. If water is already there, it tells you to stay away. First city: Bangkok.
+Bangkok floods often, and a parked car can't move itself. Tell the app where you park and what you drive. It checks past floods on
+your road against the height of your car and gives one clear answer: **Safe**, **At risk**, **Remove now** or **Stay away**.
 
 ![A Honda City parked on Sukhumvit: At risk, with the worst flood drawn to scale against the car](docs/images/at-risk.png)
 
-*Built for ForgeHacks December 2026.*
+**Who it helps:** anyone who parks on a street or in a basement in Bangkok. On 169 of the 185 road sections with flood records, the worst flood was
+high enough to reach the underside of a Honda City.
+
+*Built for ForgeHacks December 2026, AI for Social Good.*
 
 ## What you get
 
-- One clear answer, with the reason in a sentence
-- A drawing of your kind of car in the worst flood on record there, with heights to scale
-- Three safer car parks on a map, with directions
-- Every past flood on that road, and how many reached your car's height
-- Road not listed? Tap the map: our own model compares your spot with other places, using public flood reports
-- Rain for the next 7 days. Only today and tomorrow count towards the answer
-- English and Thai, with a switch at the top
-- A Share button. The link holds only your road, spot and car, so whoever opens it gets a fresh answer. Your pin is added only if you say so
-- How often a main road somewhere in Bangkok flooded on days with a forecast like that
+- **One answer and the reason**, with your kind of car drawn to scale in the worst flood on record there
+- **Three safer car parks** on a map, with directions
+- **Any street in Bangkok, not only main roads:** tap the map, and our own model compares your spot with the rest of Bangkok
+- **Every past flood** on that road, and how many reached your car's height
+- **Rain for 7 days.** Only today and tomorrow count towards the answer
+- **A link to share.** It holds your road, spot and car. Your pin is added only if you say so, and nothing is sent to us
 
-If water is already around the car, the map, car parks and directions all disappear. No car is worth going back for.
+If water is already there, the map, car parks and directions all disappear. No car is worth going back for.
 
-<img src="docs/images/stay-away-phone.png" alt="The phone screen when water is already there: Stay away, do not go to your car" width="300">
+<p>
+<img src="docs/images/stay-away-phone.png" alt="The phone screen when water is already there: Stay away, do not go to your car" width="260">
+<img src="docs/images/thai-phone.png" alt="The same app in Thai, for a street with no flood records: At risk, because our model found more flood reports than usual nearby" width="260">
+</p>
 
-## How it decides
+## How it works
+
+```mermaid
+flowchart LR
+  you["Your road, spot and car"] --> rules
+  records["1,369 flood days on 185 roads"] --> rules
+  rain["Rain forecast and official warnings"] --> rules
+  reports["Public flood reports"] --> model["Our trained model"]
+  model -->|"can only make it more careful"| rules
+  rules{{"Plain, tested rules"}} --> answer["One answer"]
+  water["Water already there"] ==>|"always wins"| stay["Stay away"]
+```
 
 1. Find the height where water reaches your car: the underside on a street, or the garage entrance for a basement.
-2. Find the worst flood on record for that road and add a safety margin. With few records, use the worst flood on that road in any district.
-3. If the water could get higher than your car, it's at risk. If heavy rain or an official warning is also in place, move it now.
-4. If your road has no records, our model checks public flood reports near your spot. A high level makes the answer more careful.
+2. Take the worst flood on record for that road and add a safety margin.
+3. If the water could get higher than your car, it's at risk. With heavy rain or an official warning too, move it now.
+4. No records for your road? Our model checks public flood reports near your spot. A high level makes the answer more careful.
 
-Plain, tested code makes this decision. AI can only make it more careful, never Safe. See [how it works](docs/HOW-IT-WORKS.md).
+The rules decide, not the AI. A mistake by the model can never turn an answer into Safe. See [all the rules](docs/HOW-IT-WORKS.md).
 
-## Does it work?
+## The AI inside: two models we trained
+
+We trained two small models on public data and tested each one **once** on 2026, against a simple rule.
+
+**1. Flood reports: it won, so it's in the app.** Our records cover 185 main roads, but people park on small streets too. This
+model learned from about 1.1 million public reports to Traffy Fondue, Bangkok's reporting app. It ranks places by how likely a flood
+report is within 100 m in the next rainy season.
+
+| AUC on 2026 (0.5 is a coin toss, 1 is perfect) | Whole season | Without the very large flood in September and October |
+|---|---|---|
+| **Our model** | **0.689** | **0.722** |
+| Counting past flood reports within 200 m | 0.681 | 0.693 |
+| Counting past flood reports within 500 m | 0.665 | 0.669 |
+
+The win is small. In 2026, 54% of the places it called "Higher than usual" got a flood report, against 17% of the "Lower than usual"
+ones. Its exact percentages were far too low, so the app shows only the level. **People don't report every flood**, so this
+model can only make an answer more careful. It can never lead to Safe, and it never changes the answer for a road that has flood records.
+
+**2. Rain: it only tied, so it's not in the app.** It tried to spot flood days from the rain forecast. With 50 alert days in 2026, it
+caught 21 of 46 flood days. So did a plain rain cutoff. The app shows the table further down instead.
+
+See the [full report](docs/MODEL-REPORT.md), with everything we tried.
+
+## Is the main rule right?
 
 We replayed past floods in date order, guessing each one using only the floods before it.
 
@@ -54,7 +89,7 @@ Run it yourself: `python3 scripts/backtest_depth.py`
 Some streets are recorded under two names. We joined them first, so our counts differ a little from the source.
 The list is in `scripts/road_names.py`.
 
-## How much the forecast helps
+### How much the forecast helps
 
 | Rain forecast | Days with a flooded main road |
 |---|---|
@@ -64,32 +99,9 @@ The list is in `scripts/road_names.py`.
 
 Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk" shows on dry days too.
 
-## The AI inside: two models we trained
-
-We trained two small models on public data and tested each one **once** on 2026, against a simple rule.
-
-**1. Flood reports: it won, so it's in the app.** Our records cover 185 main roads, but most people park on smaller streets. This
-model learned from about 1.1 million public reports to Traffy Fondue, Bangkok's reporting app. It ranks places by how likely a flood
-report is within 100 m in the next rainy season.
-
-| AUC on 2026 (0.5 is a coin toss, 1 is perfect) | Whole season | Without the very large flood in September and October |
-|---|---|---|
-| **Our model** | **0.689** | **0.722** |
-| Counting past flood reports within 200 m | 0.681 | 0.693 |
-| Counting past flood reports within 500 m | 0.665 | 0.669 |
-
-The win is small. In 2026, 54% of the places it called "Higher than usual" got a flood report, against 17% of the "Lower than usual"
-ones. Its exact percentages were far too low, so the app shows only the level. **People don't report every flood**, so this
-model can only make an answer more careful. It can never lead to Safe.
-
-**2. Rain: it only tied, so it's not in the app.** It tried to spot flood days from the rain forecast. With 50 alert days in 2026, it
-caught 21 of 46 flood days. So did a plain rain cutoff. The app shows the table above instead.
-
-See the [full report](docs/MODEL-REPORT.md), with everything we tried.
-
 ## How to run it
 
-You need Node.js 20.19+, 22.13+ or 24+, and Python 3 for the data scripts. No API keys.
+You need Node.js 20.19+, 22.13+ or 24+, and Python 3 for the data scripts. There are no API keys to set up: every feature works without one.
 
 ```bash
 npm install
