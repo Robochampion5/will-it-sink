@@ -16,7 +16,8 @@ Checked in this order. The first match wins.
 
 1. Water is already there: **Stay away**
 2. Parked on an upper floor: **Safe**
-3. Your car's height is missing or impossible (such as 163 cm, typed in millimetres): **Not enough data**
+3. Your car's height is missing, below 0, or 100 cm or more: **Not enough data**. A number that big was most likely typed in
+   millimetres, such as 163 instead of 16.3
 4. No flood record for the road: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
 5. Your car is higher than the plan-for depth: **Safe** with 3 or more flood days on record, otherwise **At risk**
 6. Anything else: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**

@@ -24,9 +24,8 @@ export function assess({ parking, limitCm, road, outlook, waterPresent }: Assess
   if (parking === 'upper') return withoutPlan('SAFE')
 
   // 0 is valid: a flat basement entrance.
-  // On a street, 100 or more is a height typed in millimetres: no car sits 1 m off the ground.
-  const possible = typeof limitCm === 'number' && limitCm >= 0 && limitCm <= 300 && !(parking === 'street' && limitCm >= 100)
-  if (!possible) return withoutPlan('NOT_ENOUGH_DATA')
+  // 100 or more is treated as a height typed in millimetres.
+  if (typeof limitCm !== 'number' || !(limitCm >= 0 && limitCm < 100)) return withoutPlan('NOT_ENOUGH_DATA')
 
   // A record without a real count and depth is treated as no record.
   const marginCm = road && road.planWorstCm > 0 ? marginFor(road.floodDays) : null

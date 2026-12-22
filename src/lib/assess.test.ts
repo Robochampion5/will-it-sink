@@ -44,13 +44,10 @@ describe('limit', () => {
     expect(limitFromCar({ clearanceMm: 163 } as Car)).toBe(16.3)
   })
 
-  it.each([NaN, Infinity, -Infinity, 300.1, -0.1])('is not enough data at %s cm', (limitCm) => {
+  it.each([NaN, Infinity, -Infinity, 300, -0.1])('is not enough data at %s cm', (limitCm) => {
     expect(assess(input({ limitCm })).status).toBe('NOT_ENOUGH_DATA')
   })
 
-  it('accepts 300 cm', () => {
-    expect(assess(input({ limitCm: 300 })).status).toBe('SAFE')
-  })
 })
 
 describe('height typed in millimetres', () => {
@@ -60,10 +57,13 @@ describe('height typed in millimetres', () => {
   })
 
   it.each([
-    [99.9, 'SAFE'],
-    [100, 'NOT_ENOUGH_DATA'],
-  ])('treats a street height of %s cm as %s', (limitCm, status) => {
-    expect(assess(input({ parking: 'street', limitCm })).status).toBe(status)
+    ['street', 99.9, 'SAFE'],
+    ['street', 100, 'NOT_ENOUGH_DATA'],
+    ['basement', 99.9, 'SAFE'],
+    ['basement', 100, 'NOT_ENOUGH_DATA'],
+    ['basement', 200, 'NOT_ENOUGH_DATA'],
+  ] as const)('treats a %s height of %s cm as %s', (parking, limitCm, status) => {
+    expect(assess(input({ parking, limitCm })).status).toBe(status)
   })
 })
 
