@@ -3,7 +3,7 @@ import re
 import unittest
 
 from build_roads import OUT as ROADS
-from car_park_names import english_car_park
+from car_park_names import NOT_PUBLIC_PARKING, english_car_park
 from fetch_osm import PARKING_OUT
 from road_names import english_road
 
@@ -68,6 +68,12 @@ class CarParkNames(unittest.TestCase):
             self.assertIsNone(english_car_park({"name": "ลานจอดรถ", "name:en": name}), name)
         for tags in ({}, {"name": "อาคารจอดรถ 3"}, {"name": "ที่จอดรถที่ไม่รู้จัก"}, {"operator": "Navy"}):
             self.assertIsNone(english_car_park(tags))
+
+    def test_places_that_are_not_public_car_parks_stay_out(self):
+        self.assertEqual(len(NOT_PUBLIC_PARKING), 8)
+        self.assertTrue(all(NOT_PUBLIC_PARKING.values()))
+        places = {p["id"] for p in json.loads(PARKING_OUT.read_text(encoding="utf-8"))}
+        self.assertEqual(places & set(NOT_PUBLIC_PARKING), set())
 
     def test_finished_file_has_no_thai_in_english_fields(self):
         places = json.loads(PARKING_OUT.read_text(encoding="utf-8"))

@@ -23,3 +23,4 @@ each had one job.
 | 22 Dec | core-builder | Wrote the code that loads and checks the data files | Bad data stops the app instead of being skipped |
 | 22 Dec | reviewer | Fed bad records to the loader | A height ten times too big got through. The loader now checks ranges |
 | 22 Dec | reviewer | Recalculated the new depth test and checked every English name | The numbers matched and no future floods leaked in. Found two car parks labelled with a road when they are on a side street. Fixed |
+| 22 Dec | reviewer | Recalculated everything after more roads were joined and 8 car parks removed | The numbers matched. Found one rule with no test. Added |

@@ -163,6 +163,10 @@ class Parking(unittest.TestCase):
             with self.subTest(tags):
                 self.assertEqual(len(parking_places([parking(1, **tags)], [HOME], {}, {})), 1)
 
+    def test_places_on_our_list_are_dropped(self):
+        ambulance = {**parking(7836462085), "type": "node", "lat": 13.72, "lon": 100.52}
+        self.assertEqual(parking_places([ambulance], [HOME], {}, {}), [])
+
     def test_underground_and_private_are_dropped(self):
         kept = parking_places([
             parking(1, parking="underground"), parking(2, access="private"), parking(3, access="no"), parking(6, level="-1"),

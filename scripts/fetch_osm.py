@@ -24,7 +24,7 @@ from collections import Counter, defaultdict, namedtuple
 
 from backtest_depth import ROOT
 from build_roads import DISTRICTS, OUT as ROADS_OUT, build, read_csv, write_json
-from car_park_names import english_car_park
+from car_park_names import NOT_PUBLIC_PARKING, english_car_park
 from road_names import english_road
 
 PARKING_OUT = ROOT / "public/data/parking.json"
@@ -345,7 +345,7 @@ def parking_places(elements, districts, grid, named_roads):
     places = []
     for item in elements:
         tags = item["tags"]
-        if not usable(tags):
+        if not usable(tags) or f"{item['type']}/{item['id']}" in NOT_PUBLIC_PARKING:
             continue
         spot = item.get("center", item)
         if not any(d.contains(to_xy(spot["lat"], spot["lon"])) for d in districts):

@@ -1,8 +1,20 @@
-"""English names for car parks. The translations here are ours, not OpenStreetMap's.
+"""English names for car parks, and the places on the map we leave out. The translations here are ours, not OpenStreetMap's.
 
 Only names of a clear place are translated. The rest stay empty: no name is made up.
 """
 import re
+
+# On the map as parking, but not somewhere the public can leave a car.
+NOT_PUBLIC_PARKING = {
+    "node/7836462085": "Ambulance point: for ambulances",
+    "node/4338855898": "Pickup Point Building G: for picking people up",
+    "node/4338855899": "Pickup Point - Building P: for picking people up",
+    "way/1464124179": "Bus Parking Area: for buses",
+    "way/1271620638": "Phon Thawi Apartment: for the people who live there",
+    "way/1271620639": "Ban Sabai Apartment: for the people who live there",
+    "way/1271620640": "Ban Khao Hom Apartment: for the people who live there",
+    "way/1388437930": "Cyber Printing Group: a company's own car park",
+}
 
 OUR_CAR_PARKS = {
     "อาคารจอดรถเมเจอร์เอกมัย": "Major Ekkamai car park",
@@ -36,15 +48,11 @@ OUR_CAR_PARKS = {
     "ลานจอดรถสนามหลวงเหนือ": "North Sanam Luang car park",
     "ลานจอดรถใหญ่ พารากอน": "Paragon main car park",
     "ลานจอดรถโบอิ้ง": "Boeing car park",
-    "ที่จอดรถ พรทวีอพาร์ทเม้นท์": "Phon Thawi Apartment car park",
-    "ที่จอดรถ บ้านสบายอพาร์ทเม้นท์": "Ban Sabai Apartment car park",
-    "ที่จอดรถ บ้านข้าวหอมอพาร์ทเม้นท์": "Ban Khao Hom Apartment car park",
     "ที่จอดรถร้าน Blue Parrot": "Blue Parrot car park",
     "ลาดจอดรถ CQK 1": "CQK 1 car park",
     "ลานจอดรถ CQK 2": "CQK 2 car park",
     "ลานจอดรถป้าตุ๋ม": "Pa Tum car park",
     "ที่จอดรถ Conice": "Conice car park",
-    "ที่จอดรถ Cyber Printing Group": "Cyber Printing Group car park",
     "ลานจอดรถโรงพยาบาลศิครินทร์": "Sikarin Hospital car park",
     "ที่จอดรถ R&B Karaoke": "R&B Karaoke car park",
     "ลานจอดรถลีโอ": "Leo car park",
