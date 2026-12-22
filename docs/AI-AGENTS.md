@@ -33,3 +33,4 @@ each had one job.
 | 22 Dec | test-writer | Wrote the safer parking tests before the code existed | Covered every ranking rule, and checked them from all 185 roads |
 | 22 Dec | core-builder | Wrote the safer parking code | Passed every test. Pointed out that flood roads missing from the map can't be measured against |
 | 22 Dec | reviewer | Ranked all 1,632 car parks again with separate code, from 5,185 places | No differences. Found one flood road that the map lists under a slightly different name. Not fixed yet; it changes no suggestion today |
+| 22 Dec | reviewer | Checked the rules, forecast and parking together, with over a million combinations | No wrong Safe, and no Remove now with water present. Found three forecast checks with no test. Added |

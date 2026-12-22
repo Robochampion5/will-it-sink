@@ -102,6 +102,8 @@ describe('forecast', () => {
     ['a negative', rain(12, -1)],
     ['a number too big to hold', reply('{"daily":{"time":["2026-12-22","2026-12-23"],"precipitation_sum":[1e999,12]}}')],
     ['days that are over', rainFor(['2026-12-21', '2026-12-22'], 0, 0)],
+    ['the same day twice', rainFor(['2026-12-22', '2026-12-22'], 0, 0)],
+    ['a day missing', rainFor(['2026-12-21', '2026-12-23'], 0, 0)],
     ['no dates', rainFor(undefined, 0, 0)],
   ])('has no number after %s', async (_name, answer) => {
     fetchMock.mockImplementation(answer)
@@ -135,6 +137,14 @@ describe('forecast cache', () => {
     fetchMock.mockImplementation(rainFor(['2026-12-23', '2026-12-24'], 2, 40))
     vi.setSystemTime(Date.parse('2026-12-22T17:00:00.000Z')) // 00:00
     expect((await getForecast()).rainMm).toBe(40)
+  })
+
+  it('asks again if the clock moves back', async () => {
+    fetchMock.mockImplementation(rain(1, 2))
+    await getForecast()
+    minutes(-60)
+    await getForecast()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('does not keep a failure', async () => {
