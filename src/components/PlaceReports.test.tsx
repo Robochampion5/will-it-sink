@@ -247,3 +247,22 @@ it('tries the reports file again when another road is chosen after a failure', a
   await pickUnlisted()
   expect(reports.fetch).toHaveBeenCalledTimes(2)
 })
+
+describe('the reports file on a bad connection', () => {
+  it('is asked for once, however often the road changes while it loads', async () => {
+    reports.fetch.mockReturnValue(new Promise(() => {}))
+    render(<Checker />)
+    await pickRoad(sukhumvit)
+    await pickRoad(vague)
+    await pickUnlisted()
+    expect(reports.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('is asked for again when the pin moves, if it failed before', async () => {
+    reports.fetch.mockResolvedValueOnce(null)
+    await unlistedWithCar()
+    await tap()
+    expect(reports.fetch).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('heading', { name: HIGHER_TITLE })).toBeTruthy()
+  })
+})

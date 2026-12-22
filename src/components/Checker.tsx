@@ -11,7 +11,7 @@ import { drawingKey, placeText, roadsReachedText } from '@/lib/panels'
 import { findSafeParking } from '@/lib/parking'
 import { forgetCar, rememberCar, rememberedCar } from '@/lib/rememberCar'
 import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
-import { readShare, shareHash } from '@/lib/share'
+import { readShare, shareHash, type Pin } from '@/lib/share'
 import { joinSentences } from '@/lib/text'
 import { FloodHistory } from './FloodHistory'
 import { useLang } from './LangContext'
@@ -74,12 +74,18 @@ function useRain() {
 }
 
 // The public flood reports, fetched when a road is first chosen. null until then, and if the file can't be read.
-// After a failure, choosing another road tries again.
-function useFloodReports(road: Spot['road']) {
+// One request at a time. After a failure, another road or a moved pin tries again.
+function useFloodReports(road: Spot['road'], movedPin: Pin | null) {
   const [reports, setReports] = useState<FloodReports | null>(null)
+  const asking = useRef(false)
   useEffect(() => {
-    if (road && !reports) void fetchFloodReports().then((next) => next && setReports(next))
-  }, [road, reports])
+    if (!road || reports || asking.current) return
+    asking.current = true
+    void fetchFloodReports().then((next) => {
+      asking.current = false
+      if (next) setReports(next)
+    })
+  }, [road, movedPin, reports])
   return reports
 }
 
@@ -89,7 +95,7 @@ export function Checker() {
   const [example, setExample] = useState(false)
   const [waterPresent, setWaterPresent] = useState(false)
   const [officialWarning, setOfficialWarning] = useState(false)
-  const [movedPin, setMovedPin] = useState<{ lat: number; lon: number } | null>(null)
+  const [movedPin, setMovedPin] = useState<Pin | null>(null)
   const { forecast, rainAnswer, setRainAnswer } = useRain()
   const [mapBroken, setMapBroken] = useState(false)
   const answer = useRef<HTMLElement>(null)
@@ -143,7 +149,7 @@ export function Checker() {
 
   const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
   const pin = useMemo(() => movedPin ?? (listed && { lat: listed.lat, lon: listed.lon }), [movedPin, listed])
-  const reports = useFloodReports(road)
+  const reports = useFloodReports(road, movedPin)
   const place = reports && pin ? reports.at(pin) : null
   const result = checkSpot(spot, conditions, listed ? null : place, lang)
   // In English in both languages, so changing the language keeps the note under the Share button.
