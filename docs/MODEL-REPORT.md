@@ -1,6 +1,121 @@
-# Flood model report
+# Our two models
 
-**Result: our model did not beat a simple rain cutoff, so the app doesn't use it.** The app uses a plain table of past
+We trained two small models on public data. We tested each one once on 2026, against a simple rule. One won and one lost.
+
+| Model | Question | Against the simple rule, 2026 | In the app? |
+|---|---|---|---|
+| 1. Flood reports | Which places will get a flood report? | Won, by a little | Yes, for roads that aren't listed |
+| 2. Rain | Which days will flood? | Tied | No |
+
+# Model 1, in the app: which places will get a flood report?
+
+Our flood records cover 185 main roads. Most people park somewhere else. So we trained a model on about 1.1 million public
+reports to Traffy Fondue, the city's reporting app, to say something about the small streets too.
+
+**The question:** will someone report a flood within 100 m of this place in the next rainy season (1 May to 31 October)?
+
+It predicts **reports, not floods**. People don't report every flood, and they report more in some areas than in others.
+
+## The test
+
+We ran it once, on the 2026 rainy season: 87,106 places, 26,165 with a flood report. The model was public before we opened
+the 2026 results. To earn its place, it had to beat both simple rules on the whole season.
+
+AUC is the chance that a place with a flood report is ranked above a place without one. 0.5 is a coin toss and 1 is perfect.
+
+| AUC, same places | Whole 2026 season | Without the very large flood of 20 September to 12 October |
+|---|---|---|
+| **Our model** | **0.689** | **0.722** |
+| Count past flood reports within 200 m | 0.681 | 0.693 |
+| Count past flood reports within 500 m | 0.665 | 0.669 |
+
+It won, but only just. Against the 200 m count, the lead is 0.008 (95% range 0.002 to 0.014). Without the large flood it is 0.029
+(0.024 to 0.034). When most of the city floods, past reports say less about where.
+
+**We had seen a little of 2026 before.** A quick check on 2026 data, before we built this, gave about 0.60 for a simple model
+and 0.59 for counting within 500 m. It didn't use the same data or places, so those numbers can't be compared with the table.
+
+## Were its percentages right?
+
+No, they were far too low. We split the places into ten equal groups, from the lowest chance to the highest:
+
+| Group | The model said | What happened in 2026 | Without the large flood |
+|---|---|---|---|
+| 1 | 1% | 12% | 3% |
+| 2 | 2% | 17% | 4% |
+| 3 | 3% | 18% | 6% |
+| 4 | 4% | 22% | 7% |
+| 5 | 6% | 26% | 9% |
+| 6 | 7% | 28% | 11% |
+| 7 | 9% | 33% | 14% |
+| 8 | 13% | 37% | 18% |
+| 9 | 19% | 45% | 21% |
+| 10 | 37% | 63% | 34% |
+
+The order is right, but the size isn't: 30% of places got a flood report in 2026, against 12% in 2025. So the app never shows a
+percentage from this model. It shows three levels:
+
+| Level in the app | Chance against the average place | Places in 2026 | Got a flood report |
+|---|---|---|---|
+| Lower than usual | Half or less | 35,313 | 17% |
+| About average | In between | 34,969 | 31% |
+| Higher than usual | 1.5 times or more | 16,824 | 54% |
+
+Even "Lower than usual" places flooded. That's why the app says "Few reports doesn't mean it stays dry", and why this level can
+never lead to Safe.
+
+## How we built it
+
+- **A place** is a 100 m square where people had already reported any problem, such as a broken light. Otherwise busy areas would look
+  riskier only because more people report there. "Average" means the average of these places, not of all Bangkok.
+- **Inputs:** flood reports within 100, 200, 500 and 1,000 m, in the last 12 months and in all past years. The deepest level people reported.
+  How many other problems were reported nearby. The distance to a main road that flooded in the last 12 months. All from before 1 May of that year.
+- **Learning:** the 2023 and 2024 seasons. **Choosing:** 2025. Then we trained the chosen model again on all three years.
+- **The model:** 40 small decision trees that ask 3 questions each. They run in a Python script, and the app only reads the result.
+
+Everything we tried on 2025:
+
+| | AUC on 2025 |
+|---|---|
+| Logistic regression, recent flood reports | 0.720 |
+| Logistic regression, and other reports | 0.741 |
+| Logistic regression, and all past flood reports | 0.764 |
+| Logistic regression, all inputs | 0.764 |
+| 40 trees, 2 questions | 0.766 |
+| **40 trees, 3 questions (chosen)** | **0.766** |
+| Count within 200 m | 0.741 |
+| Count within 500 m | 0.724 |
+
+Most of the lead comes from looking at several distances at once. Our reviewer took the logarithm of the counts at four distances, added
+them up, and got 0.761 on 2025. So the trees add only a little.
+
+## What to keep in mind
+
+- **People don't report every flood.** A quiet place may only mean that nobody reported it. Places where people report a lot look riskier.
+- **Clean-up:** the same text at the same point on the same day counts once. Points with 100 or more reports are left out, because they look like
+  offices or default pins, not places.
+- **The depth** is the word people wrote: ankle, shin, knee or waist. About half of the flood reports have one. We never turn it into cm.
+- **Tags may have changed later.** We see them as they are today. If the city changed one after the season, we can't tell.
+- **Squares:** the app looks up the 100 m square under the pin. The count is around the middle of that square, so it says "about 100 m".
+- **Privacy:** reports can hold names and phone numbers. We publish only totals for 100 m squares, never a report.
+- The levels in the app use reports up to 2026-12-23.
+
+## Check it yourself
+
+The reports aren't in this repo. You can download them from Traffy Fondue with your own name and email, into a folder outside the repo:
+
+```bash
+python3 scripts/fetch_traffy.py FOLDER          # about 3 GB, needs FOLDER/params.txt
+python3 scripts/train_places.py FOLDER/raw      # refuses to train again while the 2026 result exists
+```
+
+The model is in `data/place-model.json` and the test result in `data/place-final-test.json`.
+
+Flood reports: Traffy Fondue (NECTEC and the Bangkok Metropolitan Administration), https://bangkok.traffy.in.th
+
+# Model 2, not in the app: which days will flood?
+
+**Result: this model did not beat a simple rain cutoff, so the app doesn't use it.** The app uses a plain table of past
 days instead.
 
 We trained a small model to answer one question: from the rain forecast, will at least one main road in Bangkok flood

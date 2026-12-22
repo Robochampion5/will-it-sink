@@ -51,3 +51,9 @@ each had one job.
 | 23 Dec | core-builder | Connected the rain table, because our model only tied with plain rain | No answer in the app changed |
 | 23 Dec | ui-builder | Added one line to the rain panel | The laptop layout stayed the same height |
 | 23 Dec | reviewer | Worked out the 2026 test again with separate code, and compared 635,800 answers before and after | Same result, and no answer changed. Found a sentence about "floods on record" showing on a road with no records. Fixed |
+| 23 Dec | data-engineer | Downloaded 1.56 million public reports, cleaned them and trained a model on those up to October 2025, with 2026 locked | Found points used as default pins and left them out. Also found and fixed its own small leak: a clean-up rule could see one month too far |
+| 23 Dec | reviewer | Rebuilt the 2025 results with separate code before the 2026 test was run | No leak and no personal data. But 13 of 18 deliberate mistakes passed the tests, and 3,046 squares with a flood next door were missing from the app's data. Both fixed |
+| 23 Dec | test-writer | Wrote tests for the new level before the code existed | One test looks for phone numbers, emails and report ids in every public file |
+| 23 Dec | core-builder | Connected the level to the rules and read the data file in the browser | All 98,057 squares read the same in the app as in Python |
+| 23 Dec | reviewer | Compared 3.3 million answers before and after | Only the intended answers changed. Found a sentence that wasn't true outside Bangkok, a wrong claim in the report, and a level that wasn't read out. All fixed |
+| 23 Dec | ui-builder | Built the panel for unlisted roads | It is read out by screen readers after a tap, and disappears when water is there |

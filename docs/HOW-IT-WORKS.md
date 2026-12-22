@@ -19,7 +19,9 @@ Checked in this order. The first match wins.
 3. Your car's height is missing, below 0, or 100 cm or more: **Not enough data**. A number that big was most likely typed in
    millimetres, such as 163 instead of 16.3. If you type your own car's height, anything above 30 cm is refused too: that is
    more likely the door than the underside
-4. No flood record for the road: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
+4. No flood record for the road:
+   - Our model says "Higher than usual" for the spot: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
+   - Any other level, or none: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
 5. Your car is higher than the plan-for depth: **Safe** with 3 or more flood days on record, otherwise **At risk**
 6. Anything else: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
 
@@ -36,9 +38,15 @@ The README shows how we tested these margins.
 **Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so and asks
 what your own weather app says.
 
+**Roads that aren't listed:** you tap the map where you're parked. Our own model compares that spot with other places in Bangkok
+where people report problems, and says "Lower than usual", "About average" or "Higher than usual". The app also shows how many flood
+reports there were within about 100 m, in which years, and the deepest level people wrote, such as "up to the knee". The level
+can only make the answer more careful. "Lower than usual" never means Safe, because people don't report every flood. On listed roads the
+reports are extra information and the answer stays the same. See [how we tested the model](MODEL-REPORT.md).
+
 **How often it floods:** the rain panel also says how often a main road somewhere in Bangkok flooded on days with a forecast like this.
 It's for the whole city, not your street, and it never changes the answer. The line is hidden when there is no forecast, when water is
-already there, or when you tick an official warning. We trained our own model for this, but it
+already there, or when you tick an official warning. We trained another model for this, but it
 [didn't beat a plain rain cutoff](MODEL-REPORT.md), so the app uses a table of past days.
 
 ## Why we don't say when to leave
