@@ -1,0 +1,26 @@
+/* isolate: Leaflet's z-indexes stay inside, so the road and car lists open over the map. */
+.mapview { position: relative; isolation: isolate; padding: 0; overflow: hidden; min-height: 380px; }
+.mapview-map { position: absolute; inset: 0; }
+.mapview-map.leaflet-container { background: #f0f3f4; cursor: crosshair; font-family: inherit; }
+.mapview-map:focus-visible { outline-offset: -3px; }
+
+.mapview-zoom { position: absolute; z-index: 1000; right: 14px; top: 14px; display: grid; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px #0f2a3d33; }
+.mapview-zoom button { width: 44px; height: 44px; border: 0; background: #fff; font-size: 22px; cursor: pointer; }
+.mapview-zoom button + button { border-top: 1px solid var(--color-line); }
+.mapview-zoom button:focus-visible { outline-offset: -4px; }
+
+.mapview-foot { position: absolute; z-index: 1000; left: 10px; right: 10px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.mapview-foot > * { pointer-events: auto; border-radius: 8px; background: #fffffff2; }
+.mapview-leg { width: fit-content; padding: 8px 12px; font-size: 14px; line-height: 1.35; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.mapview-leg i { display: inline-block; width: 18px; border-top: 4px solid #6aaad0; vertical-align: middle; margin-right: 7px; }
+.mapview-credit { align-self: flex-end; max-width: 100%; padding: 0 8px; font-size: 11px; line-height: 1.3; text-align: right; color: var(--color-sub); }
+.mapview-credit a { display: inline-block; padding: 5px 0; text-decoration: underline; }
+@media (max-width: 600px) {
+  .mapview-key { display: none; }
+}
+
+.mapview-icon { background: none; border: 0; line-height: 0; }
+.map-park { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; background: #176442; color: #fff; font-weight: 700; font-size: 15px; line-height: 1; }
+.mapview-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; padding: 0 3px; font-size: 13px; line-height: 18px; font-weight: 600; color: #1d5c88; text-shadow: 0 0 3px #f0f3f4, 0 0 3px #f0f3f4, 0 0 3px #f0f3f4, 0 0 3px #f0f3f4; }
+.mapview-chosen { font-size: 15px; font-weight: 700; color: #0f4f7d; }
+.mapview-near { transform: translate(-50%, 16px); width: max-content; max-width: 170px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-align: center; color: #0f4a30; }
