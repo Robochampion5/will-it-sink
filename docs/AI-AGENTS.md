@@ -20,3 +20,5 @@ each had one job.
 | 22 Dec | reviewer | Opened every car source link again | All the numbers matched. Found three entries that could make a car look higher than it is. Fixed |
 | 22 Dec | data-engineer | Built the flood records, then found roads and car parks on OpenStreetMap | 195 roads, 169 of them placed on the map, and 1,640 car parks |
 | 22 Dec | reviewer | Recalculated the flood records and map distances | The flood records matched. Found one road pinned about 3.5 km from where it really is, and about 95 open car parks shown as further from a flood road than they are. Fixed |
+| 22 Dec | core-builder | Wrote the code that loads and checks the data files | Bad data stops the app instead of being skipped |
+| 22 Dec | reviewer | Fed bad records to the loader | A height ten times too big got through. The loader now checks ranges |
