@@ -1,0 +1,22 @@
+export type ParkingType = 'street' | 'basement' | 'upper'
+export type Outlook = 'LOW' | 'WATCH' | 'HIGH' | 'UNKNOWN'
+export type Status = 'SAFE' | 'AT_RISK' | 'REMOVE_NOW' | 'STAY_AWAY' | 'NOT_ENOUGH_DATA'
+export interface Hotspot { nameTh: string; floodDays: number; worstCm: number }
+export interface RoadRecord {
+  id: string            // "bangkok-lak-si|แจ้งวัฒนะ"
+  roadTh: string; roadEn: string | null
+  districtSlug: string; districtEn: string
+  floodDays: number; worstCm: number; medianCm: number; lastFlood: string // YYYY-MM-DD
+  floods: { date: string; depthCm: number }[] // deepest per flood day, by date; length === floodDays
+  lat: number; lon: number; precision: 'road' | 'district'
+  hotspots: Hotspot[]   // top 5
+}
+export interface Car {
+  id: string; make: string; model: string; market: 'TH' | 'IN'
+  body: 'sedan' | 'hatchback' | 'suv' | 'mpv' | 'pickup'; fuel: 'petrol' | 'diesel' | 'hybrid' | 'electric' | null
+  clearanceMm: number; wadingMm: number | null; note: string | null
+  sourceUrl: string; sourceType: 'official' | 'spec-site' | 'dealer' | 'review'; checkedOn: string
+}
+export interface ParkingPlace { id: string; name: string | null; lat: number; lon: number; multistorey: boolean; metresFromFloodRoad: number | null }
+export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'worstCm'> | null; outlook: Outlook; waterPresent: boolean }
+export interface Assessment { status: Status; planForCm: number | null; marginCm: 10 | 15 | null }

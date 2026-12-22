@@ -36,6 +36,17 @@ Run it yourself: `python3 scripts/backtest_depth.py`
 
 Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk" shows on dry days too.
 
+## How to run it
+
+You need Node.js 20.9 or newer, and Python 3 for the data scripts. No API keys.
+
+```bash
+npm install
+npm run dev      # open http://localhost:3000
+npm run check    # types, lint, tests and build
+python3 -m unittest discover scripts   # data script tests
+```
+
 ## Limits
 
 - Main roads in Bangkok only. Depths are mostly rounded to 5 cm.
