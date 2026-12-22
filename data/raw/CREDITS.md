@@ -1,6 +1,9 @@
 # Data credits
 
-The four CSV files here are unchanged copies from:
+`bangkok-forecast-rain.csv`: past rain forecasts by Open-Meteo.com (historical forecast archive), CC BY 4.0,
+rearranged to one row per day. https://open-meteo.com/en/docs/historical-forecast-api
+
+The other four CSV files here are unchanged copies from:
 
 ThaiFloodRisk.com (2026). *Bangkok and Thailand Flood Risk Data 2011-2026* [Data set]. Zenodo.
 https://doi.org/10.5281/zenodo.23260465. Licence: CC BY 4.0 (see `LICENSE-CC-BY-4.0.txt`).
