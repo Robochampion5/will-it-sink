@@ -210,7 +210,7 @@ test('a number that moved aside has a line to its real spot, and the line goes w
   await expect(dots).toHaveCount(0)
 })
 
-test('the zoom buttons keep the pin in view, even after the map was moved away', async ({ page }, { project }) => {
+test('the zoom buttons and the keyboard keep the pin in view, even after the map was moved away', async ({ page }, { project }) => {
   await page.getByRole('button', { name: 'See an example' }).click()
   const pin = map(page).locator('.map-pin')
   await expect(pin).toBeVisible()
@@ -231,18 +231,33 @@ test('the zoom buttons keep the pin in view, even after the map was moved away',
       expect(await pinIsClear(), `${name} ${i + 1}`).toBe(true)
     }
   }
+  const type = async (key: string, times: number) => {
+    await map(page).focus()
+    for (let i = 0; i < times; i++) {
+      await page.keyboard.press(key)
+      expect(await pinIsClear(), `key ${key} ${i + 1}`).toBe(true)
+    }
+  }
   await press('Zoom in', 5)
   await press('Zoom out', 8)
   await press('Zoom in', 4)
+  await type('=', 3)
+  await type('-', 8)
+  await type('+', 5)
 
   if (project.name === 'phone') return // one finger scrolls the page there
   const box = (await map(page).boundingBox())!
-  for (let i = 0; i < 2; i++) {
-    await page.mouse.move(box.x + 100, box.y + 60)
-    await page.mouse.down()
-    await page.mouse.move(box.x + 700, box.y + 300, { steps: 5 })
-    await page.mouse.up()
+  const dragAway = async () => {
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.move(box.x + 100, box.y + 60)
+      await page.mouse.down()
+      await page.mouse.move(box.x + 700, box.y + 300, { steps: 5 })
+      await page.mouse.up()
+    }
+    expect(await pinIsClear()).toBe(false)
   }
-  expect(await pinIsClear()).toBe(false)
+  await dragAway()
   await press('Zoom in', 2)
+  await dragAway()
+  await type('-', 2)
 })

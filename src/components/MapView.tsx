@@ -1,7 +1,7 @@
 'use client'
 
 import L from 'leaflet'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
@@ -253,6 +253,15 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     else map.setView(at, to)
   }
 
+  // Leaflet's own zoom keys zoom around the middle of the map and can push the pin out of view, so they never reach it.
+  // It also zooms out on 6, a leftover from old browsers.
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !'+=-_6'.includes(event.key)) return
+    event.preventDefault()
+    event.nativeEvent.stopImmediatePropagation() // React and Leaflet both listen on the document, React first
+    if (event.key !== '6') zoom('+='.includes(event.key) ? 1 : -1)
+  }
+
   const approximate = road !== null && road !== 'unlisted' && road.precision === 'district' && pin?.lat === road.lat && pin.lon === road.lon
 
   return (
@@ -261,6 +270,7 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
         ref={box}
         className="mapview-map"
         role="application"
+        onKeyDown={onKeyDown}
         aria-label={
           road === null
             ? 'Map of roads that flood often. Arrow keys move it, plus and minus zoom.'
