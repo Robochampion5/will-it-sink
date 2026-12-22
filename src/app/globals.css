@@ -153,6 +153,22 @@ body {
 /* Outside the layer, so it wins over map.css. */
 .wide > .mapview, .wide > .map-wait { min-height: 480px; }
 
+/* A 375 px phone at 200% zoom. */
+@media (max-width: 280px) {
+  .brandrow { flex-wrap: wrap; }
+  .seg { flex-direction: column; height: auto; }
+  .seg label { min-height: 44px; }
+  .seg span { min-height: 44px; }
+  .say { padding-inline: 14px; }
+  .say h2 { font-size: 24px; letter-spacing: -0.01em; gap: 8px; }
+}
+
+/* High contrast mode removes backgrounds, so a choice shown by background needs the system's own colours. */
+@media (forced-colors: active) {
+  .seg input:checked + span, .ch button[aria-pressed="true"], .list li[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .rain i { forced-color-adjust: none; background: CanvasText; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }

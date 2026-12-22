@@ -359,3 +359,27 @@ test('the car is remembered after a reload, until it is forgotten', async ({ pag
   await expect(carBox(page)).toHaveValue('')
   await expect(forget).toHaveCount(0)
 })
+
+test('high contrast mode still shows which kind of spot is chosen', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  // Browsers report the page's own colours even when the system replaces them, so ask what keeps its colours.
+  const keepsColour = await page.locator('.seg input').evaluateAll((all) =>
+    all.map((el) => [(el as HTMLInputElement).checked, getComputedStyle(el.nextElementSibling!).getPropertyValue('forced-color-adjust') === 'none']),
+  )
+  expect(keepsColour).toEqual([[true, true], [false, false], [false, false]])
+})
+
+test('at double zoom on a small phone, the answer and the choices are not cut off', async ({ page }) => {
+  await page.setViewportSize({ width: 188, height: 400 })
+  await page.getByRole('button', { name: 'See an example' }).click()
+  const cut = () =>
+    page.evaluate(() => [
+      ...[...document.querySelectorAll('.say h2, .seg span, .seg')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+      ...(document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []),
+    ])
+  await page.getByRole('checkbox', { name: 'There is an official flood warning for my area' }).check()
+  await expect(page.locator('[data-status=REMOVE_NOW]')).toBeVisible()
+  expect(await cut()).toEqual([])
+  await page.getByRole('button', { name: 'ไทย' }).click()
+  expect(await cut()).toEqual([])
+})
