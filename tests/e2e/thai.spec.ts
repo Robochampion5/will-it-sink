@@ -96,5 +96,5 @@ test('Thai is kept after a reload, and English comes back', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(thaiLabels).toHaveCount(0)
   await expect(page.locator('.mapview-label').first()).toBeVisible()
-  await expect(page.getByText("Choose your road and car to see if it's safe")).toBeVisible()
+  await expect(page.getByText("Could a flood reach your parked car in Bangkok? Choose your road and car.")).toBeVisible()
 })

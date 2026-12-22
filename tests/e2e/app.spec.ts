@@ -85,7 +85,7 @@ test('works with the keyboard only', async ({ page }) => {
 })
 
 test('no side scrolling and no Thai, on the first screen and the example', async ({ page }) => {
-  await expect(page.getByText("Choose your road and car to see if it's safe")).toBeVisible()
+  await expect(page.getByText("Could a flood reach your parked car in Bangkok? Choose your road and car.")).toBeVisible()
   await expect(map(page)).toBeVisible()
   await noThaiNoSideScroll(page)
 
@@ -347,7 +347,7 @@ test('the car is remembered after a reload, until it is forgotten', async ({ pag
   await page.reload()
   await expect(carBox(page)).toHaveValue('Honda City')
   await expect(roadBox(page)).toHaveValue('')
-  await expect(page.getByText("Choose your road and car to see if it's safe")).toBeVisible()
+  await expect(page.getByText("Could a flood reach your parked car in Bangkok? Choose your road and car.")).toBeVisible()
   await expect(forget).toBeVisible()
   await noThaiNoSideScroll(page)
 
@@ -355,7 +355,7 @@ test('the car is remembered after a reload, until it is forgotten', async ({ pag
   await expect(carBox(page)).toBeFocused()
   await expect(forget).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText("Choose your road and car to see if it's safe")).toBeVisible()
+  await expect(page.getByText("Could a flood reach your parked car in Bangkok? Choose your road and car.")).toBeVisible()
   await expect(carBox(page)).toHaveValue('')
   await expect(forget).toHaveCount(0)
 })

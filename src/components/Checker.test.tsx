@@ -29,7 +29,7 @@ const road = (id: string) => roads.find((r) => r.id === id)!
 const sukhumvit = road('bangkok-watthana|สุขุมวิท') // 28 flood days, deepest 30 cm
 const lakSi = road('bangkok-lak-si|แจ้งวัฒนะ')
 
-const START = "Choose your road and car to see if it's safe"
+const START = "Could a flood reach your parked car in Bangkok? Choose your road and car."
 const EXAMPLE = 'Example. Choose your own road and car above.'
 const WATER = 'Water is already around my car'
 const WARNING = 'There is an official flood warning for my area'

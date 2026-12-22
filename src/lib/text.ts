@@ -111,7 +111,7 @@ const en = {
 
   // First screen
   start: {
-    title: "Choose your road and car to see if it's safe",
+    title: "Could a flood reach your parked car in Bangkok? Choose your road and car.",
     example: 'See an example',
     isExample: 'Example. Choose your own road and car above.',
   },
@@ -357,7 +357,7 @@ const th: Text = {
 
   // First screen
   start: {
-    title: 'เลือกถนนและรถของคุณ เพื่อดูว่าปลอดภัยหรือไม่',
+    title: 'น้ำจะท่วมถึงรถที่คุณจอดในกรุงเทพฯ ได้ไหม เลือกถนนและรถของคุณ',
     example: 'ดูตัวอย่าง',
     isExample: 'นี่คือตัวอย่าง เลือกถนนและรถของคุณเองด้านบน',
   },

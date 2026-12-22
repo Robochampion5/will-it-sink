@@ -118,7 +118,7 @@ describe('the language switch', () => {
     expect(english.getAttribute('aria-pressed')).toBe('true')
     expect(thai.closest('header.top')).toBeTruthy()
     expect(thai.closest('.lang')).toBe(english.closest('.lang'))
-    expect(screen.getByText("Choose your road and car to see if it's safe")).toBeTruthy()
+    expect(screen.getByText("Could a flood reach your parked car in Bangkok? Choose your road and car.")).toBeTruthy()
     expect(words().filter((text) => THAI.test(text))).toEqual([])
     expect(document.documentElement.lang).not.toBe('th')
   })

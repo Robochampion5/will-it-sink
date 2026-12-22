@@ -26,7 +26,7 @@ const lakSi = roads.find((r) => r.id === 'bangkok-lak-si|แจ้งวัฒ�
 const sukhumvit = roads.find((r) => r.id === 'bangkok-watthana|สุขุมวิท')!
 
 const KEY = 'will-it-sink-car'
-const START = "Choose your road and car to see if it's safe"
+const START = "Could a flood reach your parked car in Bangkok? Choose your road and car."
 const EXAMPLE = 'Example. Choose your own road and car above.'
 const WATER = 'Water is already around my car'
 const WARNING = 'There is an official flood warning for my area'
