@@ -15,3 +15,4 @@ each had one job.
 
 | Date | Agent | Job | What happened |
 |---|---|---|---|
+| 22 Dec | reviewer | Checked the project setup | Found that the README gave a Node.js version too old to run the tests. Fixed |

@@ -38,7 +38,7 @@ Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk
 
 ## How to run it
 
-You need Node.js 20.9 or newer, and Python 3 for the data scripts. No API keys.
+You need Node.js 20.19+, 22.13+ or 24+, and Python 3 for the data scripts. No API keys.
 
 ```bash
 npm install
