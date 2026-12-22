@@ -23,8 +23,9 @@ export function Combobox<T>({ label, placeholder, selected, unlistedLabel, match
 
   const shown = selected === null ? '' : selected === 'unlisted' ? unlistedLabel : text(selected)
   const options: (T | 'unlisted')[] = open ? [...match(query ?? ''), 'unlisted'] : []
-  // Enter takes only what the driver typed for or moved to: nothing (-1) for an empty box or a name with no match.
-  const start = query === null && selected !== null ? options.indexOf(selected) : query && options.length > 1 ? 0 : -1
+  // Enter takes only what the driver typed for or moved to: nothing (-1) for an empty box, a name with no match, or a word like "road" that fits them all.
+  const narrowed = !!query && options.length > 1 && options.length <= match('').length
+  const start = query === null && selected !== null ? options.indexOf(selected) : narrowed ? 0 : -1
   const active = moved ?? start
 
   const show = () => {

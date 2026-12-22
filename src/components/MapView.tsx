@@ -214,7 +214,7 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     }
   }, [view, roads, road, pin, places])
 
-  const approximate = road !== null && road !== 'unlisted' && road.precision === 'district'
+  const approximate = road !== null && road !== 'unlisted' && road.precision === 'district' && pin?.lat === road.lat && pin.lon === road.lon
 
   return (
     <section className="panel mapview" aria-label="Map">

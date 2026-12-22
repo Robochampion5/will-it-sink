@@ -42,12 +42,12 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const show = (road: RoadRecord | 'unlisted' | null) =>
+const show = (road: RoadRecord | 'unlisted' | null, moved?: { lat: number; lon: number }) =>
   render(
     <MapView
       roads={roads}
       road={road}
-      pin={road && road !== 'unlisted' ? { lat: road.lat, lon: road.lon } : null}
+      pin={moved ?? (road && road !== 'unlisted' ? { lat: road.lat, lon: road.lon } : null)}
       places={[]}
       onPinChange={() => {}}
     />,
@@ -63,6 +63,11 @@ describe('MapView', () => {
   it('says when the area is only approximate', () => {
     show(approximate)
     expect(screen.getByText(APPROXIMATE)).toBeTruthy()
+  })
+
+  it('stops saying so once the pin is moved', () => {
+    show(approximate, { lat: 13.75, lon: 100.55 })
+    expect(document.body.textContent).not.toContain('Approximate')
   })
 
   it.each([

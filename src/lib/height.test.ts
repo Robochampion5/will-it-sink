@@ -76,6 +76,7 @@ describe('heightMessages', () => {
     ['garage', '200', ["That's over 1 metre. Did you mean 20 cm?", cannot]],
     ['garage', '163', ["That's over 1 metre. Did you mean 16.3 cm?", cannot]],
     ['garage', '100', ["That's 1 metre. Did you mean 10 cm?", cannot]],
+    ['garage', '100 cm', ["That's 1 metre. Did you mean 10 cm?", cannot]],
     ['garage', '1630', ["That's over 1 metre. Enter the height in centimetres.", cannot]],
     ['car', '200', ["That's over 1 metre. Did you mean 20 cm?"]],
     ['car', '100', ["That's 1 metre. Did you mean 10 cm?"]],

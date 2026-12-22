@@ -46,7 +46,7 @@ export function heightMessages({ limitCm, problem, suggestCm }: HeightReading, k
   if (problem === 'too-high' && kind === 'car' && suggestCm === null)
     return ["That's higher than the cars we know. Measure from the road to the lowest part under the car, not the door."]
   if (problem === 'too-high') {
-    const size = Number(text) === TOO_HIGH_CM ? "That's 1 metre." : "That's over 1 metre."
+    const size = parseFloat(text) === TOO_HIGH_CM ? "That's 1 metre." : "That's over 1 metre."
     const next = suggestCm === null ? 'Enter the height in centimetres.' : `Did you mean ${formatCm(suggestCm)}?`
     return [`${size} ${next}`, ...(kind === 'garage' ? ["We can't check entrances of 1 metre or higher."] : [])]
   }

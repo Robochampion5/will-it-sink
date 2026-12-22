@@ -9,9 +9,10 @@ import { Checker } from './Checker'
 type Pin = { lat: number; lon: number }
 type MapProps = { road: unknown; pin: Pin | null; places: { id: string }[]; onPinChange: (pin: Pin) => void }
 
-const map = vi.hoisted(() => ({ props: null as unknown }))
+const map = vi.hoisted(() => ({ props: null as unknown, broken: false }))
 vi.mock('@/components/MapView', () => {
   const MapView = (props: unknown) => {
+    if (map.broken) throw new Error('no map')
     map.props = props
     return <div data-testid="map" />
   }
@@ -40,6 +41,7 @@ const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
 
 beforeEach(() => {
   map.props = null
+  map.broken = false
   fetchMock.mockReset().mockImplementation(() => ok())
   vi.stubGlobal('fetch', fetchMock)
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -288,6 +290,16 @@ describe('changing what is checked', () => {
     expectPin(lakSi)
   })
 
+  it('does not ask for a tap on a map that could not load', async () => {
+    map.broken = true
+    await start()
+    await pickCar('Honda City')
+    pick('Where is it parked?', '', "My road isn't listed")
+    await settle()
+    expect(main()).toContain("The map couldn't load")
+    expect(main()).not.toContain('Tap the map')
+  })
+
   it('moves the pin back to the road when another road is chosen', async () => {
     await start()
     await showExample()
@@ -309,6 +321,18 @@ describe('changing what is checked', () => {
 })
 
 describe('safety when things change', () => {
+  it('forgets the garage height when the road changes, because it is another garage', async () => {
+    await start()
+    await click(radio('Basement'))
+    const box = () => screen.getByRole('textbox') as HTMLInputElement
+    fireEvent.change(box(), { target: { value: '60' } })
+    await pickRoad('Sukhumvit', 'Watthana')
+    expect(status()).toBe('SAFE') // typed before the first road was chosen, so it is for this one
+    await pickRoad('Chaeng Watthana', 'Lak Si')
+    expect(box().value).toBe('')
+    expect(status()).not.toBe('SAFE')
+  })
+
   it('still says Stay away when the spot changes to a street with no car chosen', async () => {
     await start()
     await pickRoad('Chaeng Watthana', 'Lak Si')

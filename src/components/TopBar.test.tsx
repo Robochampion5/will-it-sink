@@ -250,7 +250,7 @@ describe('keyboard', () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...empty, road: road('Chaeng Watthana', district) })
   })
 
-  it.each(['', 'Sukumvit'])('Enter after typing "%s" does not choose anything the driver did not ask for', async (typed) => {
+  it.each(['', ' ', 'road', 'Sukumvit'])('Enter after typing "%s" does not choose anything the driver did not ask for', async (typed) => {
     const { user, onChange } = setup()
     await user.tab()
     if (typed) await user.keyboard(typed)

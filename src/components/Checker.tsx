@@ -67,6 +67,7 @@ export function Checker() {
   const [officialWarning, setOfficialWarning] = useState(false)
   const [movedPin, setMovedPin] = useState<{ lat: number; lon: number } | null>(null)
   const { forecast, rainAnswer, setRainAnswer } = useRain()
+  const [mapBroken, setMapBroken] = useState(false)
   const answer = useRef<HTMLElement>(null)
 
   // The button that was pressed is gone, so the answer takes the focus.
@@ -81,7 +82,9 @@ export function Checker() {
   const change = (next: Spot) => {
     if (next.road !== road || next.parking !== spot.parking || next.car !== car) setExample(false)
     if (next.road !== road) setMovedPin(null)
-    setSpot(next)
+    // The height belongs to the garage on the old road.
+    const otherGarage = road !== null && next.road !== road
+    setSpot(otherGarage ? { ...next, garageHeight: '' } : next)
   }
 
   const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
@@ -114,7 +117,7 @@ export function Checker() {
               />
             </section>
             <div className={stay ? 'wide' : 'side'}>
-              <SafeParkingList status={result.status} places={places} needsPin={pin === null} />
+              <SafeParkingList status={result.status} places={places} needsPin={pin === null} mapBroken={mapBroken} />
             </div>
           </>
         ) : (
@@ -135,7 +138,7 @@ export function Checker() {
         )}
         {!stay && (
           <div className={result ? 'map-slot' : 'wide'}>
-            <MapBoundary>
+            <MapBoundary onBreak={() => setMapBroken(true)}>
               <MapView roads={roads} road={road} pin={pin} places={places} onPinChange={setMovedPin} />
             </MapBoundary>
           </div>
