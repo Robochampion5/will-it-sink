@@ -87,7 +87,7 @@ Everything we tried on 2025:
 | Count within 500 m | 0.724 |
 
 Most of the lead comes from looking at several distances at once. Our reviewer took the logarithm of the counts at four distances, added
-them up, and got 0.761 on 2025. So the trees add only a little.
+them up, and got 0.761 on 2025 (a one-off check, not in this repo). So the trees add only a little.
 
 ## What to keep in mind
 
@@ -105,7 +105,7 @@ them up, and got 0.761 on 2025. So the trees add only a little.
 The reports aren't in this repo. You can download them from Traffy Fondue with your own name and email, into a folder outside the repo:
 
 ```bash
-python3 scripts/fetch_traffy.py FOLDER          # about 3 GB, needs FOLDER/params.txt
+python3 scripts/fetch_traffy.py FOLDER          # about 3 GB unpacked, needs FOLDER/params.txt
 python3 scripts/train_places.py FOLDER/raw      # refuses to train again while the 2026 result exists
 ```
 

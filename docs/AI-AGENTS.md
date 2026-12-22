@@ -13,6 +13,8 @@ each had one job.
 
 ## Log
 
+The counts of answers compared come from the agents' own runs. Those one-off scripts aren't in this repo.
+
 | Date | Agent | Job | What happened |
 |---|---|---|---|
 | 22 Dec | reviewer | Checked the project setup | Found that the README gave a Node.js version too old to run the tests. Fixed |
@@ -66,3 +68,4 @@ each had one job.
 | 23 Dec | ui-builder | Built the language switch and put both languages on every screen | Also found that the map background was read out in English |
 | 23 Dec | reviewer | Attacked the finished Thai screens in two browsers | No answer changed with the language. But swapping the Thai labels for "basement" and "upper floor" passed every unit test. Now each of those sentences is checked word for word |
 | 23 Dec | reviewer | Tried to break the finished app: 11.7 million answers in both languages against its own rules, and 420 random click runs in two browsers | No wrong answer. Found that an old forecast arriving late around midnight could replace a new one, that a page left open overnight showed yesterday's rain for up to 8 seconds, and that high contrast mode hid the chosen spot. All fixed |
+| 23 Dec | reviewer | Checked every number in the public documents, then scored the project as a strict judge | No wrong number in the main tables. But nothing told readers that every car in our list is At risk on every listed street, and a claim about New York sensors had no data here. The first is now in the README, the second is gone |

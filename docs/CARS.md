@@ -40,6 +40,8 @@ Made from `public/data/cars.json`. The app lists the Thai-market cars. Ground cl
 
 ## Sold in India
 
+These are in our data file but not in the app.
+
 | Car | Type | Ground clearance | Source | Note |
 |---|---|---|---|---|
 | Maruti Suzuki Swift | Hatchback | 163 mm | [Car site](https://motomotar.com/car-types/best-ground-clearance-cars/) | Figure for the empty car. |

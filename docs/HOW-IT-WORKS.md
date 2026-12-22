@@ -51,8 +51,18 @@ already there, or when you tick an official warning. We trained another model fo
 
 ## Why we don't say when to leave
 
-We tested it on New York street sensors. Water usually reached 15 cm about 5 minutes after it first appeared, which is
-too fast for a useful countdown. So the app looks at how your spot has flooded before.
+We don't have data that shows how fast water rises on a Bangkok street, so we can't give a countdown we could stand behind.
+The app looks at how your spot has flooded before.
+
+## How much the forecast helps
+
+| Rain forecast | Days with a flooded main road |
+|---|---|
+| Under 5 mm | 56 of 1,130 (5%) |
+| 5 to under 20 mm | 141 of 518 (27%) |
+| 20 mm or more | 46 of 85 (54%) |
+
+Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk" shows on dry days too.
 
 ## Safer parking
 
@@ -60,3 +70,10 @@ The app suggests multi-storey car parks first, then the nearest. It leaves out u
 open car parks close to a road that floods often. Many have no useful name on the map, so they show as "Multi-storey car park" or
 "Open car park" with a nearby road. Car parks within 200 m of each other count as one place, so only the first is shown. If two
 places would still have the same name, the app adds how far away each one is. It never suggests moving the car once water has arrived.
+
+## Names
+
+- Some streets are recorded under two names. We joined them first, so our counts differ a little from the source.
+- Some English road names are our own spelling, because the map has none or uses a name people rarely say.
+- Both lists are in `scripts/road_names.py`.
+- Some car park names are our own translations. If a car park has no clear name, we don't make one up.
