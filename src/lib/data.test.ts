@@ -18,6 +18,20 @@ describe('roads', () => {
   })
 })
 
+describe('English only', () => {
+  const thai = /[\u0e00-\u0e7f]/
+
+  it('gives every road an English name, different from the others in its district', () => {
+    const roads = loadRoads()
+    expect(roads.filter((road) => !road.roadEn || thai.test(road.roadEn))).toEqual([])
+    expect(new Set(roads.map((road) => `${road.districtSlug}|${road.roadEn}`)).size).toBe(189)
+  })
+
+  it('has no Thai letters in a car park nameEn or nearRoadEn', () => {
+    expect(loadParking().filter((place) => thai.test(`${place.nameEn}${place.nearRoadEn}`))).toEqual([])
+  })
+})
+
 describe('safety', () => {
   it('plans for 30 cm on Vibhavadi Rangsit in Don Mueang, where only 10 cm is on record', () => {
     const road = loadRoads().find((r) => r.id === 'bangkok-don-mueang|วิภาวดีรังสิต')
@@ -57,11 +71,11 @@ describe('parking', () => {
 
 describe('bad data throws and names the record', () => {
   const road = {
-    id: 'road-a', floodDays: 2, worstCm: 20, planWorstCm: 30, lat: 13.7, lon: 100.5,
+    id: 'road-a', roadEn: 'Road A', floodDays: 2, worstCm: 20, planWorstCm: 30, lat: 13.7, lon: 100.5,
     floods: [{ date: '2024-01-01', depthCm: 10 }, { date: '2024-01-02', depthCm: 20 }],
   }
   const car = { id: 'car-a', clearanceMm: 160, sourceUrl: 'https://example.com' }
-  const place = { id: 'place-a', lat: 13.7, lon: 100.5, multistorey: true, metresFromFloodRoad: null }
+  const place = { id: 'place-a', nameEn: null, nearRoadEn: 'Road A', lat: 13.7, lon: 100.5, multistorey: true, metresFromFloodRoad: null }
 
   it('accepts the good records the bad ones are made from', () => {
     expect(checkRoads([road])).toEqual([road])
@@ -79,6 +93,8 @@ describe('bad data throws and names the record', () => {
     ['worstCm too low', { worstCm: 10 }, /road-a.*worstCm/],
     ['worstCm missing', { worstCm: undefined }, /road-a.*worstCm/],
     ['depths in metres', { worstCm: 0.2, floods: [{ date: '2024-01-01', depthCm: 0.1 }, { date: '2024-01-02', depthCm: 0.2 }] }, /road-a.*depth/],
+    ['English name missing', { roadEn: null }, /road-a.*English/],
+    ['Thai letters in the English name', { roadEn: 'ถนน A' }, /road-a.*English/],
     ['planWorstCm missing', { planWorstCm: undefined }, /road-a.*planWorstCm/],
     ['planWorstCm below the worst flood', { planWorstCm: 10 }, /road-a.*planWorstCm/],
     ['no position', { lat: null }, /road-a.*lat/],
@@ -100,6 +116,9 @@ describe('bad data throws and names the record', () => {
   })
 
   it.each([
+    ['Thai letters in nameEn', { nameEn: 'ลานจอดรถ' }, /place-a.*English/],
+    ['empty nameEn', { nameEn: '' }, /place-a.*English/],
+    ['nearRoadEn missing', { nearRoadEn: undefined }, /place-a.*English/],
     ['multistorey as text', { multistorey: 'false' }, /place-a.*multistorey/],
     ['flood road distance missing', { metresFromFloodRoad: undefined }, /place-a.*metresFromFloodRoad/],
     ['no position', { lon: NaN }, /place-a.*lon/],

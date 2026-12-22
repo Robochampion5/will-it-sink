@@ -7,6 +7,9 @@ import roadsJson from '../../public/data/roads.json'
 
 const isBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && value >= min && value <= max
 
+// Everything on screen is in English, so an English name is never empty and has no Thai letters.
+const isEnglish = (value: unknown) => typeof value === 'string' && value !== '' && !/[\u0e00-\u0e7f]/.test(value)
+
 function checkIds<T extends { id: string }>(file: string, rows: unknown): T[] {
   if (!Array.isArray(rows) || rows.length === 0) throw new Error(`${file}: expected a list with records in it`)
   const seen = new Set<string>()
@@ -33,6 +36,7 @@ export function checkRoads(rows: unknown): RoadRecord[] {
     if (new Set(road.floods.map((flood) => flood.date)).size !== road.floodDays) throw fail('lists the same flood date twice')
     if (road.worstCm !== Math.max(...road.floods.map((flood) => flood.depthCm)))
       throw fail('has a worstCm that is not its deepest flood')
+    if (!isEnglish(road.roadEn)) throw fail('has no English name, or one with Thai letters')
     if (!isBetween(road.planWorstCm, road.worstCm, 300)) throw fail('has a planWorstCm below its deepest flood')
     checkPosition('roads.json', road)
   }
@@ -54,6 +58,8 @@ export function checkParking(rows: unknown): ParkingPlace[] {
   for (const place of places) {
     const { id, multistorey, metresFromFloodRoad: metres } = place
     if (typeof multistorey !== 'boolean') throw new Error(`parking.json: "${id}" has a multistorey that is not true or false`)
+    if (![place.nameEn, place.nearRoadEn].every((name) => name === null || isEnglish(name)))
+      throw new Error(`parking.json: "${id}" has an English name that is empty, missing or has Thai letters`)
     // null means no flood road was found nearby; a missing value must not pass for that.
     if (metres !== null && !(Number.isFinite(metres) && metres >= 0))
       throw new Error(`parking.json: "${id}" has a metresFromFloodRoad that is not a distance or null`)

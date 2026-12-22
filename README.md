@@ -58,6 +58,8 @@ python3 -m unittest discover scripts   # data script tests
 - Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
 - 21 of the 189 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
+- Some English road names are our own spelling, because the map has none or uses a name people rarely say. They're listed in `scripts/road_names.py`.
+- Some car park names are our own translations. If a car park has no clear name, we don't make one up.
 - It can't say when a flood will start. We tested that and it didn't work.
 
 ## Data and credits

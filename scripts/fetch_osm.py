@@ -24,6 +24,8 @@ from collections import Counter, defaultdict, namedtuple
 
 from backtest_depth import ROOT
 from build_roads import DISTRICTS, OUT as ROADS_OUT, build, read_csv, write_json
+from car_park_names import english_car_park
+from road_names import english_road
 
 PARKING_OUT = ROOT / "public/data/parking.json"
 CACHE = ROOT / "data/cache"
@@ -38,6 +40,7 @@ NEAR_M = 2000      # furthest a road may be from its own district
 PIECE_M = 100      # long road segments are cut into pieces this long
 GAP_M = 100        # pieces of one name closer than this are the same road
 FLOOD_ROAD_M = 1000
+BESIDE_M = 150     # a car park this close to a road can be described as near it
 NOT_FOR_CARS = {"footway", "steps", "path", "cycleway", "bridleway", "pedestrian", "corridor",
                 "platform", "elevator", "construction", "proposed", "abandoned", "razed"}
 MAIN_NAMES = ("name", "name:th")
@@ -273,7 +276,7 @@ def locate(roads, districts, index):
         match = match_road(road["roadTh"], districts[road["districtSlug"]], index, districts.values())
         if not match:
             continue
-        road.update(lat=match.lat, lon=match.lon, precision="road", roadEn=road["roadEn"] or match.name_en)
+        road.update(lat=match.lat, lon=match.lon, precision="road", roadEn=road["roadEn"] or english_road(road["roadTh"], match.name_en))
         if not match.in_district or match.kind == "soi":
             print(f"  check: {road['id']} ({match.kind}, in district: {match.in_district})")
         if road["floodDays"] >= 3:
@@ -309,7 +312,33 @@ def usable(tags):
     )
 
 
-def parking_places(elements, districts, grid):
+def named_road_grid(ways, roads):
+    """Pieces of every road with an English name, to describe where a car park is."""
+    ours = {name_key(r["roadTh"]): r["roadEn"] for r in roads}
+    grid = defaultdict(list)
+    for way in ways:
+        tags = way["tags"]
+        if tags["highway"] in NOT_FOR_CARS or tags["highway"] in ("service", "motorway", "motorway_link"):
+            continue
+        name = ours.get(name_key(tags["name"])) or english_road(tags["name"], tags.get("name:en"))
+        if name:
+            for piece in cut(way["geometry"]):
+                x, y = middle(piece)
+                grid[int(x // (BESIDE_M + PIECE_M)), int(y // (BESIDE_M + PIECE_M))].append((piece, name))
+    return grid
+
+
+def near_road(lat, lon, named_roads):
+    """Return the English name of the closest named road within BESIDE_M, or None."""
+    p = to_xy(lat, lon)
+    cx, cy = (int(v // (BESIDE_M + PIECE_M)) for v in p)
+    near = [(distance_to_segment(p, *piece), name) for i in (-1, 0, 1) for j in (-1, 0, 1)
+            for piece, name in named_roads.get((cx + i, cy + j), ())]
+    metres, name = min(near, default=(math.inf, None))
+    return name if metres <= BESIDE_M else None
+
+
+def parking_places(elements, districts, grid, named_roads):
     places = []
     for item in elements:
         tags = item["tags"]
@@ -321,6 +350,8 @@ def parking_places(elements, districts, grid):
         places.append({
             "id": f"{item['type']}/{item['id']}",
             "name": tags.get("name"),
+            "nameEn": english_car_park(tags),
+            "nearRoadEn": near_road(spot["lat"], spot["lon"], named_roads),
             "lat": round(spot["lat"], 5),
             "lon": round(spot["lon"], 5),
             "multistorey": tags.get("parking") == "multi-storey",
@@ -338,7 +369,7 @@ def main():
     }
     roads = build()
     grid = locate(roads, districts, index_ways(ways))
-    places = parking_places(parking, districts.values(), grid)
+    places = parking_places(parking, districts.values(), grid, named_road_grid(ways, roads))
     write_json(ROADS_OUT, roads)
     write_json(PARKING_OUT, places)
 

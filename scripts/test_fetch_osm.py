@@ -3,7 +3,8 @@ import unittest
 
 from build_roads import OUT as ROADS
 from fetch_osm import (
-    PARKING_OUT, District, index_ways, locate, match_road, metres_from_flood_road, name_key, parking_places,
+    PARKING_OUT, District, index_ways, locate, match_road, metres_from_flood_road,
+    name_key, named_road_grid, near_road, parking_places,
 )
 
 M = 1 / 111_000  # about one metre, in degrees
@@ -137,7 +138,7 @@ class Matching(unittest.TestCase):
         ways = index_ways([way("ถนนทดสอบ", [(13.71, 100.51), (13.73, 100.51)], name_en="Test Road")])
         roads = [road(), road(roadEn="Kept"), road(roadTh="ไม่มี")]
         locate(roads, {"home": HOME}, ways)
-        self.assertEqual([r["roadEn"] for r in roads], ["Test Road", "Kept", None])
+        self.assertEqual([r["roadEn"] for r in roads], ["Test", "Kept", None])
         self.assertEqual([r["precision"] for r in roads], ["road", "road", "district"])
         self.assertEqual((roads[2]["lat"], roads[2]["lon"]), (13.72, 100.52))
 
@@ -149,26 +150,26 @@ class Parking(unittest.TestCase):
             {"parking": "street_side"}, {"parking": "lane"}, {"name": "B1"}, {"name": "B2"}, {"name": "B4"},
         ):
             with self.subTest(tags):
-                self.assertEqual(parking_places([parking(1, **tags)], [HOME], {}), [])
+                self.assertEqual(parking_places([parking(1, **tags)], [HOME], {}, {}), [])
 
     def test_normal_names_and_levels_are_kept(self):
         for tags in ({"layer": "1"}, {"level": "0-11"}, {"building": "yes"}, {"name": "อาคาร B1"}, {"name": "Big C"}):
             with self.subTest(tags):
-                self.assertEqual(len(parking_places([parking(1, **tags)], [HOME], {})), 1)
+                self.assertEqual(len(parking_places([parking(1, **tags)], [HOME], {}, {})), 1)
 
     def test_underground_and_private_are_dropped(self):
         kept = parking_places([
             parking(1, parking="underground"), parking(2, access="private"), parking(3, access="no"), parking(6, level="-1"),
             parking(4), parking(5, parking="surface", access="customers"),
-        ], [HOME], {})
+        ], [HOME], {}, {})
         self.assertEqual([p["id"] for p in kept], ["way/4", "way/5"])
 
     def test_multistorey_and_name(self):
-        kept = parking_places([parking(1, parking="multi-storey", name="อาคารจอดรถ"), parking(2)], [HOME], {})
+        kept = parking_places([parking(1, parking="multi-storey", name="อาคารจอดรถ"), parking(2)], [HOME], {}, {})
         self.assertEqual([(p["multistorey"], p["name"]) for p in kept], [(True, "อาคารจอดรถ"), (False, None)])
 
     def test_outside_the_city_is_dropped(self):
-        self.assertEqual(parking_places([parking(1, lat=13.80)], [HOME], {}), [])
+        self.assertEqual(parking_places([parking(1, lat=13.80)], [HOME], {}, {}), [])
 
 
 class FloodRoadDistance(unittest.TestCase):
@@ -199,6 +200,30 @@ class FloodRoadDistance(unittest.TestCase):
         self.assertIsNone(metres_from_flood_road(13.72, 100.52, self.pieces(floodDays=2)))
 
 
+class NearRoad(unittest.TestCase):
+    def test_closest_road_with_an_english_name_within_150_m(self):
+        grid = named_road_grid([
+            way("ถนนไกล", [(13.72, 100.50), (13.72, 100.54)], name_en="Far Road"),
+            way("ถนนใกล้", [(13.721, 100.50), (13.721, 100.54)], name_en="Near Road"),
+            {**way("ทางด่วน", [(13.7212, 100.50), (13.7212, 100.54)], name_en="Expressway"),
+             "tags": {"highway": "motorway", "name": "ทางด่วน", "name:en": "Expressway"}},
+            way("ซอยไม่มีชื่ออังกฤษ", [(13.7215, 100.50), (13.7215, 100.54)]),
+        ], [])
+        self.assertEqual(near_road(13.721 + 20 * M, 100.52, grid), "Near")
+        self.assertEqual(near_road(13.721 + 140 * M, 100.52, grid), "Near")
+        self.assertIsNone(near_road(13.721 + 160 * M, 100.52, grid))
+
+    def test_our_road_name_is_used_but_not_for_a_soi_or_service_road(self):
+        ours = [road(roadTh="ทดสอบ", roadEn="Our Name")]
+        line = [(13.72, 100.50), (13.72, 100.54)]
+        shown = lambda w: near_road(13.72, 100.52, named_road_grid([w], ours))
+        self.assertEqual(shown(way("ถนนทดสอบ", line, name_en="Test Road")), "Our Name")
+        self.assertEqual(shown(way("ซอยทดสอบ", line, name_en="Soi Test")), "Soi Test")
+        service = way("ถนนทดสอบ", line, name_en="Test Road")
+        service["tags"]["highway"] = "service"
+        self.assertIsNone(shown(service))
+
+
 class FinishedFiles(unittest.TestCase):
     def test_shared_names_have_their_own_points(self):
         roads = [r for r in json.loads(ROADS.read_text(encoding="utf-8")) if r["precision"] == "road"]
@@ -210,7 +235,7 @@ class FinishedFiles(unittest.TestCase):
         self.assertTrue(places)
         self.assertEqual(len({p["id"] for p in places}), len(places))
         for p in places:
-            self.assertEqual(set(p), {"id", "name", "lat", "lon", "multistorey", "metresFromFloodRoad"})
+            self.assertEqual(set(p), {"id", "name", "nameEn", "nearRoadEn", "lat", "lon", "multistorey", "metresFromFloodRoad"})
             self.assertTrue(13.4 < p["lat"] < 14.1 and 100.3 < p["lon"] < 101.0)
             self.assertTrue(p["metresFromFloodRoad"] is None or 0 <= p["metresFromFloodRoad"] <= 1000)
 

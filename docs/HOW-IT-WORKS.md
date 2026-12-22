@@ -41,4 +41,5 @@ too fast for a useful countdown. So the app looks at how your spot has flooded b
 ## Safer parking
 
 The app suggests multi-storey car parks first, then the nearest. It leaves out underground and private ones, and
-open car parks close to a road that floods often. It never suggests moving the car once water has arrived.
+open car parks close to a road that floods often. Many have no useful name on the map, so they show as "Multi-storey car park" or
+"Open car park" with a nearby road. It never suggests moving the car once water has arrived.
