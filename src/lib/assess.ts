@@ -10,9 +10,15 @@ export function marginFor(floodDays: number): 10 | 15 | null {
   return null
 }
 
-// No margin here: this count explains the status and never changes it. A limit that is not a number counts every flood.
+// Roads we draw on the map and call "floods often".
+export const floodsOften = (road: RoadRecord): boolean => road.floodDays >= 3
+
+// Equal counts as reached. A limit that is not a number counts as reached.
+export const reaches = (depthCm: number, limitCm: number): boolean => !(depthCm < limitCm)
+
+// No margin here: this count explains the status and never changes it.
 export const daysReached = (road: RoadRecord, limitCm: number): number =>
-  road.floods.filter((flood) => !(flood.depthCm < limitCm)).length
+  road.floods.filter((flood) => reaches(flood.depthCm, limitCm)).length
 
 // The order matters: the first rule that matches wins.
 export function assess({ parking, limitCm, road, outlook, waterPresent }: AssessInput): Assessment {

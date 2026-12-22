@@ -60,12 +60,15 @@ describe('checkSpot waits for a choice', () => {
   it.each([
     ['nothing chosen', EMPTY_SPOT],
     ['no road', street(null)],
-    ['no car on the street', street(road([10]), null)],
     ['no road in a basement', basement(null, '20')],
     ['no road upstairs', upper(null)],
   ])('gives null with %s, even with water', (_name, spot) => {
     expect(checkSpot(spot, dry)).toBeNull()
     expect(checkSpot(spot, wet)).toBeNull()
+  })
+
+  it('gives null with no car on a dry street', () => {
+    expect(checkSpot({ ...EMPTY_SPOT, road: road([10]) }, dry)).toBeNull()
   })
 
   it('needs no car in a basement or upstairs', () => {
@@ -332,5 +335,12 @@ describe('any typed car height on the street', () => {
     }
     expect(safe).toBeGreaterThan(0)
     expect(wrong.slice(0, 10)).toEqual([])
+  })
+})
+
+describe('water comes first', () => {
+  it.each(['street', 'basement', 'upper'] as const)('%s: says Stay away even before a car or height is given', (parking) => {
+    const spot = { ...EMPTY_SPOT, road: roads[0], parking }
+    expect(checkSpot(spot, { ...dry, waterPresent: true })?.status).toBe('STAY_AWAY')
   })
 })

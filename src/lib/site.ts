@@ -1,3 +1,3 @@
 export const SITE_NAME = "Will It Sink?";
 export const SITE_DESCRIPTION =
-  "Tells you if your parked car can survive the next flood on your street.";
+  "Checks your parking spot in Bangkok against past floods and tells you if your car is at risk.";

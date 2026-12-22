@@ -1,4 +1,5 @@
 import { daysReached } from '@/lib/assess'
+import { loadRoads } from '@/lib/data'
 import type { RainDay } from '@/lib/forecast'
 import { cutDecimals, formatCm } from '@/lib/height'
 import { outlookFromRain } from '@/lib/outlook'
@@ -22,12 +23,16 @@ export function historyText(spot: Spot): { title: string; subtitle: string; limi
   return {
     title:
       limitCm === null
-        ? `${placeName(road)} has flooded on ${road.floodDays} ${days} since 2021`
+        ? `${placeName(road)} has flooded on ${road.floodDays} ${days} since ${RECORDS.from.slice(0, 4)}`
         : `${daysReached(road, limitCm)} of ${road.floodDays} past flood ${days} here reached your ${mine}'s height`,
     subtitle: `Last flood: ${dateParts(road.lastFlood).shown}. Deepest: ${formatCm(road.worstCm)}.`,
     limitCm,
   }
 }
+
+// The time the flood records cover, for every road.
+const allDates = loadRoads().flatMap((road) => road.floods.map((flood) => flood.date)).sort()
+export const RECORDS = { from: allDates[0], to: allDates[allDates.length - 1] }
 
 // Newest first.
 export const depthRows = (road: RoadRecord): { date: string; depth: string }[] =>
@@ -72,7 +77,8 @@ export function rainBars(days: RainDay[]): { label: string; text: string; share:
   }))
 }
 
-export function parkingText(status: Status): { title: string; note: string } {
+// An open car park has no upper floor to use.
+export function parkingText(status: Status, hasMultistorey = true): { title: string; note: string } {
   if (status === 'STAY_AWAY')
     return {
       title: 'Leave the car where it is',
@@ -80,6 +86,6 @@ export function parkingText(status: Status): { title: string; note: string } {
     }
   return {
     title: status === 'REMOVE_NOW' ? 'Move it to one of these' : 'Safer parking nearby',
-    note: "Use an upper floor. We don't know if spaces are free. Call or check before you go.",
+    note: `${hasMultistorey ? 'Use an upper floor. ' : ''}We don't know if spaces are free. Call or check before you go.`,
   }
 }

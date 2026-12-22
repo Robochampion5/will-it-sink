@@ -23,7 +23,7 @@ export const cutDecimals = (value: number): number => Math.floor(value * 10) / 1
 
 // 100 or more is probably millimetres, so we suggest a tenth of it but never use it.
 export function readHeight(text: string, kind: HeightKind): HeightReading {
-  const typed = text.trim()
+  const typed = text.trim().replace(/\s*cm$/i, '')
   const problem = (problem: HeightProblem, suggestCm: number | null = null) => ({ limitCm: null, problem, suggestCm })
 
   if (typed === '') return problem('missing')

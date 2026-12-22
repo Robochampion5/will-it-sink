@@ -1,3 +1,5 @@
+import { bangkokDate } from '@/lib/bangkokDate'
+
 export interface RainDay { date: string; rainMm: number | null } // null = no usable number for that day, never 0 instead
 // rainMm is the higher of today and tomorrow, the only days the answer uses. days: 7 on success, [] on failure.
 export interface Forecast { rainMm: number | null; days: RainDay[]; fetchedAt: string }
@@ -10,9 +12,6 @@ const dayMs = 86_400_000
 
 // Not Next's fetch revalidate or 'use cache': they can serve an old forecast while refreshing, or keep a failure.
 let lastGood: Forecast | null = null
-
-// Bangkok is 7 hours ahead of UTC all year.
-const bangkokDate = (ms: number) => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10)
 
 const isRain = (mm: unknown): mm is number => typeof mm === 'number' && Number.isFinite(mm) && mm >= 0
 

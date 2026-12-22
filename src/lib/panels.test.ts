@@ -124,6 +124,10 @@ describe('parkingText', () => {
     expect(parkingText(status)).toEqual({ title, note })
   })
 
+  it('does not mention an upper floor when every place is an open car park', () => {
+    expect(parkingText('AT_RISK', false).note).toBe("We don't know if spaces are free. Call or check before you go.")
+  })
+
   it('sends nobody to their car when water is there', () => {
     const text = parkingText('STAY_AWAY')
     expect(text).toEqual({

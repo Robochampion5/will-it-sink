@@ -100,3 +100,7 @@ describe('formatCm', () => {
     expect(formatCm(cm)).toBe(text)
   })
 })
+
+it.each(['20 cm', '20cm', '20 CM'])('reads "%s" as 20', (text) => {
+  expect(readHeight(text, 'garage').limitCm).toBe(20)
+})

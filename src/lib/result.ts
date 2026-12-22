@@ -63,7 +63,9 @@ function whyHigh(c: Conditions): string {
 // Puts the status from assess() into words. It never picks one itself.
 export function checkSpot(spot: Spot, c: Conditions): Result | null {
   const { parking, car } = spot
-  if (spot.road === null || (parking === 'street' && car === null)) return null
+  if (spot.road === null) return null
+  // Water comes first: Stay away must not wait for a car to be chosen.
+  if (parking === 'street' && car === null && !c.waterPresent) return null
 
   const road = spot.road === 'unlisted' ? null : spot.road
   const height = heightOf(spot)
