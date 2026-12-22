@@ -502,6 +502,29 @@ describe('an old forecast', () => {
     expect(button('Little or no rain').getAttribute('aria-pressed')).toBe('false')
   })
 
+  it('is not replaced by an older reply that arrives late', async () => {
+    let late!: (reply: Response) => void
+    await startAt('2026-12-22T16:59:58Z', () => new Promise((done) => (late = done)))
+    vi.setSystemTime(Date.parse('2026-12-22T17:00:02Z'))
+    fetchMock.mockImplementation(wet)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await wait(0)
+    expect(status()).toBe('REMOVE_NOW')
+    late(Response.json(forecast()))
+    await wait(0)
+    expect(status()).toBe('REMOVE_NOW')
+  })
+
+  it("is not shown as today's when the page was left open overnight", async () => {
+    await startAt('2026-12-22T15:00:00Z', () => ok())
+    expect(screen.getByRole('heading', { name: /Little or no rain/ })).toBeTruthy()
+    vi.setSystemTime(Date.parse('2026-12-23T01:00:00Z'))
+    fetchMock.mockImplementation(() => new Promise(() => {}))
+    document.dispatchEvent(new Event('visibilitychange'))
+    await wait(0)
+    expect(screen.getByRole('heading', { name: 'Checking the rain forecast' })).toBeTruthy()
+  })
+
   it("forgets the driver's answer when the day changes in Bangkok", async () => {
     await startAt('2026-12-22T16:50:00Z', down)
     fireEvent.click(button('Heavy rain'))

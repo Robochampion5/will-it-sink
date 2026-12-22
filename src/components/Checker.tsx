@@ -42,11 +42,16 @@ function useRain() {
     let gone = false
     let latest: Forecast | null = null
     let askedAt = 0
+    let asks = 0
     const ask = async () => {
-      if (bangkokDate(Date.now()) !== bangkokDate(askedAt)) setRainAnswer(null)
+      if (bangkokDate(Date.now()) !== bangkokDate(askedAt)) {
+        setRainAnswer(null)
+        setForecast(null) // yesterday's rain must not show as today's
+      }
       askedAt = Date.now()
+      const mine = ++asks
       const next = await fetchForecast()
-      if (gone) return
+      if (gone || mine !== asks) return
       latest = next
       setForecast(next)
       if (next.rainMm !== null) setRainAnswer(null)
