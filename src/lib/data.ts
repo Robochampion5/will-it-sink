@@ -8,7 +8,7 @@ import roadsJson from '../../public/data/roads.json'
 
 const isBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && value >= min && value <= max
 
-// Everything on screen is in English, so an English name is never empty and has no Thai letters.
+// The English screen is all in English, so an English name is never empty and has no Thai letters.
 const isEnglish = (value: unknown) => typeof value === 'string' && value !== '' && !/[\u0e00-\u0e7f]/.test(value)
 
 function checkIds<T extends { id: string }>(file: string, rows: unknown): T[] {

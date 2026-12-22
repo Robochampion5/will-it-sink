@@ -1,5 +1,10 @@
 import { Checker } from "@/components/Checker";
+import { LangProvider } from "@/components/LangContext";
 
 export default function Home() {
-  return <Checker />;
+  return (
+    <LangProvider>
+      <Checker />
+    </LangProvider>
+  );
 }

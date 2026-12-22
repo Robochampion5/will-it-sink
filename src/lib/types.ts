@@ -6,10 +6,10 @@ export type PlaceLevel = 'lower' | 'average' | 'higher'
 export interface Hotspot { nameTh: string; floodDays: number; worstCm: number }
 export interface RoadRecord {
   id: string            // "bangkok-lak-si|แจ้งวัฒนะ"
-  roadTh: string        // for matching and search only, never shown
+  roadTh: string        // shown on the Thai screen only, through roadName()
   roadEn: string
   searchNames: string[] // other names to find it by, some in Thai. Never shown
-  districtSlug: string; districtEn: string
+  districtSlug: string; districtEn: string; districtTh: string
   floodDays: number; worstCm: number; medianCm: number;
   planWorstCm: number   // worst depth to plan for: with under 5 flood days, the worst on this road in any district
   lastFlood: string // YYYY-MM-DD
@@ -23,6 +23,6 @@ export interface Car {
   clearanceMm: number; wadingMm: number | null; note: string | null
   sourceUrl: string; sourceType: 'official' | 'spec-site' | 'dealer' | 'review'; checkedOn: string
 }
-export interface ParkingPlace { id: string; name: string | null /* as on the map, never shown */; nameEn: string | null; nearRoadEn: string | null; lat: number; lon: number; multistorey: boolean; metresFromFloodRoad: number | null }
+export interface ParkingPlace { id: string; name: string | null /* as on the map. Shown on the Thai screen, if it is in Thai */; nameEn: string | null; nearRoadEn: string | null; nearRoadTh?: string | null; lat: number; lon: number; multistorey: boolean; metresFromFloodRoad: number | null }
 export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'planWorstCm'> | null; outlook: Outlook; waterPresent: boolean; placeLevel?: PlaceLevel | null }
 export interface Assessment { status: Status; planForCm: number | null; marginCm: 10 | 15 | null }

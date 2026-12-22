@@ -1,18 +1,20 @@
 import { parkingText } from '@/lib/panels'
-import { distanceText, NO_PARKING_NEARBY, type SaferPlace } from '@/lib/parking'
+import { distanceText, MAX_PARKING_KM, type SaferPlace } from '@/lib/parking'
 import type { Status } from '@/lib/types'
+import { useLang } from './LangContext'
 
 type Props = { status: Status; places: SaferPlace[]; needsPin: boolean; mapBroken?: boolean; officialWarning?: boolean; hasRecord?: boolean }
 
 export function SafeParkingList({ status, places, needsPin, mapBroken, officialWarning, hasRecord }: Props) {
-  const { title, note } = parkingText(status, places.some((place) => place.multistorey), officialWarning, hasRecord)
+  const { lang, t } = useLang()
+  const { title, note } = parkingText(status, places.some((place) => place.multistorey), officialWarning, hasRecord, lang)
   // Nobody is sent to their car when water is there.
   const stay = status === 'STAY_AWAY'
   const missing = needsPin
     ? mapBroken
-      ? 'We need the map to find parking near you. Reload the page to try again.'
-      : 'Tap the map to show where your car is.'
-    : places.length === 0 && NO_PARKING_NEARBY
+      ? t.parking.needMap
+      : t.map.tapToShow
+    : places.length === 0 && t.parking.none(MAX_PARKING_KM)
 
   return (
     <section className="panel">
@@ -21,7 +23,7 @@ export function SafeParkingList({ status, places, needsPin, mapBroken, officialW
       {!stay && !missing && (
         <ol className="mt-3">
           {places.map((place, i) => {
-            const distance = distanceText(place)
+            const distance = distanceText(place, lang)
             return (
               <li
                 key={place.id}
@@ -39,9 +41,9 @@ export function SafeParkingList({ status, places, needsPin, mapBroken, officialW
                   href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Directions to ${place.shownName}`}
+                  aria-label={t.parking.directionsTo(place.shownName)}
                 >
-                  Directions
+                  {t.parking.directions}
                 </a>
               </li>
             )

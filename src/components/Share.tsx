@@ -4,9 +4,11 @@ import { useState } from 'react'
 import type { Spot } from '@/lib/result'
 import { shareHash, type Pin } from '@/lib/share'
 import { SITE_NAME } from '@/lib/site'
+import { useLang } from './LangContext'
 
 // `pin` is only a pin the driver placed. A tick counts for that pin only, and a note only for the answer and link it was made for.
 export function Share({ spot, pin, answer }: { spot: Spot; pin: Pin | null; answer: string }) {
+  const { t } = useLang()
   const [agreed, setAgreed] = useState<{ pin: Pin; road: Spot['road'] } | null>(null)
   const [note, setNote] = useState<{ about: string; url: string; copied: boolean } | null>(null)
   const withPin = pin !== null && agreed?.pin === pin && agreed.road === spot.road
@@ -44,18 +46,18 @@ export function Share({ spot, pin, answer }: { spot: Spot; pin: Pin | null; answ
             onChange={(e) => setAgreed(e.target.checked ? { pin, road: spot.road } : null)}
           />
           <span>
-            Include my pin<small>This shows where your car is parked.</small>
+            {t.share.includePin}<small>{t.share.pinNote}</small>
           </span>
         </label>
       )}
       <button type="button" className="btn" onClick={() => void share()}>
-        Share
+        {t.share.button}
       </button>
       {/* Always here, so screen readers read the message out. */}
-      <p aria-live="polite">{done?.copied && 'Link copied'}</p>
+      <p aria-live="polite">{done?.copied && t.share.copied}</p>
       {done && !done.copied && (
         <label className="by-hand">
-          Copy this link
+          {t.share.copyByHand}
           <input className="box" type="text" readOnly autoFocus value={done.url} onFocus={(e) => e.target.select()} />
         </label>
       )}

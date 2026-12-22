@@ -1,6 +1,11 @@
 'use client'
 
 import { Component, type ReactNode } from 'react'
+import { useLang } from './LangContext'
+
+function Broken() {
+  return <p className="panel">{useLang().t.map.broken}</p>
+}
 
 /** If the map can't load or breaks, the rest of the screen keeps working. */
 export class MapBoundary extends Component<{ children: ReactNode; onBreak: () => void }, { broken: boolean }> {
@@ -13,6 +18,6 @@ export class MapBoundary extends Component<{ children: ReactNode; onBreak: () =>
   }
 
   render() {
-    return this.state.broken ? <p className="panel">The map couldn&apos;t load.</p> : this.props.children
+    return this.state.broken ? <Broken /> : this.props.children
   }
 }

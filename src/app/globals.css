@@ -29,7 +29,13 @@ body {
 @layer components {
   .top { background: var(--color-panel); }
   .top > div { max-width: 1320px; margin: auto; padding: 16px 16px 20px; display: grid; gap: 16px; }
+  .brandrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .brand { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  /* The negative margin keeps 44 px buttons from pushing the first screen down. */
+  .lang { display: flex; margin-block: -7px; }
+  .lang button { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--color-sub); cursor: pointer; }
+  .lang button:hover { color: var(--color-ink); }
+  .lang button[aria-pressed="true"] { color: var(--color-ink); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 6px; }
   .ask { display: grid; gap: 14px; align-items: start; }
   .fld { min-width: 0; position: relative; }
   .fld > label, .fld > legend { display: block; font-size: 14px; font-weight: 500; color: var(--color-sub); margin-bottom: 6px; padding: 0; }
@@ -117,7 +123,9 @@ body {
 
   @media (min-width: 900px) {
     .top > div { grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; padding-inline: 24px; }
-    .brand { padding-top: 36px; }
+    /* The switch goes above the name, which stays level with the boxes. */
+    .brandrow { flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+    .lang { margin: -8px 0 0 -8px; }
     .ask { grid-template-columns: minmax(0, 1.25fr) minmax(330px, 1fr) minmax(0, 1.1fr); gap: 20px; }
     .ask > .height:nth-child(4) { grid-column: 3; }
     main { grid-template-columns: minmax(0, 1fr) 400px; padding-inline: 24px; }
@@ -133,6 +141,11 @@ body {
     footer { padding-inline: 24px; }
   }
 }
+
+/* Thai stacks marks above and below the letters, and one short word left alone reads badly. */
+:lang(th) .say h2 { line-height: 1.35; }
+:lang(th) .say h2.ask-height { line-height: 1.45; }
+:lang(th) :is(h2, .why, .example) { text-wrap: balance; }
 
 /* Outside the layer, so it wins over the focus colour above: blue can't be seen on the dark cards. */
 .say :focus-visible { outline-color: currentColor; }

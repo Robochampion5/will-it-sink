@@ -35,7 +35,16 @@ async function expectStayAway(page: Page) {
 }
 
 async function noThaiNoSideScroll(page: Page) {
-  expect(await page.evaluate(() => document.body.innerText)).not.toMatch(THAI)
+  // The language switch says ไทย in Thai. It is the only Thai an English screen may show.
+  expect(
+    await page.evaluate(() => {
+      const hidden = [...document.querySelectorAll<HTMLElement>('.lang')]
+      hidden.forEach((el) => (el.style.display = 'none'))
+      const text = document.body.innerText
+      hidden.forEach((el) => (el.style.display = ''))
+      return text
+    }),
+  ).not.toMatch(THAI)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 }
 

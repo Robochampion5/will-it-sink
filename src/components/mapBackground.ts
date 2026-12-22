@@ -29,6 +29,11 @@ export async function addBackground(map: L.Map): Promise<void> {
       .map((layer: { id: string; paint?: object }) => ({ ...layer, paint: { ...layer.paint, ...COLOURS[layer.id] } }))
     const background = maplibreGL({ style })
     background.addTo(map)
+    // Decoration inside a map that has its own name. MapLibre would call it "Map" in English.
+    const canvas = background.getMaplibreMap().getCanvas()
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.removeAttribute('aria-label')
+    canvas.tabIndex = -1
     // A tile that fails to load just leaves a gap; without a listener MapLibre logs it as an error.
     background.getMaplibreMap().on('error', () => {})
   } catch (error) {

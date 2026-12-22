@@ -5,10 +5,12 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
+import { useLang } from '@/components/LangContext'
 import { addBackground } from '@/components/mapBackground'
 import { floodsOften } from '@/lib/assess'
 import { placeNumbers } from '@/lib/mapNumbers'
 import type { SaferPlace } from '@/lib/parking'
+import { roadName } from '@/lib/result'
 import { loadRoadLines } from '@/lib/roadLines'
 import type { RoadRecord } from '@/lib/types'
 
@@ -98,6 +100,7 @@ function placeLabels(map: L.Map, box: HTMLElement, layer: L.LayerGroup, labels: 
 }
 
 export function MapView({ roads, road, pin, places, onPinChange }: Props) {
+  const { lang, t } = useLang()
   const box = useRef<HTMLDivElement>(null)
   const latest = useRef({ road, onPinChange })
   const fitted = useRef('')
@@ -201,19 +204,20 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     if (chosen && lines[chosen.id]) {
       // A little way from the pin if possible.
       const off = ([lat, lon]: [number, number]) => (pin ? Math.abs(Math.hypot(lat - pin.lat, lon - pin.lon) - 0.006) : 0)
-      wanted.push({ text: chosen.roadEn, kind: 'chosen', spots: spotsAlong(lines[chosen.id]).sort((a, b) => off(a) - off(b)) })
+      wanted.push({ text: roadName(chosen, lang), kind: 'chosen', spots: spotsAlong(lines[chosen.id]).sort((a, b) => off(a) - off(b)) })
     }
     // Under its numbered circle. The list beside the map has every name, so a crowded one can go.
     const near = () =>
       places.map((place, i): Label => {
         const { lat, lng } = numbers[i].getLatLng()
-        return { text: place.shownName.replace(/ m away/, '\u00a0m\u00a0away'), kind: 'near', spots: [[lat, lng]] }
+        // The distance stays on one line.
+        return { text: place.shownName.replace(/ m away/, '\u00a0m\u00a0away').replace(/ (?=ม\.\))/, '\u00a0'), kind: 'near', spots: [[lat, lng]] }
       })
     const names = new Set(chosen ? [chosen.roadEn] : [])
     const big = [...often]
       .sort((a, b) => b.floodDays - a.floodDays)
       .filter((r) => lines[r.id] && !names.has(r.roadEn) && !!names.add(r.roadEn))
-      .map((r): Label => ({ text: r.roadEn, kind: 'big', spots: spotsAlong(lines[r.id]) }))
+      .map((r): Label => ({ text: roadName(r, lang), kind: 'big', spots: spotsAlong(lines[r.id]) }))
 
     let frame = 0
     let gone = false
@@ -231,13 +235,16 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     relabel()
     map.on('moveend resize', relabel)
     // Text is measured, so do it again once the font has arrived.
+    // The Thai letters are a separate file, asked for only once they are on screen.
     document.fonts?.ready.then(relabel)
+    document.fonts?.addEventListener?.('loadingdone', relabel)
     return () => {
       gone = true
       map.off('moveend resize', relabel)
+      document.fonts?.removeEventListener?.('loadingdone', relabel)
       cancelAnimationFrame(frame)
     }
-  }, [view, roads, road, pin, places])
+  }, [view, roads, road, pin, places, lang])
 
   // Zooms around the pin, so it stays put. If the driver moved the map away from it, brings it back to the middle.
   const zoom = (by: number) => {
@@ -265,37 +272,33 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
   const approximate = road !== null && road !== 'unlisted' && road.precision === 'district' && pin?.lat === road.lat && pin.lon === road.lon
 
   return (
-    <section className="panel mapview" aria-label="Map">
+    <section className="panel mapview" aria-label={t.map.label}>
       <div
         ref={box}
         className="mapview-map"
         role="application"
         onKeyDown={onKeyDown}
-        aria-label={
-          road === null
-            ? 'Map of roads that flood often. Arrow keys move it, plus and minus zoom.'
-            : 'Map of your parking spot. Arrow keys move it, plus and minus zoom, Enter puts the pin in the middle.'
-        }
+        aria-label={road === null ? t.map.cityHelp : t.map.spotHelp}
       />
       <div className="mapview-zoom">
-        <button type="button" aria-label="Zoom in" onClick={() => zoom(1)}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoom(-1)}>−</button>
+        <button type="button" aria-label={t.map.zoomIn} onClick={() => zoom(1)}>+</button>
+        <button type="button" aria-label={t.map.zoomOut} onClick={() => zoom(-1)}>−</button>
       </div>
       <div className="mapview-foot">
         <p className="mapview-leg">
           {road === null ? (
-            <span><i aria-hidden="true" />Roads that flood often</span>
+            <span><i aria-hidden="true" />{t.map.roadsOften}</span>
           ) : (
             <>
-              <span className="mapview-key"><i aria-hidden="true" />Floods often</span>
+              <span className="mapview-key"><i aria-hidden="true" />{t.map.often}</span>
               <span>
                 {road === 'unlisted' && !pin
-                  ? 'Tap the map to show where your car is.'
+                  ? t.map.tapToShow
                   : road === 'unlisted'
-                  ? 'Zoom in and tap your exact spot'
+                  ? t.map.tapExact
                   : approximate
-                    ? 'Approximate area. Tap the map to move the pin to your car.'
-                    : 'Tap the map to move the pin to your car'}
+                    ? t.map.approximate
+                    : t.map.movePin}
               </span>
             </>
           )}

@@ -4,7 +4,7 @@ import type { Car } from '@/lib/types'
 const KEY = 'will-it-sink-car'
 
 // Storage can be off or full. Then nothing is remembered and the app works as before.
-function quietly<T>(action: () => T): T | null {
+export function quietly<T>(action: () => T): T | null {
   try {
     return action()
   } catch {

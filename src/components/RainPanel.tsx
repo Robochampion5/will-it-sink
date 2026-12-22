@@ -1,12 +1,13 @@
 import { chanceText, rainBars, rainText } from '@/lib/panels'
 import type { Conditions, RainAnswer } from '@/lib/result'
+import { useLang } from './LangContext'
 import './panels.css'
 
-const ANSWERS: [RainAnswer, string][] = [
-  ['LOW', 'Little or no rain'],
-  ['WATCH', 'Some rain'],
-  ['HIGH', 'Heavy rain'],
-]
+const ANSWERS = [
+  ['LOW', 'answerLow'],
+  ['WATCH', 'answerWatch'],
+  ['HIGH', 'answerHigh'],
+] as const
 
 interface Props {
   conditions: Conditions
@@ -16,9 +17,10 @@ interface Props {
 }
 
 export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Props) {
-  const { title, subtitle } = rainText(conditions, loading)
-  const chance = loading ? null : chanceText(conditions)
-  const bars = rainBars(conditions.forecast?.days ?? [])
+  const { lang, t } = useLang()
+  const { title, subtitle } = rainText(conditions, loading, lang)
+  const chance = loading ? null : chanceText(conditions, lang)
+  const bars = rainBars(conditions.forecast?.days ?? [], lang)
   const dry = bars.every((bar) => bar.share < 0.25) // only stubs to draw, so the chart can be short
 
   return (
@@ -48,7 +50,7 @@ export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Prop
               aria-pressed={conditions.rainAnswer === answer}
               onClick={() => onRainAnswer(answer)}
             >
-              {label}
+              {t.rain[label]}
             </button>
           ))}
         </div>
@@ -56,7 +58,7 @@ export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Prop
       {chance && <p className="sub mb-3">{chance}</p>}
       <label className="tick">
         <input type="checkbox" checked={conditions.officialWarning} onChange={(e) => onWarning(e.target.checked)} />
-        <span>There is an official flood warning for my area</span>
+        <span>{t.rain.warning}</span>
       </label>
     </section>
   )

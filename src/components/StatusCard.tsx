@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { DISCLAIMER, type Result } from '@/lib/result'
+import type { Result } from '@/lib/result'
 import type { ParkingType, Status } from '@/lib/types'
+import { useLang } from './LangContext'
 
 const icons: Record<Status, string> = {
   SAFE: 'M4 13l5 5L20 6',
@@ -19,6 +20,7 @@ export function StatusCard({ result, parking, waterPresent, onWaterChange, child
   onWaterChange: (waterPresent: boolean) => void
   children?: ReactNode
 }) {
+  const { t } = useLang()
   const { status, title, reason, details, needsHeight } = result
   return (
     <div className="say" data-status={status}>
@@ -34,9 +36,9 @@ export function StatusCard({ result, parking, waterPresent, onWaterChange, child
       ))}
       <label className="tick">
         <input type="checkbox" checked={waterPresent} onChange={(e) => onWaterChange(e.target.checked)} />
-        <span>{parking === 'basement' ? 'Water is already on the road or ramp' : 'Water is already around my car'}</span>
+        <span>{parking === 'basement' ? t.answer.waterBasement : t.answer.waterStreet}</span>
       </label>
-      <p className="fine">{DISCLAIMER}</p>
+      <p className="fine">{t.answer.disclaimer}</p>
       {children}
     </div>
   )

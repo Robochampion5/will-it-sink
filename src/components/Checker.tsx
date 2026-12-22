@@ -10,9 +10,11 @@ import { fetchFloodReports, type FloodReports } from '@/lib/floodReports'
 import { drawingKey, placeText, roadsReachedText } from '@/lib/panels'
 import { findSafeParking } from '@/lib/parking'
 import { forgetCar, rememberCar, rememberedCar } from '@/lib/rememberCar'
-import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, MORE_LIKELY, type RainAnswer, type Spot } from '@/lib/result'
+import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
 import { readShare, shareHash } from '@/lib/share'
+import { joinSentences } from '@/lib/text'
 import { FloodHistory } from './FloodHistory'
+import { useLang } from './LangContext'
 import { MapBoundary } from './MapBoundary'
 import { PlaceReports } from './PlaceReports'
 import { RainPanel } from './RainPanel'
@@ -77,6 +79,7 @@ function useFloodReports(road: Spot['road']) {
 }
 
 export function Checker() {
+  const { lang, t } = useLang()
   const [spot, setSpot] = useState(EMPTY_SPOT)
   const [example, setExample] = useState(false)
   const [waterPresent, setWaterPresent] = useState(false)
@@ -137,23 +140,27 @@ export function Checker() {
   const pin = useMemo(() => movedPin ?? (listed && { lat: listed.lat, lon: listed.lon }), [movedPin, listed])
   const reports = useFloodReports(road)
   const place = reports && pin ? reports.at(pin) : null
-  const result = checkSpot(spot, conditions, listed ? null : place)
+  const result = checkSpot(spot, conditions, listed ? null : place, lang)
+  // In English in both languages, so changing the language keeps the note under the Share button.
+  const sameAnswer = lang === 'en' ? result : checkSpot(spot, conditions, listed ? null : place)
   const stay = result?.status === 'STAY_AWAY'
   // An approximate area is not where the car is, so reports near it would mislead.
   const approximate = listed?.precision === 'district' && !movedPin
-  const nearby = reports && !approximate ? placeText(spot, conditions, place, pin !== null) : null
+  const nearby = reports && !approximate ? placeText(spot, conditions, place, pin !== null, lang) : null
   // On a road without records this follows the map, where the tap happens. Otherwise it is extra, after the history.
   const nearbyFirst = !listed && nearby !== null
   const reportsPanel = !stay && (
     <div className="history">
-      <PlaceReports text={nearby} reached={pin && roadsReachedText(spot)} />
+      <PlaceReports text={nearby} reached={pin && roadsReachedText(spot, lang)} />
     </div>
   )
   // Read out after a tap, unless the answer already says it.
-  const spoken = result && movedPin && nearby && !result.reason.includes(MORE_LIKELY) ? [nearby.title, ...nearby.lines].join('. ').replaceAll('..', '.') : ''
+  const spoken = result && movedPin && nearby && !result.reason.includes(t.answer.moreLikely) ? joinSentences([nearby.title, ...nearby.lines], lang) : ''
   const showParking = result !== null && !stay
   const link = shareHash(spot)
-  const places = useMemo(() => (showParking && pin ? findSafeParking(pin, parking) : []), [showParking, pin])
+  // Thai has no full stops or commas between these.
+  const [comma, stop] = lang === 'en' ? [',', '.'] : ['', '']
+  const places = useMemo(() => (showParking && pin ? findSafeParking(pin, parking, 3, lang) : []), [showParking, pin, lang])
 
   return (
     <>
@@ -162,25 +169,25 @@ export function Checker() {
       <main>
         {/* Always on the page, so screen readers read out the first answer too. */}
         <p role="status" className="sr-only">
-          {result && `${result.title}. ${result.reason}`}
+          {result && joinSentences([result.title, result.reason], lang)}
         </p>
         <p aria-live="polite" className="sr-only">
           {spoken}
         </p>
-        {example && <p className="example">Example. Choose your own road and car above.</p>}
+        {example && <p className="example">{t.start.isExample}</p>}
         {result ? (
           <>
-            <section className="hero" ref={answer} tabIndex={-1} aria-label="Answer">
+            <section className="hero" ref={answer} tabIndex={-1} aria-label={t.answer.label}>
               <StatusCard result={result} parking={spot.parking} waterPresent={waterPresent} onWaterChange={setWaterPresent}>
-                {!stay && link && <Share spot={spot} pin={movedPin} answer={`${result.title} ${result.reason}`} />}
+                {!stay && link && <Share spot={spot} pin={movedPin} answer={`${sameAnswer?.title} ${sameAnswer?.reason}`} />}
               </StatusCard>
               <SpotDrawing
                 parking={spot.parking}
                 body={car && car !== 'unlisted' ? car.body : 'sedan'}
                 limitCm={heightOf(spot).limitCm}
                 worstCm={listed?.worstCm ?? null}
-                drawingKey={drawingKey(spot)}
-                carName={carName(car)}
+                drawingKey={drawingKey(spot, lang)}
+                carName={carName(car, lang)}
               />
             </section>
             <div className={stay ? 'wide' : 'side'}>
@@ -196,7 +203,7 @@ export function Checker() {
           </>
         ) : (
           <section className="panel start">
-            <h2>Choose your road and car to see if it&apos;s safe</h2>
+            <h2>{t.start.title}</h2>
             <button
               type="button"
               className="btn"
@@ -206,7 +213,7 @@ export function Checker() {
                 setExample(true)
               }}
             >
-              See an example
+              {t.start.example}
             </button>
           </section>
         )}
@@ -236,11 +243,11 @@ export function Checker() {
         )}
       </main>
       <footer>
-        Flood records: <a href="https://doi.org/10.5281/zenodo.23260465">ThaiFloodRisk.com</a>, from the Bangkok Metropolitan
-        Administration (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Roads and car parks: ©{' '}
-        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Forecast:{' '}
-        <a href="https://open-meteo.com/">Open-Meteo</a>. Flood reports:{' '}
-        <a href="https://bangkok.traffy.in.th">Traffy Fondue</a>.
+        {t.footer.records} <a href="https://doi.org/10.5281/zenodo.23260465">ThaiFloodRisk.com</a>{comma} {t.footer.recordsFrom}{' '}
+        (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>){stop} {t.footer.roads} ©{' '}
+        <a href="https://www.openstreetmap.org/copyright">{t.footer.contributors}</a>{stop} {t.footer.forecast}{' '}
+        <a href="https://open-meteo.com/">Open-Meteo</a>{stop} {t.footer.reports}{' '}
+        <a href="https://bangkok.traffy.in.th">Traffy Fondue</a>{stop}
       </footer>
     </>
   )

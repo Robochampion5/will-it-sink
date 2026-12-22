@@ -2,8 +2,10 @@
 
 import { useId, useRef } from 'react'
 import { formatCm, heightMessages, readHeight, type HeightKind } from '@/lib/height'
+import { useLang } from './LangContext'
 
 export function HeightBox({ label, kind, value, onChange }: { label: string; kind: HeightKind; value: string; onChange: (text: string) => void }) {
+  const { lang, t } = useLang()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const reading = readHeight(value, kind)
@@ -26,10 +28,10 @@ export function HeightBox({ label, kind, value, onChange }: { label: string; kin
           aria-describedby={`${id}say`}
           onChange={(e) => onChange(e.target.value)}
         />
-        <span aria-hidden="true">cm</span>
+        <span aria-hidden="true">{t.cm}</span>
       </div>
       <div id={`${id}say`} className={wrong ? 'msg wrong' : 'msg'} aria-live="polite">
-        {heightMessages(reading, kind, value).map((message) => (
+        {heightMessages(reading, kind, value, lang).map((message) => (
           <p key={message}>{message}</p>
         ))}
       </div>
@@ -42,7 +44,7 @@ export function HeightBox({ label, kind, value, onChange }: { label: string; kin
             input.current?.focus() // this button goes away
           }}
         >
-          Use {formatCm(suggestCm)}
+          {t.height.use(formatCm(suggestCm, lang))}
         </button>
       )}
     </div>

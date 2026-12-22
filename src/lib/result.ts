@@ -3,6 +3,7 @@ import type { PlaceReports } from '@/lib/floodReports'
 import type { Forecast } from '@/lib/forecast'
 import { formatCm, heightMessages, readHeight, type HeightReading } from '@/lib/height'
 import { outlookFromRain } from '@/lib/outlook'
+import { cleanThai, TEXT, type Lang } from '@/lib/text'
 import type { Car, Outlook, ParkingType, RoadRecord, Status } from '@/lib/types'
 
 export interface Spot {
@@ -15,19 +16,8 @@ export type RainAnswer = 'LOW' | 'WATCH' | 'HIGH'
 export interface Conditions { forecast: Forecast | null; rainAnswer: RainAnswer | null; officialWarning: boolean; waterPresent: boolean }
 export interface Result { status: Status; title: string; reason: string; details: string[]; needsHeight: boolean }
 
-export const DISCLAIMER = 'Based on past floods. This is not a guarantee. Follow official warnings first.'
-export const FEW_RECORDS = "We have few records here, so we're being extra careful."
-const FLOODS_WITHOUT_RAIN = 'Roads here can also flood on days with little rain in the forecast.'
-export const MORE_LIKELY = 'this spot is more likely than most to get a flood report'
-const MOVE_NOW = 'If the road is still dry, move your car now.'
-
-const labels: Record<Status, string> = {
-  SAFE: 'Safe',
-  AT_RISK: 'At risk',
-  REMOVE_NOW: 'Remove now',
-  STAY_AWAY: 'Stay away',
-  NOT_ENOUGH_DATA: 'Not enough data',
-}
+export const DISCLAIMER = TEXT.en.answer.disclaimer
+export const FEW_RECORDS = TEXT.en.answer.fewRecords
 
 export const EMPTY_SPOT: Spot = { road: null, parking: 'street', car: null, carHeight: '', garageHeight: '' }
 
@@ -37,11 +27,18 @@ export const exampleSpot = (roads: RoadRecord[], cars: Car[]): Spot => ({
   car: cars.find((car) => car.id === 'honda-city-th') ?? null,
 })
 
-// The district matters: the same road can have a deeper flood in another one.
-export const placeName = (road: RoadRecord): string => `${road.roadEn} in ${road.districtEn}`
+export const roadName = (road: RoadRecord, lang: Lang = 'en'): string =>
+  TEXT[lang].roadName(lang === 'th' ? cleanThai(road.roadTh) : road.roadEn)
 
-export const carName = (car: Spot['car']): string =>
-  car && car !== 'unlisted' ? `${car.make} ${car.model}`.replace(/\s*\([^)]*\)/g, '') : 'car'
+export const districtName = (road: RoadRecord, lang: Lang = 'en'): string =>
+  TEXT[lang].districtName(lang === 'th' ? road.districtTh : road.districtEn)
+
+// The district matters: the same road can have a deeper flood in another one.
+export const placeName = (road: RoadRecord, lang: Lang = 'en'): string =>
+  TEXT[lang].place(roadName(road, lang), districtName(road, lang))
+
+export const carName = (car: Spot['car'], lang: Lang = 'en'): string =>
+  car && car !== 'unlisted' ? `${car.make} ${car.model}`.replace(/\s*\([^)]*\)/g, '') : TEXT[lang].car
 
 export function heightOf({ parking, car, carHeight, garageHeight }: Spot): HeightReading {
   if (parking === 'basement') return readHeight(garageHeight, 'garage')
@@ -58,13 +55,14 @@ export function outlookNow(c: Conditions): Outlook {
   return outlook === 'UNKNOWN' ? (c.rainAnswer ?? 'UNKNOWN') : outlook
 }
 
-function whyHigh(c: Conditions): string {
-  if (c.officialWarning) return 'There is an official flood warning.'
-  return forecastOutlook(c) === 'HIGH' ? 'Heavy rain is forecast.' : 'Heavy rain is expected.'
+function whyHigh(c: Conditions, lang: Lang): string {
+  const t = TEXT[lang].answer
+  if (c.officialWarning) return t.officialWarning
+  return forecastOutlook(c) === 'HIGH' ? t.rainForecast : t.rainExpected
 }
 
 // Puts the status from assess() into words. It never picks one itself.
-export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null): Result | null {
+export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null, lang: Lang = 'en'): Result | null {
   const { parking, car } = spot
   if (spot.road === null) return null
   // Water comes first: Stay away must not wait for a car to be chosen.
@@ -81,49 +79,42 @@ export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null
     waterPresent: c.waterPresent,
     placeLevel: place?.level,
   })
-  const say = (reason: string, details: string[]): Result => ({ status, title: labels[status], reason, details, needsHeight: false })
+  const t = TEXT[lang].answer
+  const say = (reason: string, details: string[]): Result =>
+    ({ status, title: TEXT[lang].status[status], reason, details, needsHeight: false })
 
-  if (status === 'STAY_AWAY') return say('Water is already there. Do not go to your car.', ["A car can be replaced. You can't."])
-  if (parking === 'upper')
-    return say("Street floods can't reach an upper floor.", [
-      `${c.officialWarning ? '' : 'Leave it there. '}The roads around it can still flood, so check before you drive.`,
-    ])
+  if (status === 'STAY_AWAY') return say(t.stayAway, [t.lifeFirst])
+  if (parking === 'upper') return say(t.upperFloor, [c.officialWarning ? t.roadsAround : `${t.leaveIt} ${t.roadsAround}`])
 
   if (limitCm === null) {
     const kind = parking === 'basement' ? 'garage' : 'car'
-    const [reason, ...details] = heightMessages(height, kind, kind === 'garage' ? spot.garageHeight : spot.carHeight)
-    const wanted = kind === 'garage' ? 'your garage entrance' : "your car's underside"
-    const title = height.problem === 'missing' ? `Enter the height of ${wanted}` : 'Check the height'
+    const [reason, ...details] = heightMessages(height, kind, kind === 'garage' ? spot.garageHeight : spot.carHeight, lang)
+    const { enterGarage, enterCar, check } = TEXT[lang].height
+    const title = height.problem !== 'missing' ? check : kind === 'garage' ? enterGarage : enterCar
     return { status, title, reason, details, needsHeight: true }
   }
 
   if (!road && place?.level === 'higher')
     return status === 'REMOVE_NOW'
-      ? say(MOVE_NOW, [`${whyHigh(c)} This spot is more likely than most to get a flood report.`])
-      : say(`We have no flood record for this road, but ${MORE_LIKELY}.`, [
-          'Park somewhere higher when rain is coming.',
-          FLOODS_WITHOUT_RAIN,
-        ])
+      ? say(t.moveNow, [`${whyHigh(c, lang)} ${t.moreLikelySentence}`])
+      : say(t.noRecordBut(t.moreLikely), [t.parkHigherInRain, t.floodsWithoutRain])
 
   if (!road || planForCm === null)
     return status === 'AT_RISK'
-      ? say(`${whyHigh(c)} We have no flood record for this road.`, ['If the road is still dry, park somewhere higher to be careful.', FLOODS_WITHOUT_RAIN])
-      : say("We have no flood record for this road, so we can't judge it.", [
-          'If water gathers here when it rains, park somewhere higher.',
-        ])
+      ? say(`${whyHigh(c, lang)} ${t.noRecord}`, [t.parkHigherIfDry, t.floodsWithoutRain])
+      : say(t.cannotJudge, [t.parkHigherIfWater])
 
-  const mine = parking === 'basement' ? 'your basement' : `your ${carName(car)}`
-  const worst = formatCm(road.worstCm)
-  const floodedTo = `${placeName(road)} has flooded up to ${worst}.`
-  const few = road.planWorstCm > road.worstCm ? [FEW_RECORDS] : []
+  const mine = parking === 'basement' ? TEXT[lang].yourBasement : TEXT[lang].yourCar(carName(car, lang))
+  const where = placeName(road, lang)
+  const worst = formatCm(road.worstCm, lang)
+  const floodedTo = t.flooded(where, worst)
+  const few = road.planWorstCm > road.worstCm ? [t.fewRecords] : []
 
-  if (status === 'SAFE')
-    return say(`The worst flood on ${placeName(road)} was ${worst}. That doesn't reach ${mine}.`, [...(c.officialWarning ? [] : ['You can leave it where it is.']), ...few])
-  if (status === 'REMOVE_NOW') return say(MOVE_NOW, [`${whyHigh(c)} ${floodedTo}`, ...few])
+  if (status === 'SAFE') return say(t.safe(where, worst, mine), [...(c.officialWarning ? [] : [t.canLeaveIt]), ...few])
+  if (status === 'REMOVE_NOW') return say(t.moveNow, [`${whyHigh(c, lang)} ${floodedTo}`, ...few])
 
-  const atRisk = (reason: string) => say(reason, [FLOODS_WITHOUT_RAIN, ...few])
-  if (daysReached(road, limitCm) > 0) return atRisk(`${floodedTo} That's deep enough to reach ${mine}.`)
-  if (limitCm > planForCm)
-    return atRisk(`${placeName(road)} has flooded only ${road.floodDays === 1 ? 'once' : 'twice'} on record, so we can't call it safe.`)
-  return atRisk(`${floodedTo} A deeper flood could reach ${mine}.`)
+  const atRisk = (reason: string) => say(reason, [t.floodsWithoutRain, ...few])
+  if (daysReached(road, limitCm) > 0) return atRisk(`${floodedTo} ${t.deepEnough(mine)}`)
+  if (limitCm > planForCm) return atRisk(road.floodDays === 1 ? t.floodedOnce(where) : t.floodedTwice(where))
+  return atRisk(`${floodedTo} ${t.deeperCould(mine)}`)
 }

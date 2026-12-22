@@ -117,7 +117,7 @@ describe('shown name', () => {
 })
 
 describe('distance text', () => {
-  const texts = (places: ParkingPlace[]) => findSafeParking(from, places).map(distanceText)
+  const texts = (places: ParkingPlace[]) => findSafeParking(from, places).map((place) => distanceText(place))
 
   it.each([
     [20, 'about 100 m away'],

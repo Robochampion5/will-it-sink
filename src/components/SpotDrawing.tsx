@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 import type { drawingKey as keyOf } from '@/lib/panels'
 import { reaches } from '@/lib/assess'
 import type { Car, ParkingType } from '@/lib/types'
+import { joinSentences } from '@/lib/text'
+import { useLang } from './LangContext'
 
 // The drawing from our design file. 1 unit is 1 cm for the water and the dashed line; Y is the ground.
 const Y = 236
@@ -95,21 +97,23 @@ export function SpotDrawing({ parking, body, limitCm, worstCm, drawingKey, carNa
   drawingKey: ReturnType<typeof keyOf>
   carName: string
 }) {
+  const { lang, t } = useLang()
   const narrow = useSyncExternalStore(watchPhone, isPhone, () => false)
   const length = LENGTH[body]
   const limit = parking === 'upper' ? null : limitCm
   // Only the picture of the car is capped. The dashed line always uses the real height.
   const u = Math.min(45, (parking === 'street' && limitCm) || 16)
 
-  const flood = drawingKey.flood && `Worst flood here ${drawingKey.flood}`
-  const mine = parking === 'basement' ? 'Your garage entrance' : `Underside of your ${carName}`
-  const version = drawingKey.variesByVersion ? ', varies by version' : ''
-  const label = [
-    'Heights to scale',
-    flood ?? 'No flood on record for this road, so no water is drawn',
+  const flood = drawingKey.flood && `${t.drawing.worst} ${drawingKey.flood}`
+  const mine = parking === 'basement' ? t.drawing.garage : t.drawing.underside(t.yourCar(carName))
+  const version = drawingKey.variesByVersion ? t.drawing.varies : ''
+  const parts = [
+    t.drawing.toScale,
+    flood ?? t.drawing.noWater,
     drawingKey.limit && `${mine} ${drawingKey.limit}${version}`,
-    parking === 'upper' && 'Your car is on an upper floor',
-  ].filter(Boolean).join('. ') + '.'
+    parking === 'upper' && t.drawing.upperFloor,
+  ].filter((part): part is string => !!part)
+  const label = joinSentences(parts, lang) + (lang === 'en' ? '.' : '')
 
   // Phones get a closer crop with the post beside the car, so the car and numbers stay readable.
   let view = '0 0 760 270'
@@ -164,9 +168,9 @@ export function SpotDrawing({ parking, body, limitCm, worstCm, drawingKey, carNa
     <div className="see">
       <ul className="key">
         {flood ? (
-          <li><i aria-hidden="true" /><span>Worst flood here <b>{drawingKey.flood}</b></span></li>
+          <li><i aria-hidden="true" /><span>{t.drawing.worst} <b>{drawingKey.flood}</b></span></li>
         ) : (
-          <li><span>No flood on record for this road</span></li>
+          <li><span>{t.drawing.noFlood}</span></li>
         )}
         {drawingKey.limit && (
           <li><i className="u" aria-hidden="true" /><span>{mine} <b>{drawingKey.limit}</b>{version}</span></li>

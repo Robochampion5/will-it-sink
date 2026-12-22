@@ -6,9 +6,11 @@ import { SITE_NAME } from '@/lib/site'
 import type { Car, ParkingType, RoadRecord } from '@/lib/types'
 import { CarPicker } from './CarPicker'
 import { HeightBox } from './HeightBox'
+import { useLang } from './LangContext'
 import { RoadPicker } from './RoadPicker'
 
-const SPOTS: [ParkingType, string][] = [['street', 'Street'], ['basement', 'Basement'], ['upper', 'Upper floor']]
+const SPOTS: ParkingType[] = ['street', 'basement', 'upper']
+const LANGS = ['th', 'en'] as const
 
 export function TopBar({ roads, cars, spot, onChange, onPickCar, onForget }: {
   roads: RoadRecord[]
@@ -18,29 +20,41 @@ export function TopBar({ roads, cars, spot, onChange, onPickCar, onForget }: {
   onPickCar?: (car: Spot['car']) => void // also when it is the car already shown
   onForget?: (() => void) | null // given only while a car is remembered
 }) {
+  const { lang, setLang, t } = useLang()
   const carField = useRef<HTMLDivElement>(null)
   const change = (part: Partial<Spot>) => onChange({ ...spot, ...part })
 
   return (
     <header className="top">
       <div>
-        <h1 className="brand">{SITE_NAME}</h1>
+        <div className="brandrow">
+          <h1 className="brand">{SITE_NAME}</h1>
+          {setLang && (
+            <div className="lang" role="group" aria-label={t.language.label}>
+              {LANGS.map((value) => (
+                <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => setLang(value)}>
+                  {t.language[value]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <form className="ask" onSubmit={(e) => e.preventDefault()}>
           <RoadPicker roads={roads} road={spot.road} onSelect={(road) => change({ road })} />
           <fieldset className="fld" role="radiogroup">
-            <legend>What kind of spot?</legend>
+            <legend>{t.ask.spot}</legend>
             <div className="seg">
-              {SPOTS.map(([value, label]) => (
+              {SPOTS.map((value) => (
                 <label key={value}>
                   <input type="radio" name="parking" value={value} checked={spot.parking === value} onChange={() => change({ parking: value })} />
-                  <span>{label}</span>
+                  <span>{t.ask[value]}</span>
                 </label>
               ))}
             </div>
           </fieldset>
           {spot.parking === 'basement' ? (
             <HeightBox
-              label="How high is your garage entrance? (cm)"
+              label={t.height.garageLabel}
               kind="garage"
               value={spot.garageHeight}
               onChange={(garageHeight) => change({ garageHeight })}
@@ -64,13 +78,13 @@ export function TopBar({ roads, cars, spot, onChange, onPickCar, onForget }: {
                     carField.current?.querySelector('input')?.focus() // this button goes away
                   }}
                 >
-                  Forget my car
+                  {t.ask.forgetCar}
                 </button>
               )}
             </div>
           )}
           {spot.parking === 'street' && spot.car === 'unlisted' && (
-            <HeightBox label="How high is its underside? (cm)" kind="car" value={spot.carHeight} onChange={(carHeight) => change({ carHeight })} />
+            <HeightBox label={t.height.carLabel} kind="car" value={spot.carHeight} onChange={(carHeight) => change({ carHeight })} />
           )}
         </form>
       </div>

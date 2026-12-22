@@ -2,9 +2,12 @@
 
 import { useCallback, useState } from 'react'
 import { reaches } from '@/lib/assess'
+import { formatCm } from '@/lib/height'
 import { depthRows, historyText, RECORDS } from '@/lib/panels'
 import type { Spot } from '@/lib/result'
+import { joinSentences } from '@/lib/text'
 import type { RoadRecord } from '@/lib/types'
+import { useLang } from './LangContext'
 import './panels.css'
 
 // The time axis is the same for every road.
@@ -22,6 +25,7 @@ const STEP_CM = 20
 
 // Drawn at its real pixel width, so the axis text is the same size on a phone and a desktop.
 function Chart({ road, limitCm, label }: { road: RoadRecord; limitCm: number | null; label: string }) {
+  const { lang } = useLang()
   const [width, setWidth] = useState(300)
   const measure = useCallback((box: HTMLDivElement) => {
     if (typeof ResizeObserver === 'undefined') return
@@ -42,7 +46,7 @@ function Chart({ road, limitCm, label }: { road: RoadRecord; limitCm: number | n
           <g key={cm}>
             <path className={cm ? 'grid-line' : 'base-line'} d={`M${LEFT} ${y(cm)}H${width - RIGHT}`} />
             <text x={LEFT - 8} y={y(cm) + 4} textAnchor="end">
-              {cm === max ? `${cm} cm` : cm}
+              {cm === max ? formatCm(cm, lang) : cm}
             </text>
           </g>
         ))}
@@ -74,14 +78,15 @@ function Chart({ road, limitCm, label }: { road: RoadRecord; limitCm: number | n
 }
 
 export function FloodHistory({ spot }: { spot: Spot }) {
+  const { lang, t } = useLang()
   if (spot.road === null) return null
-  const text = historyText(spot)
+  const text = historyText(spot, lang)
 
   if (spot.road === 'unlisted' || !text)
     return (
       <section className="panel hist">
-        <h2>No floods on record</h2>
-        <p className="sub">We have no flood record for this road. That does not mean it stays dry.</p>
+        <h2>{t.history.none}</h2>
+        <p className="sub">{t.history.noneNote}</p>
       </section>
     )
 
@@ -89,13 +94,13 @@ export function FloodHistory({ spot }: { spot: Spot }) {
     <section className="panel hist">
       <h2>{text.title}</h2>
       <p className="sub">{text.subtitle}</p>
-      <Chart road={spot.road} limitCm={text.limitCm} label={`${text.title}. ${text.subtitle}`} />
+      <Chart road={spot.road} limitCm={text.limitCm} label={joinSentences([text.title, text.subtitle], lang)} />
       {/* The key closes the list again when the road changes. */}
       <details key={spot.road.id}>
-        <summary>Show all dates</summary>
+        <summary>{t.history.showDates}</summary>
         {/* Focusable so a keyboard can scroll it. */}
-        <ul tabIndex={0} aria-label="All flood dates, newest first">
-          {depthRows(spot.road).map((row) => (
+        <ul tabIndex={0} aria-label={t.history.allDates}>
+          {depthRows(spot.road, lang).map((row) => (
             <li key={row.date}>
               <span>{row.date}</span> <span>{row.depth}</span>
             </li>
