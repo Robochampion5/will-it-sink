@@ -1,0 +1,5 @@
+{
+  "LOW": { "days": 1130, "floodDays": 56 },
+  "WATCH": { "days": 518, "floodDays": 141 },
+  "HIGH": { "days": 85, "floodDays": 46 }
+}

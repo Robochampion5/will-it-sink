@@ -18,6 +18,7 @@ parking nearby. If water is already there, it tells you to stay away. First city
 - Three safer car parks on a map, with directions
 - Every past flood on that road, and how many reached your car's height
 - Rain for the next 7 days. Only today and tomorrow count towards the answer
+- How often a main road somewhere in Bangkok flooded on days with a forecast like that
 
 If water is already around the car, the map, car parks and directions all disappear. No car is worth going back for.
 
@@ -59,6 +60,19 @@ The list is in `scripts/road_names.py`.
 
 Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk" shows on dry days too.
 
+## Our own flood model lost its test
+
+We trained a small AI model on past forecasts and floods, to see if it could spot flood days better than rain alone. We
+tested it once, on 2026, which it had never seen:
+
+| 2026, 46 flood days | Alert days | Caught | Missed | False alarms |
+|---|---|---|---|---|
+| Our model | 50 | 21 | 25 | 29 |
+| Plain rain cutoff | 50 | 21 | 25 | 29 |
+
+It had to catch more, and it only tied. So the app doesn't use it. It shows the table above instead: one line for the whole
+city, not for your street, and it never changes the answer. See the [full report](docs/MODEL-REPORT.md).
+
 ## How to run it
 
 You need Node.js 20.19+, 22.13+ or 24+, and Python 3 for the data scripts. No API keys.
@@ -88,7 +102,7 @@ python3 -m unittest discover scripts   # data script tests
 - 1,369 flood days on 185 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
 - Roads, road lines and car parks: © OpenStreetMap contributors, ODbL
 - Map background: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap. Its labels are in Thai, so we leave them out and add our own in English
-- Forecast: Open-Meteo
+- Live and past forecasts: [Open-Meteo](https://open-meteo.com), CC BY 4.0
 - Font: Bai Jamjuree, SIL Open Font License
 
 ## Built with AI agents

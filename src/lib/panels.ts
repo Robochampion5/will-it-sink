@@ -1,5 +1,6 @@
 import { daysReached } from '@/lib/assess'
 import { loadRoads } from '@/lib/data'
+import { floodChance } from '@/lib/floodChance'
 import type { RainDay } from '@/lib/forecast'
 import { cutDecimals, formatCm } from '@/lib/height'
 import { outlookFromRain } from '@/lib/outlook'
@@ -62,6 +63,14 @@ export function rainText(c: Conditions, loading: boolean): { title: string; subt
     case 'UNKNOWN':
       return { title: 'Forecast unavailable', subtitle: 'What does your weather app say for today and tomorrow?' }
   }
+}
+
+// Hidden with water present or an official warning: a percentage there could sound like reassurance.
+export function chanceText(c: Conditions): string | null {
+  if (c.waterPresent || c.officialWarning) return null
+  const chance = floodChance(c.forecast?.rainMm ?? null)
+  if (chance === null) return null
+  return `On days with a forecast like this, a main road somewhere in Bangkok flooded about ${chance}% of the time. This is for all of Bangkok, not your street.`
 }
 
 const MIN_SCALE_MM = 20

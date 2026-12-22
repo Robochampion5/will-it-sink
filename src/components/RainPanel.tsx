@@ -1,4 +1,4 @@
-import { rainBars, rainText } from '@/lib/panels'
+import { chanceText, rainBars, rainText } from '@/lib/panels'
 import type { Conditions, RainAnswer } from '@/lib/result'
 import './panels.css'
 
@@ -17,6 +17,7 @@ interface Props {
 
 export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Props) {
   const { title, subtitle } = rainText(conditions, loading)
+  const chance = loading ? null : chanceText(conditions)
   const bars = rainBars(conditions.forecast?.days ?? [])
   const dry = bars.every((bar) => bar.share < 0.25) // only stubs to draw, so the chart can be short
 
@@ -52,6 +53,7 @@ export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Prop
           ))}
         </div>
       )}
+      {chance && <p className="sub mb-3">{chance}</p>}
       <label className="tick">
         <input type="checkbox" checked={conditions.officialWarning} onChange={(e) => onWarning(e.target.checked)} />
         <span>There is an official flood warning for my area</span>

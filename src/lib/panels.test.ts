@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadCars, loadRoads } from '@/lib/data'
 import type { Forecast } from '@/lib/forecast'
-import { depthRows, drawingKey, historyText, parkingText, rainBars, rainText } from '@/lib/panels'
+import { chanceText, depthRows, drawingKey, historyText, parkingText, rainBars, rainText } from '@/lib/panels'
 import { EMPTY_SPOT, type Conditions, type Spot } from '@/lib/result'
 import type { Status } from '@/lib/types'
 
@@ -109,6 +109,32 @@ describe('rainText', () => {
 
   it('does not turn an official warning into forecast rain', () => {
     expect(rainText({ ...base, officialWarning: true }, false).title).toBe('Little or no rain today and tomorrow')
+  })
+})
+
+describe('chanceText', () => {
+  const line = (percent: number) =>
+    `On days with a forecast like this, a main road somewhere in Bangkok flooded about ${percent}% of the time. This is for all of Bangkok, not your street.`
+
+  it.each([
+    [0, 5],
+    [4.9, 5],
+    [5, 27],
+    [19.9, 27],
+    [20, 54],
+  ])('for %s mm says %s percent', (mm, percent) => {
+    expect(chanceText({ ...base, forecast: forecast(mm) })).toBe(line(percent))
+  })
+
+  it.each<[string, Partial<Conditions>]>([
+    ['there is no forecast yet', { forecast: null }],
+    ['the forecast failed', { forecast: forecast(null) }],
+    ['the forecast failed and the driver said heavy rain', { forecast: forecast(null), rainAnswer: 'HIGH' }],
+    ['there is no forecast and the driver said little rain', { forecast: null, rainAnswer: 'LOW' }],
+    ['water is there', { waterPresent: true }],
+    ['the official warning is ticked', { officialWarning: true }],
+  ])('says nothing when %s', (_name, change) => {
+    expect(chanceText({ ...base, ...change })).toBeNull()
   })
 })
 

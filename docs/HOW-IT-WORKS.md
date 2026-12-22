@@ -36,6 +36,11 @@ The README shows how we tested these margins.
 **Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so and asks
 what your own weather app says.
 
+**How often it floods:** the rain panel also says how often a main road somewhere in Bangkok flooded on days with a forecast like this.
+It's for the whole city, not your street, and it never changes the answer. The line is hidden when there is no forecast, when water is
+already there, or when you tick an official warning. We trained our own model for this, but it
+[didn't beat a plain rain cutoff](MODEL-REPORT.md), so the app uses a table of past days.
+
 ## Why we don't say when to leave
 
 We tested it on New York street sensors. Water usually reached 15 cm about 5 minutes after it first appeared, which is

@@ -47,3 +47,6 @@ each had one job.
 | 22 Dec | reviewer | Checked the map on all 185 roads at six screen widths, with about 2,200 taps, zooms and drags | The pin and all three numbers could always be seen. Found that no test would notice if the line from a moved number to its car park was missing. Added |
 | 23 Dec | data-engineer | Trained a small flood model on past rain forecasts, with the 2026 results locked away | Said openly that it barely beat a plain rain cutoff on 2025. Its first run printed counts that hinted at 2026 totals, after the model was already chosen. Removed |
 | 23 Dec | reviewer | Checked the data and retrained the model with separate code, before the 2026 test was run | Same model, no leaks. Had the switch that allowed a second test removed, and warned that the archive holds fresher forecasts than a driver sees |
+| 23 Dec | test-writer | Wrote tests for the citywide flood line before it existed | They also check the rain table in the app against the original data file |
+| 23 Dec | core-builder | Connected the rain table, because our model only tied with plain rain | No answer in the app changed |
+| 23 Dec | ui-builder | Added one line to the rain panel | The laptop layout stayed the same height |

@@ -51,6 +51,27 @@ describe('RainPanel', () => {
     expect(document.querySelector('[data-dry]')).toBeNull()
   })
 
+  it('says once, in a paragraph, how often a forecast like this meant a flood', () => {
+    show(base) // 12 mm tomorrow
+    const lines = screen.getAllByText(
+      'On days with a forecast like this, a main road somewhere in Bangkok flooded about 27% of the time. This is for all of Bangkok, not your street.',
+    )
+    expect(lines).toHaveLength(1)
+    expect(lines[0].tagName).toBe('P')
+    expect(text().match(/%/g)).toHaveLength(1)
+  })
+
+  it.each<[string, Conditions, boolean]>([
+    ['while loading', { ...base, forecast: null }, true],
+    ['when the forecast failed', failed, false],
+    ['when it failed and the driver answered Heavy rain', { ...failed, rainAnswer: 'HIGH' }, false],
+    ['with water there', { ...base, waterPresent: true }, false],
+    ['with an official warning', { ...base, officialWarning: true }, false],
+  ])('shows no percent %s', (_name, conditions, loading) => {
+    show(conditions, loading)
+    expect(text()).not.toContain('%')
+  })
+
   it('marks a dry week on the chart', () => {
     show({ ...base, forecast: week([0, 0, 0, 0, 0, 0, 0]) })
     expect(document.querySelector('[data-dry]')).not.toBeNull()

@@ -223,6 +223,48 @@ describe('water and warnings', () => {
   })
 })
 
+describe('the chance for all of Bangkok', () => {
+  const line = (percent: number) =>
+    `On days with a forecast like this, a main road somewhere in Bangkok flooded about ${percent}% of the time. This is for all of Bangkok, not your street.`
+  async function exampleWith(mm: number) {
+    fetchMock.mockImplementation(() => ok(forecast([mm, 0, 0, 0, 0, 0, 0])))
+    await start()
+    await showExample()
+  }
+
+  it.each([
+    [0, 5, 'AT_RISK'],
+    [10, 27, 'AT_RISK'],
+    [30, 54, 'REMOVE_NOW'],
+  ])('%s mm shows %s percent and leaves the status at %s', async (mm, percent, expected) => {
+    await exampleWith(mm)
+    expect(screen.getAllByText(line(percent))).toHaveLength(1)
+    expect(main().match(/%/g)).toHaveLength(1)
+    expect(status()).toBe(expected)
+  })
+
+  it.each([
+    [WATER, 'STAY_AWAY'],
+    [WARNING, 'REMOVE_NOW'],
+  ])('goes when "%s" is ticked', async (box, expected) => {
+    await exampleWith(10)
+    expect(screen.getByText(line(27))).toBeTruthy()
+    await click(checkbox(box))
+    expect(status()).toBe(expected)
+    expect(main()).not.toContain('%')
+  })
+
+  it('is not there when the forecast fails, even after the driver answers', async () => {
+    fetchMock.mockImplementation(() => Promise.reject(new TypeError('offline')))
+    await start()
+    await showExample()
+    expect(main()).not.toContain('%')
+    await click(button('Heavy rain'))
+    expect(status()).toBe('REMOVE_NOW')
+    expect(main()).not.toContain('%')
+  })
+})
+
 describe('forecast failure', () => {
   async function expectAsksTheDriver() {
     expect(screen.getByRole('heading', { name: 'Forecast unavailable' })).toBeTruthy()
