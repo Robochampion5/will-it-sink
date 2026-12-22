@@ -53,7 +53,7 @@ python3 -m unittest discover scripts   # data script tests
 - A record means the road flooded somewhere, not at every point on it.
 - Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
-- 26 of the 195 roads couldn't be matched on the map, so an open car park near one may look further from a flood road than it is.
+- 26 of the 195 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
 - It can't say when a flood will start. We tested that and it didn't work.
 
 ## Data and credits
