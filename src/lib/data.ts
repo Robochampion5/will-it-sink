@@ -1,3 +1,4 @@
+import { MAX_CAR_CM } from '@/lib/height'
 import type { Car, ParkingPlace, RoadRecord } from '@/lib/types'
 import carsJson from '../../public/data/cars.json'
 import parkingJson from '../../public/data/parking.json'
@@ -22,8 +23,10 @@ function checkIds<T extends { id: string }>(file: string, rows: unknown): T[] {
   return rows
 }
 
+export const isInBangkok = (lat: unknown, lon: unknown) => isBetween(lat, 13.4, 14.1) && isBetween(lon, 100.3, 101)
+
 function checkPosition(file: string, { id, lat, lon }: { id: string; lat: number; lon: number }) {
-  if (!isBetween(lat, 13.4, 14.1) || !isBetween(lon, 100.3, 101)) throw new Error(`${file}: "${id}" needs a lat and lon in Bangkok`)
+  if (!isInBangkok(lat, lon)) throw new Error(`${file}: "${id}" needs a lat and lon in Bangkok`)
 }
 
 export function checkRoads(rows: unknown): RoadRecord[] {
@@ -47,7 +50,7 @@ export function checkRoads(rows: unknown): RoadRecord[] {
 export function checkCars(rows: unknown): Car[] {
   const cars = checkIds<Car>('cars.json', rows)
   for (const car of cars) {
-    if (!isBetween(car.clearanceMm, 100, 300)) throw new Error(`cars.json: "${car.id}" has a clearanceMm outside 100 to 300`)
+    if (!isBetween(car.clearanceMm, 100, MAX_CAR_CM * 10)) throw new Error(`cars.json: "${car.id}" has a clearanceMm outside 100 to 300`)
     if (typeof car.sourceUrl !== 'string' || !car.sourceUrl.startsWith('https://'))
       throw new Error(`cars.json: "${car.id}" has no https source`)
   }

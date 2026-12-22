@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { loadParking, loadRoads } from '@/lib/data'
-import { findSafeParking } from '@/lib/parking'
+import { distanceText, findSafeParking } from '@/lib/parking'
 import type { ParkingPlace } from '@/lib/types'
 
 const from = { lat: 13.75, lon: 100.55 }
@@ -113,6 +113,29 @@ describe('shown name', () => {
 
   it('has no distance when the other place with that name is not suggested', () => {
     expect(names([garage('1', 300), garage('skipped', 350)])).toEqual(['Multi-storey car park'])
+  })
+})
+
+describe('distance text', () => {
+  const texts = (places: ParkingPlace[]) => findSafeParking(from, places).map(distanceText)
+
+  it.each([
+    [20, 'about 100 m away'],
+    [366, 'about 400 m away'],
+    [949, 'about 900 m away'],
+    [951, 'about 1.0 km away'],
+    [1234, 'about 1.2 km away'],
+  ])('for %s m is "%s"', (metres, text) => {
+    expect(texts([garage('g', metres)])).toEqual([text])
+  })
+
+  it('is left out only under a name that already has the distance', () => {
+    const places = [garage('1', 300), garage('2', 600), garage('3', 900, { nearRoadEn: 'Si Lom' })]
+    expect(texts(places)).toEqual([null, null, 'about 900 m away'])
+  })
+
+  it('stays when the real name only looks like it has one', () => {
+    expect(texts([garage('g', 400, { nameEn: 'Garage (50 m away)' })])).toEqual(['about 400 m away'])
   })
 })
 

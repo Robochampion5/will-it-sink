@@ -44,3 +44,10 @@ export function findSafeParking(from: Point, places: ParkingPlace[], limit = 3):
     return { ...place, shownName: shared ? `${name} (${Math.round(place.distanceM)} m away)` : name }
   })
 }
+
+// The line under the name. null when findSafeParking() already put the distance in the name.
+export function distanceText(place: SaferPlace): string | null {
+  if (place.shownName !== nameOf(place)) return null
+  const metres = Math.max(100, Math.round(place.distanceM / 100) * 100)
+  return metres < 1000 ? `about ${metres} m away` : `about ${(place.distanceM / 1000).toFixed(1)} km away`
+}

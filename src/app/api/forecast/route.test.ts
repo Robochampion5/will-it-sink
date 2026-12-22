@@ -32,13 +32,15 @@ describe('GET /api/forecast', () => {
     const response = await GET()
     expect(response.status).toBe(200)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
-    expect(await response.json()).toEqual({ rainMm: 12.3, fetchedAt: start })
+    const rest = ['24', '25', '26', '27', '28'].map((day) => ({ date: `2026-12-${day}`, rainMm: null }))
+    const days = [{ date: '2026-12-22', rainMm: 0 }, { date: '2026-12-23', rainMm: 12.3 }, ...rest]
+    expect(await response.json()).toEqual({ rainMm: 12.3, days, fetchedAt: start })
   })
 
   it('returns 200 with no number when the forecast fails', async () => {
     fetchMock.mockImplementation(async () => new Response('busy', { status: 500 }))
     const response = await GET()
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ rainMm: null, fetchedAt: start })
+    expect(await response.json()).toEqual({ rainMm: null, days: [], fetchedAt: start })
   })
 })

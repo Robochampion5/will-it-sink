@@ -36,3 +36,6 @@ each had one job.
 | 22 Dec | reviewer | Checked the rules, forecast and parking together, with over a million combinations | No wrong Safe, and no Remove now with water present. Found three forecast checks with no test. Added |
 | 22 Dec | reviewer | Checked the map fix and the rule that stops one place being suggested twice, with separate code | No differences on 185 roads and 5,000 random points. Found a missing test for the shown names. Added |
 | 22 Dec | data-engineer | Cut the lines of our flood roads out of the saved map data | 170 roads in a 117 KB file. The other 15 have no line, because we don't draw guesses |
+| 22 Dec | test-writer | Wrote tests for the 7-day forecast, the height box and every sentence on the result card before the code existed | Pointed out that picking the example by hand would wrongly show the "Example" label. Fixed |
+| 22 Dec | core-builder | Wrote the 7-day forecast and the words for every result | Passed every test. The answer still uses only today and tomorrow |
+| 22 Dec | reviewer | Read every kind of sentence from 547,584 combinations | No wrong Safe. Found that "The worst flood on Sukhumvit was 30 cm" was only true for one district, and that a door-sill height typed as the car's height could come out as Safe. Both fixed |
