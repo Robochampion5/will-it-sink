@@ -1,0 +1,23 @@
+{
+  "roads": 195,
+  "flood_days": 1372,
+  "first_ever_flood_on_record": 195,
+  "3_or_more": {
+    "cases": 941,
+    "deeper_than_guess": {
+      "0": 49,
+      "5": 22,
+      "10": 5,
+      "15": 3
+    }
+  },
+  "1_or_2": {
+    "cases": 236,
+    "deeper_than_guess": {
+      "0": 59,
+      "5": 19,
+      "10": 6,
+      "15": 1
+    }
+  }
+}

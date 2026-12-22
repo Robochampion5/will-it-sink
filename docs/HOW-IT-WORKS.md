@@ -1,0 +1,39 @@
+# How it works
+
+## The five answers
+
+| Answer | Meaning |
+|---|---|
+| Safe | Your spot stays dry in floods like those on record |
+| At risk | A flood like those on record could reach your car |
+| Remove now | At risk, with heavy rain or an official warning, and the ground is still dry |
+| Stay away | Water is already there. Don't go to the car |
+| Not enough data | We have no flood record for this road |
+
+## The rules
+
+Checked in this order. The first match wins.
+
+1. Water is already there: **Stay away**
+2. Parked on an upper floor: **Safe**
+3. Your car's height is missing or impossible: **Not enough data**
+4. No flood record for the road: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
+5. Your car is higher than the plan-for depth: **Safe** with 3 or more flood days on record, otherwise **At risk**
+6. Anything else: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
+
+**Your car's height** is its ground clearance on a street, or the height of the garage entrance for a basement.
+
+**Plan-for depth** is the worst flood on record plus a margin: 10 cm with 3 or more flood days on record, 15 cm with 1 or 2.
+The README shows how we tested these margins.
+
+**Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so.
+
+## Why we don't say when to leave
+
+We tested it on New York street sensors. Water usually reached 15 cm about 5 minutes after it first appeared, which is
+too fast for a useful countdown. So the app looks at how your spot has flooded before.
+
+## Safer parking
+
+The app suggests multi-storey car parks first, then the nearest. It leaves out underground and private ones, and
+open car parks close to a road that floods often. It never suggests moving the car once water has arrived.

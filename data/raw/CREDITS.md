@@ -1,0 +1,9 @@
+# Data credits
+
+The four CSV files here are unchanged copies from:
+
+ThaiFloodRisk.com (2026). *Bangkok and Thailand Flood Risk Data 2011-2026* [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.23260465. Licence: CC BY 4.0 (see `LICENSE-CC-BY-4.0.txt`).
+
+Original flood records: Bangkok Metropolitan Administration, Drainage and Sewerage Department.
+Files made from them in `public/data/` are changed: grouped by road and day.

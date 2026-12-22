@@ -1,0 +1,49 @@
+# Private working files: plan, prompts, notes, design draft
+/work/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.claude/
+/.mcp.json
+/.playwright-mcp/
+
+# Documents: only the ones listed here are public
+/*.md
+!/README.md
+/docs/*
+!/docs/HOW-IT-WORKS.md
+!/docs/CARS.md
+!/docs/AI-AGENTS.md
+!/docs/MODEL-REPORT.md
+!/docs/images/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Installed and built files
+node_modules/
+.next/
+out/
+build/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+*.pyc
+.venv/
+
+# Test output and downloads
+coverage/
+test-results/
+playwright-report/
+data/cache/
+*.log
+
+# Computer and editor files
+.DS_Store
+.vscode/
+.idea/
+*.zip

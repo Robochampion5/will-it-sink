@@ -1,0 +1,19 @@
+[
+  {"name": "swift-height car on a road with a 20 cm worst flood", "parking": "street", "limitCm": 16.3, "floodDays": 5, "worstCm": 20, "outlook": "LOW", "waterPresent": false, "status": "AT_RISK", "planForCm": 30},
+  {"name": "same car with heavy rain forecast", "parking": "street", "limitCm": 16.3, "floodDays": 5, "worstCm": 20, "outlook": "HIGH", "waterPresent": false, "status": "REMOVE_NOW", "planForCm": 30},
+  {"name": "same car but water is already there", "parking": "street", "limitCm": 16.3, "floodDays": 5, "worstCm": 20, "outlook": "HIGH", "waterPresent": true, "status": "STAY_AWAY", "planForCm": null},
+  {"name": "water present beats upper floor", "parking": "upper", "limitCm": null, "floodDays": 5, "worstCm": 20, "outlook": "LOW", "waterPresent": true, "status": "STAY_AWAY", "planForCm": null},
+  {"name": "upper floor with heavy rain", "parking": "upper", "limitCm": null, "floodDays": 5, "worstCm": 20, "outlook": "HIGH", "waterPresent": false, "status": "SAFE", "planForCm": null},
+  {"name": "tall basement barrier", "parking": "basement", "limitCm": 45, "floodDays": 8, "worstCm": 30, "outlook": "HIGH", "waterPresent": false, "status": "SAFE", "planForCm": 40},
+  {"name": "limit equal to plan-for depth is not safe", "parking": "basement", "limitCm": 40, "floodDays": 8, "worstCm": 30, "outlook": "LOW", "waterPresent": false, "status": "AT_RISK", "planForCm": 40},
+  {"name": "flat basement entrance is a valid zero limit", "parking": "basement", "limitCm": 0, "floodDays": 3, "worstCm": 10, "outlook": "HIGH", "waterPresent": false, "status": "REMOVE_NOW", "planForCm": 20},
+  {"name": "two flood days use the 15 cm margin and can never be safe", "parking": "basement", "limitCm": 60, "floodDays": 2, "worstCm": 20, "outlook": "LOW", "waterPresent": false, "status": "AT_RISK", "planForCm": 35},
+  {"name": "two flood days, low limit, heavy rain", "parking": "street", "limitCm": 20, "floodDays": 2, "worstCm": 20, "outlook": "HIGH", "waterPresent": false, "status": "REMOVE_NOW", "planForCm": 35},
+  {"name": "exactly three flood days uses the 10 cm margin", "parking": "basement", "limitCm": 31, "floodDays": 3, "worstCm": 20, "outlook": "WATCH", "waterPresent": false, "status": "SAFE", "planForCm": 30},
+  {"name": "no record, quiet day", "parking": "street", "limitCm": 22.6, "floodDays": 0, "worstCm": null, "outlook": "LOW", "waterPresent": false, "status": "NOT_ENOUGH_DATA", "planForCm": null},
+  {"name": "no record, heavy rain", "parking": "street", "limitCm": 22.6, "floodDays": 0, "worstCm": null, "outlook": "HIGH", "waterPresent": false, "status": "AT_RISK", "planForCm": null},
+  {"name": "forecast unavailable never becomes remove now", "parking": "street", "limitCm": 16.3, "floodDays": 5, "worstCm": 20, "outlook": "UNKNOWN", "waterPresent": false, "status": "AT_RISK", "planForCm": 30},
+  {"name": "missing limit", "parking": "basement", "limitCm": null, "floodDays": 5, "worstCm": 20, "outlook": "HIGH", "waterPresent": false, "status": "NOT_ENOUGH_DATA", "planForCm": null},
+  {"name": "negative limit", "parking": "street", "limitCm": -5, "floodDays": 5, "worstCm": 20, "outlook": "LOW", "waterPresent": false, "status": "NOT_ENOUGH_DATA", "planForCm": null},
+  {"name": "limit typed in millimetres by mistake", "parking": "street", "limitCm": 1630, "floodDays": 5, "worstCm": 20, "outlook": "LOW", "waterPresent": false, "status": "NOT_ENOUGH_DATA", "planForCm": null}
+]
