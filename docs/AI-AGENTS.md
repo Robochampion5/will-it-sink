@@ -39,3 +39,7 @@ each had one job.
 | 22 Dec | test-writer | Wrote tests for the 7-day forecast, the height box and every sentence on the result card before the code existed | Pointed out that picking the example by hand would wrongly show the "Example" label. Fixed |
 | 22 Dec | core-builder | Wrote the 7-day forecast and the words for every result | Passed every test. The answer still uses only today and tomorrow |
 | 22 Dec | reviewer | Read every kind of sentence from 547,584 combinations | No wrong Safe. Found that "The worst flood on Sukhumvit was 30 cm" was only true for one district, and that a door-sill height typed as the car's height could come out as Safe. Both fixed |
+| 22 Dec | test-writer | Wrote the screen tests, and browser tests at laptop and phone size | Covered keyboard use, long road names and a failed forecast |
+| 22 Dec | ui-builder | Built the top bar, the result card, the drawing, the map, the parking list, the flood history and the rain panel | Moved the map buttons on phones only to suit a test. Put back, and the test was changed instead |
+| 22 Dec | reviewer | Tried to break the finished screen | Found that "Stay away" vanished if you changed the kind of spot before choosing a car. Also found that only 3 of 16 deliberate mistakes failed a test. Fixed, and now all 16 do |
+| 22 Dec | reviewer | Tried to break the map | Found errors when the map closed during a zoom, and that a tap zoomed the map back out. Both fixed |

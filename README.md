@@ -1,11 +1,25 @@
 # Will It Sink?
 
-Tells you if your parked car can survive the next flood on your street.
+Checks your parking spot in Bangkok against past floods and tells you if your car is at risk.
 
 Pick your road, how you park and your car. You get one answer: **Safe**, **At risk** or **Remove now**, with higher
 parking nearby. If water is already there, it tells you to stay away. First city: Bangkok.
 
-*Built for ForgeHacks December 2026. Work in progress.*
+![A Honda City parked on Sukhumvit: At risk, with the worst flood drawn to scale against the car](docs/images/at-risk.png)
+
+*Built for ForgeHacks December 2026.*
+
+## What you get
+
+- One clear answer, with the reason in a sentence
+- A drawing of your kind of car in the worst flood on record there, with heights to scale
+- Three safer car parks on a map, with directions
+- Every past flood on that road, and how many reached your car's height
+- Rain for the next 7 days. Only today and tomorrow count towards the answer
+
+If water is already around the car, the map, car parks and directions all disappear. No car is worth going back for.
+
+<img src="docs/images/stay-away-phone.png" alt="The phone screen when water is already there: Stay away, do not go to your car" width="300">
 
 ## How it decides
 
@@ -51,6 +65,7 @@ You need Node.js 20.19+, 22.13+ or 24+, and Python 3 for the data scripts. No AP
 npm install
 npm run dev      # open http://localhost:3000
 npm run check    # types, lint, tests and build
+npx playwright install chromium && npm run test:e2e   # tests in a real browser, laptop and phone size
 python3 -m unittest discover scripts   # data script tests
 ```
 
@@ -60,6 +75,7 @@ python3 -m unittest discover scripts   # data script tests
 - A record means the road flooded somewhere, not at every point on it.
 - Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
+- We can't check garage entrances of 1 metre or higher, or cars that sit more than 30 cm off the road.
 - 15 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
 - Some English road names are our own spelling, because the map has none or uses a name people rarely say. They're listed in `scripts/road_names.py`.
 - Some car park names are our own translations. If a car park has no clear name, we don't make one up.
@@ -68,7 +84,8 @@ python3 -m unittest discover scripts   # data script tests
 ## Data and credits
 
 - 1,369 flood days on 185 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
-- Maps: © OpenStreetMap contributors, ODbL
+- Roads, road lines and car parks: © OpenStreetMap contributors, ODbL
+- Map background: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap. Its labels are in Thai, so we leave them out and add our own in English
 - Forecast: Open-Meteo
 - Font: Bai Jamjuree, SIL Open Font License
 

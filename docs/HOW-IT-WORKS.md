@@ -17,7 +17,8 @@ Checked in this order. The first match wins.
 1. Water is already there: **Stay away**
 2. Parked on an upper floor: **Safe**
 3. Your car's height is missing, below 0, or 100 cm or more: **Not enough data**. A number that big was most likely typed in
-   millimetres, such as 163 instead of 16.3
+   millimetres, such as 163 instead of 16.3. If you type your own car's height, anything above 30 cm is refused too: that is
+   more likely the door than the underside
 4. No flood record for the road: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
 5. Your car is higher than the plan-for depth: **Safe** with 3 or more flood days on record, otherwise **At risk**
 6. Anything else: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
@@ -32,7 +33,8 @@ real worst flood for that district.
 
 The README shows how we tested these margins.
 
-**Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so.
+**Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so and asks
+what your own weather app says.
 
 ## Why we don't say when to leave
 
