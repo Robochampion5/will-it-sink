@@ -32,5 +32,6 @@ each had one job.
 | 22 Dec | reviewer | Sent the forecast code slow, old and broken replies | A failed forecast never turned into low rain. Found that a reply for the wrong dates was accepted as today's. Fixed |
 | 22 Dec | test-writer | Wrote the safer parking tests before the code existed | Covered every ranking rule, and checked them from all 185 roads |
 | 22 Dec | core-builder | Wrote the safer parking code | Passed every test. Pointed out that flood roads missing from the map can't be measured against |
-| 22 Dec | reviewer | Ranked all 1,632 car parks again with separate code, from 5,185 places | No differences. Found one flood road that the map lists under a slightly different name. Not fixed yet; it changes no suggestion today |
+| 22 Dec | reviewer | Ranked all 1,632 car parks again with separate code, from 5,185 places | No differences. Found one flood road that the map lists under a slightly different name. Fixed later that day |
 | 22 Dec | reviewer | Checked the rules, forecast and parking together, with over a million combinations | No wrong Safe, and no Remove now with water present. Found three forecast checks with no test. Added |
+| 22 Dec | reviewer | Checked the map fix and the rule that stops one place being suggested twice, with separate code | No differences on 185 roads and 5,000 random points. Found a missing test for the shown names. Added |

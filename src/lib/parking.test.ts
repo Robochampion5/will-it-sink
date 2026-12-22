@@ -110,6 +110,10 @@ describe('shown name', () => {
       'Multi-storey car park near Si Lom',
     ])
   })
+
+  it('has no distance when the other place with that name is not suggested', () => {
+    expect(names([garage('1', 300), garage('skipped', 350)])).toEqual(['Multi-storey car park'])
+  })
 })
 
 describe('flood roads', () => {

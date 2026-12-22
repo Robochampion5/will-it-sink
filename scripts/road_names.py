@@ -1,4 +1,4 @@
-"""Road names fixed or written by hand. Everything here is ours, not OpenStreetMap's.
+"""Road names fixed or written by hand. Except for some search names, everything here is ours, not OpenStreetMap's.
 
 The raw flood list spells some streets in two ways. SAME_ROAD joins them, so one
 street has one flood record. The raw files are never edited.

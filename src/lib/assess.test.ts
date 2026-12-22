@@ -47,7 +47,6 @@ describe('limit', () => {
   it.each([NaN, Infinity, -Infinity, 300, -0.1])('is not enough data at %s cm', (limitCm) => {
     expect(assess(input({ limitCm })).status).toBe('NOT_ENOUGH_DATA')
   })
-
 })
 
 describe('height typed in millimetres', () => {

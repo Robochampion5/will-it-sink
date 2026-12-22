@@ -37,6 +37,7 @@ export function findSafeParking(from: Point, places: ParkingPlace[], limit = 3):
   }
 
   // Two different places with one name get their distance added, to tell them apart.
+  // shortcut: two places exactly as far away still look the same, add a direction if users ever meet it.
   return chosen.map((place) => {
     const name = nameOf(place)
     const shared = chosen.filter((other) => nameOf(other) === name).length > 1
