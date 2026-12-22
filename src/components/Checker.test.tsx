@@ -19,6 +19,9 @@ vi.mock('@/components/MapView', () => {
   return { MapView, default: MapView }
 })
 
+// The reports file has its own tests (PlaceReports.test.tsx). Left out here, so every fetch counted is a forecast.
+vi.mock('@/lib/floodReports', () => ({ fetchFloodReports: () => Promise.resolve(null) }))
+
 const roads = loadRoads()
 const parking = loadParking()
 const road = (id: string) => roads.find((r) => r.id === id)!

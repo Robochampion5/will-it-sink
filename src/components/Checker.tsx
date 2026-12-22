@@ -6,11 +6,13 @@ import { bangkokDate } from '@/lib/bangkokDate'
 import { loadCars, loadParking, loadRoads } from '@/lib/data'
 import type { Forecast } from '@/lib/forecast'
 import { fetchForecast, needsRefresh } from '@/lib/forecastClient'
-import { drawingKey } from '@/lib/panels'
+import { fetchFloodReports, type FloodReports } from '@/lib/floodReports'
+import { drawingKey, placeText, roadsReachedText } from '@/lib/panels'
 import { findSafeParking } from '@/lib/parking'
-import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
+import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, MORE_LIKELY, type RainAnswer, type Spot } from '@/lib/result'
 import { FloodHistory } from './FloodHistory'
 import { MapBoundary } from './MapBoundary'
+import { PlaceReports } from './PlaceReports'
 import { RainPanel } from './RainPanel'
 import { SafeParkingList } from './SafeParkingList'
 import { SpotDrawing } from './SpotDrawing'
@@ -60,6 +62,16 @@ function useRain() {
   return { forecast, rainAnswer, setRainAnswer }
 }
 
+// The public flood reports, fetched when a road is first chosen. null until then, and if the file can't be read.
+// After a failure, choosing another road tries again.
+function useFloodReports(road: Spot['road']) {
+  const [reports, setReports] = useState<FloodReports | null>(null)
+  useEffect(() => {
+    if (road && !reports) void fetchFloodReports().then((next) => next && setReports(next))
+  }, [road, reports])
+  return reports
+}
+
 export function Checker() {
   const [spot, setSpot] = useState(EMPTY_SPOT)
   const [example, setExample] = useState(false)
@@ -88,9 +100,23 @@ export function Checker() {
   }
 
   const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
-  const result = checkSpot(spot, conditions)
-  const stay = result?.status === 'STAY_AWAY'
   const pin = useMemo(() => movedPin ?? (listed && { lat: listed.lat, lon: listed.lon }), [movedPin, listed])
+  const reports = useFloodReports(road)
+  const place = reports && pin ? reports.at(pin) : null
+  const result = checkSpot(spot, conditions, listed ? null : place)
+  const stay = result?.status === 'STAY_AWAY'
+  // An approximate area is not where the car is, so reports near it would mislead.
+  const approximate = listed?.precision === 'district' && !movedPin
+  const nearby = reports && !approximate ? placeText(spot, conditions, place, pin !== null) : null
+  // On a road without records this follows the map, where the tap happens. Otherwise it is extra, after the history.
+  const nearbyFirst = !listed && nearby !== null
+  const reportsPanel = !stay && (
+    <div className="history">
+      <PlaceReports text={nearby} reached={pin && roadsReachedText(spot)} />
+    </div>
+  )
+  // Read out after a tap, unless the answer already says it.
+  const spoken = result && movedPin && nearby && !result.reason.includes(MORE_LIKELY) ? [nearby.title, ...nearby.lines].join('. ').replaceAll('..', '.') : ''
   const showParking = result !== null && !stay
   const places = useMemo(() => (showParking && pin ? findSafeParking(pin, parking) : []), [showParking, pin])
 
@@ -101,6 +127,9 @@ export function Checker() {
         {/* Always on the page, so screen readers read out the first answer too. */}
         <p role="status" className="sr-only">
           {result && `${result.title}. ${result.reason}`}
+        </p>
+        <p aria-live="polite" className="sr-only">
+          {spoken}
         </p>
         {example && <p className="example">Example. Choose your own road and car above.</p>}
         {result ? (
@@ -152,6 +181,7 @@ export function Checker() {
         )}
         {result && (
           <>
+            {nearbyFirst && reportsPanel}
             <div className="side">
               <RainPanel
                 conditions={conditions}
@@ -163,6 +193,7 @@ export function Checker() {
             <div className="history">
               <FloodHistory spot={spot} />
             </div>
+            {!nearbyFirst && reportsPanel}
           </>
         )}
       </main>
@@ -170,7 +201,8 @@ export function Checker() {
         Flood records: <a href="https://doi.org/10.5281/zenodo.23260465">ThaiFloodRisk.com</a>, from the Bangkok Metropolitan
         Administration (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Roads and car parks: ©{' '}
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Forecast:{' '}
-        <a href="https://open-meteo.com/">Open-Meteo</a>.
+        <a href="https://open-meteo.com/">Open-Meteo</a>. Flood reports:{' '}
+        <a href="https://bangkok.traffy.in.th">Traffy Fondue</a>.
       </footer>
     </>
   )

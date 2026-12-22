@@ -261,3 +261,41 @@ test('the zoom buttons and the keyboard keep the pin in view, even after the map
   await dragAway()
   await type('-', 2)
 })
+
+const unlisted = async (page: Page) => {
+  await roadBox(page).fill('')
+  await page.getByRole('option', { name: "My road isn't listed" }).click()
+  await carBox(page).fill('Honda City')
+  await page.getByRole('option', { name: /^Honda City Sedan/ }).click()
+  await expect(map(page)).toBeVisible()
+}
+
+test('a road that is not listed: a tap shows a level, never Safe, and water hides it', async ({ page }) => {
+  await unlisted(page)
+  const prompt = page.getByRole('heading', { name: "Tap the map where you're parked" })
+  await expect(prompt).toBeVisible()
+  // Enter puts the pin in the middle of the map, which is central Bangkok.
+  await map(page).focus()
+  await page.keyboard.press('Enter')
+  await expect(prompt).toHaveCount(0)
+  const panel = page.getByRole('region', { name: /Chance of a flood report|Flood reports near this spot|No reports for this spot/ })
+  await expect(panel).toContainText(/flood reports? within about 100 m|Nobody has reported/)
+  await expect(status(page)).not.toHaveAttribute('data-status', 'SAFE')
+  await expect(page.getByRole('link', { name: 'Report a flood to the city' })).toBeVisible()
+  await noThaiNoSideScroll(page)
+
+  await waterBox(page).check()
+  await expectStayAway(page)
+  await expect(panel).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Report a flood to the city' })).toHaveCount(0)
+})
+
+test('without the reports file, a tap still says Not enough data and shows no panel', async ({ page }) => {
+  await page.route('**/data/flood-reports.json', (route) => route.abort())
+  await unlisted(page)
+  await map(page).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('link', { name: /Directions/ })).toHaveCount(3)
+  await expect(status(page)).toHaveAttribute('data-status', 'NOT_ENOUGH_DATA')
+  await expect(page.getByRole('heading', { name: /flood report|No reports for this spot|Tap the map/i })).toHaveCount(0)
+})

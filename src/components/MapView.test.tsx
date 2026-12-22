@@ -79,6 +79,11 @@ describe('MapView', () => {
     expect(document.body.textContent).not.toContain('Approximate')
   })
 
+  it('asks for an exact spot once an unlisted road has a pin', () => {
+    show('unlisted', { lat: 13.75, lon: 100.55 })
+    expect(screen.getByText('Zoom in and tap your exact spot')).toBeTruthy()
+  })
+
   it('names the roads that flood often before one is chosen', () => {
     show(null)
     expect(screen.getByText('Roads that flood often')).toBeTruthy()

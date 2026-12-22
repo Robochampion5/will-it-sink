@@ -21,7 +21,7 @@ export const daysReached = (road: RoadRecord, limitCm: number): number =>
   road.floods.filter((flood) => reaches(flood.depthCm, limitCm)).length
 
 // The order matters: the first rule that matches wins.
-export function assess({ parking, limitCm, road, outlook, waterPresent }: AssessInput): Assessment {
+export function assess({ parking, limitCm, road, outlook, waterPresent, placeLevel }: AssessInput): Assessment {
   const withoutPlan = (status: Status): Assessment => ({ status, planForCm: null, marginCm: null })
 
   // Anything but a clear "no water" counts as water.
@@ -32,6 +32,9 @@ export function assess({ parking, limitCm, road, outlook, waterPresent }: Assess
   // 0 is valid: a flat basement entrance.
   // 100 or more is treated as a height typed in millimetres.
   if (typeof limitCm !== 'number' || !(limitCm >= 0 && limitCm < 100)) return withoutPlan('NOT_ENOUGH_DATA')
+
+  // The flood report model can only add caution, and only where we have no record.
+  if (!road && placeLevel === 'higher') return withoutPlan(outlook === 'HIGH' ? 'REMOVE_NOW' : 'AT_RISK')
 
   // A record without a real count and depth is treated as no record.
   const marginCm = road && road.planWorstCm > 0 ? marginFor(road.floodDays) : null

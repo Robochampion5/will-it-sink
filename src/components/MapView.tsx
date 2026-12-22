@@ -291,6 +291,8 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
               <span>
                 {road === 'unlisted' && !pin
                   ? 'Tap the map to show where your car is.'
+                  : road === 'unlisted'
+                  ? 'Zoom in and tap your exact spot'
                   : approximate
                     ? 'Approximate area. Tap the map to move the pin to your car.'
                     : 'Tap the map to move the pin to your car'}

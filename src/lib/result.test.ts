@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assess } from '@/lib/assess'
 import { loadCars, loadRoads } from '@/lib/data'
+import type { PlaceReports } from '@/lib/floodReports'
 import type { Forecast } from '@/lib/forecast'
 import {
   carName,
@@ -350,5 +351,65 @@ describe('water comes first', () => {
   it.each(['street', 'basement', 'upper'] as const)('%s: says Stay away even before a car or height is given', (parking) => {
     const spot = { ...EMPTY_SPOT, road: roads[0], parking }
     expect(checkSpot(spot, { ...dry, waterPresent: true })?.status).toBe('STAY_AWAY')
+  })
+})
+
+describe('checkSpot with flood reports near the pin', () => {
+  const place = (level: PlaceReports['level']): PlaceReports => ({ level, count: 3, years: [2022, 2024], depth: 'knee' })
+  const unlisted = [
+    ['street', street('unlisted')],
+    ['basement', basement('unlisted', '20')],
+  ] as const
+
+  it.each(unlisted)('%s, higher than usual, rain not heavy: At risk', (_name, spot) => {
+    for (const conditions of [dry, { ...dry, forecast: forecast(10) }, { ...dry, forecast: forecast(null) }]) {
+      const got = checkSpot(spot, conditions, place('higher'))
+      expect(got).toMatchObject({
+        status: 'AT_RISK',
+        title: 'At risk',
+        reason: 'We have no flood record for this road, but this spot is more likely than most to get a flood report.',
+        needsHeight: false,
+      })
+      expect([...got!.details].sort()).toEqual(['Park somewhere higher when rain is coming.', AT_RISK_COPY])
+    }
+  })
+
+  it.each([
+    ['There is an official flood warning.', warned],
+    ['Heavy rain is forecast.', heavy],
+    ['Heavy rain is expected.', answeredHeavy],
+  ])('higher than usual and HIGH: Remove now (%s)', (why, conditions) => {
+    for (const [, spot] of unlisted) {
+      const got = checkSpot(spot, conditions, place('higher'))
+      expect(got).toMatchObject({ status: 'REMOVE_NOW', title: 'Remove now', reason: 'If the road is still dry, move your car now.', needsHeight: false })
+      expect(got?.details[0]).toBe(`${why} This spot is more likely than most to get a flood report.`)
+    }
+  })
+
+  const all = [
+    ...unlisted,
+    ['unlisted road, no height', street('unlisted', 'unlisted')],
+    ['basement, bad height', basement('unlisted', '200')],
+    ['upper floor', upper('unlisted')],
+    ['listed road', street(road([30, 30, 30]))],
+    ['listed road, safe', basement(road([10, 10, 10]), '30')],
+  ] as const
+
+  it.each(all)('%s: lower, average, no level or no file give the same answer as before', (_name, spot) => {
+    for (const conditions of [dry, heavy, warned, wet])
+      for (const near of [place('lower'), place('average'), place(null), null, undefined])
+        expect(checkSpot(spot, conditions, near)).toEqual(checkSpot(spot, conditions))
+  })
+
+  it.each(all.filter(([name]) => !['street', 'basement'].includes(name)))(
+    '%s: higher than usual changes nothing either',
+    (_name, spot) => {
+      for (const conditions of [dry, heavy, warned, wet])
+        expect(checkSpot(spot, conditions, place('higher'))).toEqual(checkSpot(spot, conditions))
+    },
+  )
+
+  it('higher than usual never overrides water', () => {
+    expect(checkSpot(street('unlisted'), wet, place('higher'))?.status).toBe('STAY_AWAY')
   })
 })

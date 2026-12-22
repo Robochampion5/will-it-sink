@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { loadCars, loadRoads } from '@/lib/data'
 import type { Forecast } from '@/lib/forecast'
-import { chanceText, depthRows, drawingKey, historyText, parkingText, rainBars, rainText } from '@/lib/panels'
+import type { PlaceReports } from '@/lib/floodReports'
+import { chanceText, depthRows, drawingKey, historyText, parkingText, placeText, rainBars, rainText, roadsReachedText } from '@/lib/panels'
 import { EMPTY_SPOT, type Conditions, type Spot } from '@/lib/result'
 import type { Status } from '@/lib/types'
 
@@ -251,5 +252,122 @@ describe('depthRows', () => {
     ])
     expect(road.floods.map((flood) => flood.date)).toEqual(['2024-09-05', '2025-11-13'])
     expect(depthRows(lakSi)).toHaveLength(41)
+  })
+})
+
+const noWater: Conditions = { forecast: forecast(0), rainAnswer: null, officialWarning: false, waterPresent: false }
+const unlistedSpot: Spot = { ...onStreet, road: 'unlisted' }
+const near = (change: Partial<PlaceReports> = {}): PlaceReports => ({ level: 'average', count: 3, years: [2022, 2024], depth: 'knee', ...change })
+
+const COMPARED = 'Compared with other places in Bangkok where people report problems.'
+const FACTS = '3 flood reports within about 100 m, in 2022 and 2024.'
+const KNEE = 'Deepest level people reported: up to the knee.'
+const MANY = "People don't report every flood. This doesn't mean it stays dry."
+const FEW = "Few reports doesn't mean it stays dry."
+const EXTRA = "This is extra information. It doesn't change the answer."
+
+describe('placeText', () => {
+  it('asks for a tap when the unlisted road has no pin', () => {
+    expect(placeText(unlistedSpot, noWater, null, false)).toEqual({
+      title: "Tap the map where you're parked",
+      lines: ["We'll check flood reports from the public near that spot."],
+    })
+  })
+
+  it('says it cannot compare a spot nobody reported', () => {
+    expect(placeText(unlistedSpot, noWater, null, true)).toEqual({
+      title: 'No reports for this spot',
+      lines: ["We have no reports for this spot, so we can't compare it. We only have reports from Bangkok. That doesn't mean it stays dry."],
+    })
+  })
+
+  it.each([
+    ['higher', 'Chance of a flood report: higher than usual', [COMPARED, FACTS, KNEE]],
+    ['average', 'Chance of a flood report: about average', [COMPARED, FACTS, KNEE, MANY]],
+    ['lower', 'Chance of a flood report: lower than usual', [COMPARED, FACTS, KNEE, MANY]],
+    [null, 'Flood reports near this spot', [FACTS, KNEE, MANY]],
+  ] as const)('unlisted road, level %s', (level, title, lines) => {
+    expect(placeText(unlistedSpot, noWater, near({ level }), true)).toEqual({ title, lines })
+  })
+
+  it('says when there are no flood reports, with no depth line', () => {
+    expect(placeText(unlistedSpot, noWater, near({ level: 'lower', count: 0, years: [], depth: null }), true)?.lines).toEqual([
+      COMPARED,
+      'No flood reports within about 100 m since 2022.',
+      FEW,
+    ])
+  })
+
+  it.each([
+    [1, [2024], '1 flood report within about 100 m, in 2024.'],
+    [3, [2022, 2024], FACTS],
+    [7, [2022, 2023, 2025], '7 flood reports within about 100 m, in 2022, 2023 and 2025.'],
+  ])('counts %i reports and joins the years', (count, years, line) => {
+    expect(placeText(unlistedSpot, noWater, near({ count, years, depth: null }), true)?.lines).toEqual([COMPARED, line, count < 3 ? FEW : MANY])
+  })
+
+  it.each([
+    ['ankle', 'up to the ankle'],
+    ['shin', 'up to the shin'],
+    ['knee', 'up to the knee'],
+    ['waist', 'up to the waist or higher'],
+  ] as const)('puts the depth "%s" in words', (depth, words) => {
+    expect(placeText(unlistedSpot, noWater, near({ depth }), true)?.lines).toContain(`Deepest level people reported: ${words}.`)
+  })
+
+  it('gives extra information on a listed road, with no level', () => {
+    for (const level of ['higher', 'lower', null] as const)
+      expect(placeText(onStreet, noWater, near({ level }), true)).toEqual({ title: 'Flood reports near the pin', lines: [FACTS, KNEE, EXTRA] })
+  })
+
+  it.each<[string, Spot, Conditions, PlaceReports | null]>([
+    ['water on an unlisted road', unlistedSpot, { ...noWater, waterPresent: true }, near()],
+    ['water on a listed road', onStreet, { ...noWater, waterPresent: true }, near()],
+    ['no road chosen', EMPTY_SPOT, noWater, near()],
+    ['listed road, nothing nearby', onStreet, noWater, null],
+    ['listed road, no flood reports', onStreet, noWater, near({ count: 0, years: [], depth: null })],
+  ])('says nothing: %s', (_name, spot, conditions, place) => {
+    expect(placeText(spot, conditions, place, true)).toBeNull()
+  })
+
+  it('never gives a number in cm or a percentage', () => {
+    for (const spot of [unlistedSpot, onStreet])
+      for (const level of ['higher', 'average', 'lower', null] as const)
+        for (const depth of ['ankle', 'shin', 'knee', 'waist', null] as const) {
+          const got = placeText(spot, noWater, near({ level, depth }), true)
+          expect(got).not.toBeNull()
+          expect(JSON.stringify(got)).not.toMatch(/\d\s*cm\b|%/)
+        }
+  })
+})
+
+it('says a higher level with nothing close by has reports a little further away, which is true for every such square', () => {
+  const lines = placeText(unlistedSpot, noWater, { level: 'higher', count: 0, years: [], depth: null }, true)?.lines
+  expect(lines).toContain('No flood reports within about 100 m since 2022, but there are some a little further away.')
+})
+
+describe('roadsReachedText', () => {
+  // Counted apart from the app: roads in roads.json with worstCm at or above the limit.
+  const line = (mine: string, n: number) => `On Bangkok roads with records, the worst flood reached ${mine} height on ${n} of 185.`
+
+  it.each<[string, Partial<Spot>, string]>([
+    ['a listed car, 13.5 cm', {}, line("your Honda City's", 169)],
+    ['a typed car height', { car: 'unlisted', carHeight: '16.3' }, line("your car's", 130)],
+    ['a basement, 20 cm', { parking: 'basement', garageHeight: '20' }, line("your garage entrance's", 130)],
+  ])('counts for %s', (_name, change, text) => {
+    expect(roadsReachedText({ ...unlistedSpot, ...change })).toBe(text)
+  })
+
+  it.each<[string, Partial<Spot>]>([
+    ['upper floor', { parking: 'upper' }],
+    ['garage height not typed', { parking: 'basement' }],
+    ['garage height too high', { parking: 'basement', garageHeight: '200' }],
+    ['unlisted car with no height', { car: 'unlisted' }],
+    ['car height over 30 cm', { car: 'unlisted', carHeight: '45' }],
+    ['no car yet', { car: null }],
+    ['a listed road', { road: lakSi }],
+    ['no road', { road: null }],
+  ])('says nothing: %s', (_name, change) => {
+    expect(roadsReachedText({ ...unlistedSpot, ...change })).toBeNull()
   })
 })

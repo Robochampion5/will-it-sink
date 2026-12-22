@@ -39,4 +39,7 @@
 
   .rainp .tick { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-weight: 500; cursor: pointer; }
   .rainp .tick input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--color-ink); }
+
+  .place p { margin-top: 8px; color: var(--color-sub); font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+  .report { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--color-ink); font-weight: 600; text-decoration: underline; }
 }

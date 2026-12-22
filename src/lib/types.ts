@@ -1,6 +1,8 @@
 export type ParkingType = 'street' | 'basement' | 'upper'
 export type Outlook = 'LOW' | 'WATCH' | 'HIGH' | 'UNKNOWN'
 export type Status = 'SAFE' | 'AT_RISK' | 'REMOVE_NOW' | 'STAY_AWAY' | 'NOT_ENOUGH_DATA'
+// A place's chance of a public flood report, against the average place in Bangkok
+export type PlaceLevel = 'lower' | 'average' | 'higher'
 export interface Hotspot { nameTh: string; floodDays: number; worstCm: number }
 export interface RoadRecord {
   id: string            // "bangkok-lak-si|แจ้งวัฒนะ"
@@ -22,5 +24,5 @@ export interface Car {
   sourceUrl: string; sourceType: 'official' | 'spec-site' | 'dealer' | 'review'; checkedOn: string
 }
 export interface ParkingPlace { id: string; name: string | null /* as on the map, never shown */; nameEn: string | null; nearRoadEn: string | null; lat: number; lon: number; multistorey: boolean; metresFromFloodRoad: number | null }
-export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'planWorstCm'> | null; outlook: Outlook; waterPresent: boolean }
+export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'planWorstCm'> | null; outlook: Outlook; waterPresent: boolean; placeLevel?: PlaceLevel | null }
 export interface Assessment { status: Status; planForCm: number | null; marginCm: 10 | 15 | null }

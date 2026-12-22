@@ -1,6 +1,7 @@
-import { daysReached } from '@/lib/assess'
+import { daysReached, reaches } from '@/lib/assess'
 import { loadRoads } from '@/lib/data'
 import { floodChance } from '@/lib/floodChance'
+import type { PlaceReports, ReportDepth } from '@/lib/floodReports'
 import type { RainDay } from '@/lib/forecast'
 import { cutDecimals, formatCm } from '@/lib/height'
 import { outlookFromRain } from '@/lib/outlook'
@@ -71,6 +72,60 @@ export function chanceText(c: Conditions): string | null {
   const chance = floodChance(c.forecast?.rainMm ?? null)
   if (chance === null) return null
   return `On days with a forecast like this, a main road somewhere in Bangkok flooded about ${chance}% of the time. This is for all of Bangkok, not your street.`
+}
+
+const depthWords: Record<ReportDepth, string> = {
+  ankle: 'up to the ankle',
+  shin: 'up to the shin',
+  knee: 'up to the knee',
+  waist: 'up to the waist or higher',
+}
+
+const joinYears = (years: number[]) =>
+  years.length > 1 ? `${years.slice(0, -1).join(', ')} and ${years[years.length - 1]}` : `${years[0]}`
+
+// Flood reports from the public near the pin. Call it only when the reports file was read:
+// place null means we have no report there, not that we couldn't look.
+export function placeText(spot: Spot, c: Conditions, place: PlaceReports | null, hasPin: boolean): { title: string; lines: string[] } | null {
+  if (c.waterPresent || spot.road === null) return null
+  const listed = spot.road !== 'unlisted'
+
+  if (!listed && !hasPin)
+    return { title: "Tap the map where you're parked", lines: ["We'll check flood reports from the public near that spot."] }
+  if (!place)
+    return listed
+      ? null
+      : {
+          title: 'No reports for this spot',
+          lines: ["We have no reports for this spot, so we can't compare it. We only have reports from Bangkok. That doesn't mean it stays dry."],
+        }
+
+  const { level, count, years, depth } = place
+  if (listed && count === 0) return null
+  const facts = [
+    count === 0
+      ? `No flood reports within about 100 m since 2022${level === 'higher' ? ', but there are some a little further away' : ''}.`
+      : `${count} flood ${count === 1 ? 'report' : 'reports'} within about 100 m, in ${joinYears(years)}.`,
+    ...(depth ? [`Deepest level people reported: ${depthWords[depth]}.`] : []),
+  ]
+  if (listed) return { title: 'Flood reports near the pin', lines: [...facts, "This is extra information. It doesn't change the answer."] }
+
+  const few = count < 3 ? "Few reports doesn't mean it stays dry." : "People don't report every flood. This doesn't mean it stays dry."
+  if (level === null) return { title: 'Flood reports near this spot', lines: [...facts, few] }
+  return {
+    title: `Chance of a flood report: ${level === 'average' ? 'about average' : `${level} than usual`}`,
+    lines: ['Compared with other places in Bangkok where people report problems.', ...facts, ...(level === 'higher' ? [] : [few])],
+  }
+}
+
+// Says something about the car, or the garage entrance, where the road itself has no record.
+export function roadsReachedText(spot: Spot): string | null {
+  const { limitCm } = heightOf(spot)
+  if (spot.road !== 'unlisted' || limitCm === null) return null
+  const roads = loadRoads()
+  const reached = roads.filter((road) => reaches(road.worstCm, limitCm)).length
+  const mine = spot.parking === 'basement' ? 'garage entrance' : carName(spot.car)
+  return `On Bangkok roads with records, the worst flood reached your ${mine}'s height on ${reached} of ${roads.length}.`
 }
 
 const MIN_SCALE_MM = 20

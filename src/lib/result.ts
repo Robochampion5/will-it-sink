@@ -1,4 +1,5 @@
 import { assess, daysReached, limitFromCar } from '@/lib/assess'
+import type { PlaceReports } from '@/lib/floodReports'
 import type { Forecast } from '@/lib/forecast'
 import { formatCm, heightMessages, readHeight, type HeightReading } from '@/lib/height'
 import { outlookFromRain } from '@/lib/outlook'
@@ -17,6 +18,8 @@ export interface Result { status: Status; title: string; reason: string; details
 export const DISCLAIMER = 'Based on past floods. This is not a guarantee. Follow official warnings first.'
 export const FEW_RECORDS = "We have few records here, so we're being extra careful."
 const FLOODS_WITHOUT_RAIN = 'Roads here can also flood on days with little rain in the forecast.'
+export const MORE_LIKELY = 'this spot is more likely than most to get a flood report'
+const MOVE_NOW = 'If the road is still dry, move your car now.'
 
 const labels: Record<Status, string> = {
   SAFE: 'Safe',
@@ -61,7 +64,7 @@ function whyHigh(c: Conditions): string {
 }
 
 // Puts the status from assess() into words. It never picks one itself.
-export function checkSpot(spot: Spot, c: Conditions): Result | null {
+export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null): Result | null {
   const { parking, car } = spot
   if (spot.road === null) return null
   // Water comes first: Stay away must not wait for a car to be chosen.
@@ -70,7 +73,14 @@ export function checkSpot(spot: Spot, c: Conditions): Result | null {
   const road = spot.road === 'unlisted' ? null : spot.road
   const height = heightOf(spot)
   const { limitCm } = height
-  const { status, planForCm } = assess({ parking, limitCm, road, outlook: outlookNow(c), waterPresent: c.waterPresent })
+  const { status, planForCm } = assess({
+    parking,
+    limitCm,
+    road,
+    outlook: outlookNow(c),
+    waterPresent: c.waterPresent,
+    placeLevel: place?.level,
+  })
   const say = (reason: string, details: string[]): Result => ({ status, title: labels[status], reason, details, needsHeight: false })
 
   if (status === 'STAY_AWAY') return say('Water is already there. Do not go to your car.', ["A car can be replaced. You can't."])
@@ -87,6 +97,14 @@ export function checkSpot(spot: Spot, c: Conditions): Result | null {
     return { status, title, reason, details, needsHeight: true }
   }
 
+  if (!road && place?.level === 'higher')
+    return status === 'REMOVE_NOW'
+      ? say(MOVE_NOW, [`${whyHigh(c)} This spot is more likely than most to get a flood report.`])
+      : say(`We have no flood record for this road, but ${MORE_LIKELY}.`, [
+          'Park somewhere higher when rain is coming.',
+          FLOODS_WITHOUT_RAIN,
+        ])
+
   if (!road || planForCm === null)
     return status === 'AT_RISK'
       ? say(`${whyHigh(c)} We have no flood record for this road.`, ['If the road is still dry, park somewhere higher to be careful.', FLOODS_WITHOUT_RAIN])
@@ -101,7 +119,7 @@ export function checkSpot(spot: Spot, c: Conditions): Result | null {
 
   if (status === 'SAFE')
     return say(`The worst flood on ${placeName(road)} was ${worst}. That doesn't reach ${mine}.`, [...(c.officialWarning ? [] : ['You can leave it where it is.']), ...few])
-  if (status === 'REMOVE_NOW') return say('If the road is still dry, move your car now.', [`${whyHigh(c)} ${floodedTo}`, ...few])
+  if (status === 'REMOVE_NOW') return say(MOVE_NOW, [`${whyHigh(c)} ${floodedTo}`, ...few])
 
   const atRisk = (reason: string) => say(reason, [FLOODS_WITHOUT_RAIN, ...few])
   if (daysReached(road, limitCm) > 0) return atRisk(`${floodedTo} That's deep enough to reach ${mine}.`)
