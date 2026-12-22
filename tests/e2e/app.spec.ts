@@ -279,7 +279,7 @@ test('a road that is not listed: a tap shows a level, never Safe, and water hide
   await page.keyboard.press('Enter')
   await expect(prompt).toHaveCount(0)
   const panel = page.getByRole('region', { name: /Chance of a flood report|Flood reports near this spot|No reports for this spot/ })
-  await expect(panel).toContainText(/flood reports? within about 100 m|Nobody has reported/)
+  await expect(panel).toContainText(/flood reports? within about 100 m|We have no reports for this spot/)
   await expect(status(page)).not.toHaveAttribute('data-status', 'SAFE')
   await expect(page.getByRole('link', { name: 'Report a flood to the city' })).toBeVisible()
   await noThaiNoSideScroll(page)
