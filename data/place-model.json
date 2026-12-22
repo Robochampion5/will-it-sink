@@ -1,0 +1,2242 @@
+{
+  "version": 1,
+  "predicts": "Chance of a public flood report, not of a flood, within 100 m from 1 May to 31 October",
+  "place": "A 100 m square with a report of any kind before 1 May of that year",
+  "recipe": "40 trees, 3 questions, all inputs",
+  "fittedOn": [ 2023, 2024, 2025 ],
+  "years": [
+    {
+      "year": 2023,
+      "places": 51950,
+      "flooded": 7121,
+      "share": 0.1371
+    },
+    {
+      "year": 2024,
+      "places": 69556,
+      "flooded": 5623,
+      "share": 0.0808
+    },
+    {
+      "year": 2025,
+      "places": 79875,
+      "flooded": 9455,
+      "share": 0.1184
+    }
+  ],
+  "tuning": {
+    "note": "Fitted on 2023 and 2024, scored on 2025, the year used for choosing. So the chosen model looks a little better than it is",
+    "aucByRecipe": {
+      "logistic: recent floods": 0.7196,
+      "logistic: recent floods, other reports": 0.7407,
+      "logistic: recent and past floods, other reports": 0.7639,
+      "logistic: all inputs": 0.7636,
+      "40 trees, 2 questions, all inputs": 0.766,
+      "40 trees, 3 questions, all inputs": 0.7661
+    },
+    "aucByCount": {
+      "all past reports, 200 m": 0.7412,
+      "all past reports, 500 m": 0.7235,
+      "last 12 months, 200 m": 0.6577,
+      "last 12 months, 500 m": 0.6844
+    },
+    "chosen": {
+      "places": 79875,
+      "flooded": 9455,
+      "aucModel": 0.7661,
+      "aucCount200": 0.7412,
+      "gapToCount200": {
+        "gap": 0.0249,
+        "range95": [ 0.0173, 0.0327 ],
+        "drawsWon": 1.0
+      },
+      "aucCount500": 0.7235,
+      "gapToCount500": {
+        "gap": 0.0426,
+        "range95": [ 0.0338, 0.0518 ],
+        "drawsWon": 1.0
+      },
+      "modelWins": true
+    },
+    "calibration": [
+      {
+        "places": 7987,
+        "predicted": 0.013,
+        "actual": 0.014
+      },
+      {
+        "places": 7988,
+        "predicted": 0.019,
+        "actual": 0.028
+      },
+      {
+        "places": 7987,
+        "predicted": 0.025,
+        "actual": 0.04
+      },
+      {
+        "places": 7988,
+        "predicted": 0.033,
+        "actual": 0.054
+      },
+      {
+        "places": 7987,
+        "predicted": 0.042,
+        "actual": 0.077
+      },
+      {
+        "places": 7988,
+        "predicted": 0.054,
+        "actual": 0.095
+      },
+      {
+        "places": 7987,
+        "predicted": 0.069,
+        "actual": 0.12
+      },
+      {
+        "places": 7988,
+        "predicted": 0.091,
+        "actual": 0.158
+      },
+      {
+        "places": 7987,
+        "predicted": 0.128,
+        "actual": 0.211
+      },
+      {
+        "places": 7988,
+        "predicted": 0.251,
+        "actual": 0.386
+      }
+    ],
+    "levels": {
+      "lower": {
+        "places": 31008,
+        "actual": 0.033
+      },
+      "average": {
+        "places": 33502,
+        "actual": 0.112
+      },
+      "higher": {
+        "places": 15365,
+        "actual": 0.303
+      }
+    }
+  },
+  "model": {
+    "type": "trees",
+    "intercept": -2.088354806248548,
+    "inputs": [
+      {
+        "name": "recent100",
+        "meaning": "ln(1 + flood reports within 100 m in the last 12 months)"
+      },
+      {
+        "name": "recent200",
+        "meaning": "ln(1 + flood reports within 200 m in the last 12 months)"
+      },
+      {
+        "name": "recent500",
+        "meaning": "ln(1 + flood reports within 500 m in the last 12 months)"
+      },
+      {
+        "name": "recent1000",
+        "meaning": "ln(1 + flood reports within 1000 m in the last 12 months)"
+      },
+      {
+        "name": "past100",
+        "meaning": "ln(1 + all past flood reports within 100 m / the average for all places)"
+      },
+      {
+        "name": "past200",
+        "meaning": "ln(1 + all past flood reports within 200 m / the average for all places)"
+      },
+      {
+        "name": "past500",
+        "meaning": "ln(1 + all past flood reports within 500 m / the average for all places)"
+      },
+      {
+        "name": "past1000",
+        "meaning": "ln(1 + all past flood reports within 1000 m / the average for all places)"
+      },
+      {
+        "name": "others100",
+        "meaning": "ln(1 + other reports in the last 12 months, in squares with a centre within 100 m)"
+      },
+      {
+        "name": "others500",
+        "meaning": "ln(1 + other reports in the last 12 months, in squares with a centre within 500 m)"
+      },
+      {
+        "name": "share500",
+        "meaning": "flood reports / all reports within 500 m in the last 12 months, pulled to the average by 20 reports"
+      },
+      {
+        "name": "deepest200",
+        "meaning": "deepest word in a flood report within 200 m in the last 12 months: 0 none, 1 ankle to 4 waist"
+      },
+      {
+        "name": "road",
+        "meaning": "distance to the nearest main road with a flood record in the last 12 months, in km, 1 at most"
+      }
+    ],
+    "trees": [
+      {
+        "input": "past100",
+        "below": 1.0573411600798162,
+        "yes": {
+          "input": "past200",
+          "below": 0.45230734511192366,
+          "yes": {
+            "input": "others100",
+            "below": 2.70805020110221,
+            "yes": {
+              "add": -0.151791
+            },
+            "no": {
+              "add": -0.044743
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 2.8903717578961645,
+            "yes": {
+              "add": -0.029098
+            },
+            "no": {
+              "add": 0.093961
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 2.0001415699978113,
+          "yes": {
+            "input": "past500",
+            "below": 0.7409866880265283,
+            "yes": {
+              "add": 0.147223
+            },
+            "no": {
+              "add": 0.347145
+            }
+          },
+          "no": {
+            "input": "recent200",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": 0.447923
+            },
+            "no": {
+              "add": 0.826071
+            }
+          }
+        }
+      },
+      {
+        "input": "past200",
+        "below": 0.7204175993887312,
+        "yes": {
+          "input": "others100",
+          "below": 2.8903717578961645,
+          "yes": {
+            "input": "past500",
+            "below": 0.28472874381759733,
+            "yes": {
+              "add": -0.153186
+            },
+            "no": {
+              "add": -0.088806
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.8501476017100584,
+            "yes": {
+              "add": -0.030631
+            },
+            "no": {
+              "add": 0.080653
+            }
+          }
+        },
+        "no": {
+          "input": "recent100",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": 0.021379
+            },
+            "no": {
+              "add": 0.130138
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 1.5079892317538872,
+            "yes": {
+              "add": 0.197049
+            },
+            "no": {
+              "add": 0.370528
+            }
+          }
+        }
+      },
+      {
+        "input": "past100",
+        "below": 0.8233068414233211,
+        "yes": {
+          "input": "others100",
+          "below": 2.302585092994046,
+          "yes": {
+            "input": "past500",
+            "below": 0.5592367758187509,
+            "yes": {
+              "add": -0.14674
+            },
+            "no": {
+              "add": -0.072147
+            }
+          },
+          "no": {
+            "input": "recent500",
+            "below": 1.791759469228055,
+            "yes": {
+              "add": -0.059582
+            },
+            "no": {
+              "add": 0.030872
+            }
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 1.3387073967153431,
+          "yes": {
+            "input": "others100",
+            "below": 3.2188758248682006,
+            "yes": {
+              "add": 0.032504
+            },
+            "no": {
+              "add": 0.141264
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 2.3978952727983707,
+            "yes": {
+              "add": 0.116219
+            },
+            "no": {
+              "add": 0.236544
+            }
+          }
+        }
+      },
+      {
+        "input": "past200",
+        "below": 0.7204175993887312,
+        "yes": {
+          "input": "others100",
+          "below": 2.0794415416798357,
+          "yes": {
+            "input": "recent200",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.13554
+            },
+            "no": {
+              "add": -0.046179
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.2188758248682006,
+            "yes": {
+              "add": -0.056629
+            },
+            "no": {
+              "add": 0.018745
+            }
+          }
+        },
+        "no": {
+          "input": "recent100",
+          "below": 1.0986122886681098,
+          "yes": {
+            "input": "others100",
+            "below": 2.302585092994046,
+            "yes": {
+              "add": -0.002898
+            },
+            "no": {
+              "add": 0.080717
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 2.1972245773362196,
+            "yes": {
+              "add": 0.103358
+            },
+            "no": {
+              "add": 0.196079
+            }
+          }
+        }
+      },
+      {
+        "input": "past200",
+        "below": 0.45230734511192366,
+        "yes": {
+          "input": "others100",
+          "below": 1.791759469228055,
+          "yes": {
+            "input": "recent500",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.158425
+            },
+            "no": {
+              "add": -0.109872
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.8501476017100584,
+            "yes": {
+              "add": -0.062726
+            },
+            "no": {
+              "add": 0.043313
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 1.2686478183319667,
+          "yes": {
+            "input": "others100",
+            "below": 2.0794415416798357,
+            "yes": {
+              "add": -0.045786
+            },
+            "no": {
+              "add": 0.033327
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 1.5079892317538872,
+            "yes": {
+              "add": 0.073145
+            },
+            "no": {
+              "add": 0.143497
+            }
+          }
+        }
+      },
+      {
+        "input": "past100",
+        "below": 0.8233068414233211,
+        "yes": {
+          "input": "recent500",
+          "below": 1.3862943611198906,
+          "yes": {
+            "input": "others100",
+            "below": 1.9459101490553132,
+            "yes": {
+              "add": -0.130972
+            },
+            "no": {
+              "add": -0.064529
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 4.499809670330265,
+            "yes": {
+              "add": -0.015956
+            },
+            "no": {
+              "add": 0.139141
+            }
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 1.6094379124341003,
+          "yes": {
+            "input": "deepest200",
+            "below": 1.0,
+            "yes": {
+              "add": -0.060507
+            },
+            "no": {
+              "add": 0.021149
+            }
+          },
+          "no": {
+            "input": "recent100",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": 0.049878
+            },
+            "no": {
+              "add": 0.11075
+            }
+          }
+        }
+      },
+      {
+        "input": "past500",
+        "below": 0.5592367758187509,
+        "yes": {
+          "input": "recent500",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "others100",
+            "below": 2.4849066497880004,
+            "yes": {
+              "add": -0.125094
+            },
+            "no": {
+              "add": -0.060258
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": -0.053469
+            },
+            "no": {
+              "add": 0.009371
+            }
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 0.8784040472565176,
+          "yes": {
+            "input": "others100",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": -0.093495
+            },
+            "no": {
+              "add": 0.010414
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.6375861597263857,
+            "yes": {
+              "add": 0.047285
+            },
+            "no": {
+              "add": 0.0992
+            }
+          }
+        }
+      },
+      {
+        "input": "past200",
+        "below": 0.45230734511192366,
+        "yes": {
+          "input": "others100",
+          "below": 1.6094379124341003,
+          "yes": {
+            "input": "past200",
+            "below": 0.3014102384537163,
+            "yes": {
+              "add": -0.124988
+            },
+            "no": {
+              "add": -0.06414
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.6375861597263857,
+            "yes": {
+              "add": -0.044927
+            },
+            "no": {
+              "add": 0.029824
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 1.6694216778481137,
+          "yes": {
+            "input": "others100",
+            "below": 3.4657359027997265,
+            "yes": {
+              "add": -0.000592
+            },
+            "no": {
+              "add": 0.049724
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 1.8368055854568015,
+            "yes": {
+              "add": 0.049224
+            },
+            "no": {
+              "add": 0.105994
+            }
+          }
+        }
+      },
+      {
+        "input": "past500",
+        "below": 0.48516768331441995,
+        "yes": {
+          "input": "others100",
+          "below": 1.9459101490553132,
+          "yes": {
+            "input": "deepest200",
+            "below": 1.0,
+            "yes": {
+              "add": -0.098608
+            },
+            "no": {
+              "add": -0.011789
+            }
+          },
+          "no": {
+            "input": "recent500",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": -0.051244
+            },
+            "no": {
+              "add": -0.003709
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 1.0573411600798162,
+          "yes": {
+            "input": "others100",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": -0.073045
+            },
+            "no": {
+              "add": 0.006856
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 2.5649493574615367,
+            "yes": {
+              "add": 0.019729
+            },
+            "no": {
+              "add": 0.060324
+            }
+          }
+        }
+      },
+      {
+        "input": "past1000",
+        "below": 0.43107590129954326,
+        "yes": {
+          "input": "recent100",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "others100",
+            "below": 2.4849066497880004,
+            "yes": {
+              "add": -0.084856
+            },
+            "no": {
+              "add": -0.028517
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": -0.045119
+            },
+            "no": {
+              "add": 0.026334
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 0.8233068414233211,
+          "yes": {
+            "input": "recent500",
+            "below": 2.5649493574615367,
+            "yes": {
+              "add": -0.017968
+            },
+            "no": {
+              "add": 0.036341
+            }
+          },
+          "no": {
+            "input": "past500",
+            "below": 1.2283561163160162,
+            "yes": {
+              "add": 0.021096
+            },
+            "no": {
+              "add": 0.055086
+            }
+          }
+        }
+      },
+      {
+        "input": "past500",
+        "below": 0.3626363549424373,
+        "yes": {
+          "input": "others100",
+          "below": 1.6094379124341003,
+          "yes": {
+            "input": "recent200",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.103786
+            },
+            "no": {
+              "add": -0.016553
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.332204510175204,
+            "yes": {
+              "add": -0.041564
+            },
+            "no": {
+              "add": 0.010191
+            }
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 4.499809670330265,
+          "yes": {
+            "input": "others100",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": -0.053365
+            },
+            "no": {
+              "add": 0.010051
+            }
+          },
+          "no": {
+            "input": "road",
+            "below": 1.0,
+            "yes": {
+              "add": 0.060386
+            },
+            "no": {
+              "add": 0.148603
+            }
+          }
+        }
+      },
+      {
+        "input": "recent500",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "share500",
+          "below": 0.0019621278838025855,
+          "yes": {
+            "input": "recent1000",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": -0.075896
+            },
+            "no": {
+              "add": 0.000346
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": -0.123012
+            },
+            "no": {
+              "add": -0.067886
+            }
+          }
+        },
+        "no": {
+          "input": "recent100",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "others100",
+            "below": 2.772588722239781,
+            "yes": {
+              "add": -0.022327
+            },
+            "no": {
+              "add": 0.011695
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 0.890507385258832,
+            "yes": {
+              "add": 0.079635
+            },
+            "no": {
+              "add": 0.025531
+            }
+          }
+        }
+      },
+      {
+        "input": "past200",
+        "below": 0.3014102384537163,
+        "yes": {
+          "input": "others100",
+          "below": 1.6094379124341003,
+          "yes": {
+            "input": "others100",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": -0.106589
+            },
+            "no": {
+              "add": -0.059765
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.8501476017100584,
+            "yes": {
+              "add": -0.029055
+            },
+            "no": {
+              "add": 0.042643
+            }
+          }
+        },
+        "no": {
+          "input": "past500",
+          "below": 0.9091336863551603,
+          "yes": {
+            "input": "others100",
+            "below": 4.499809670330265,
+            "yes": {
+              "add": -0.007776
+            },
+            "no": {
+              "add": 0.057075
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 2.0001415699978113,
+            "yes": {
+              "add": 0.015548
+            },
+            "no": {
+              "add": 0.055259
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 1.6094379124341003,
+        "yes": {
+          "input": "past100",
+          "below": 0.8233068414233211,
+          "yes": {
+            "input": "others100",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": -0.084828
+            },
+            "no": {
+              "add": -0.044474
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.713572066704308,
+            "yes": {
+              "add": -0.004468
+            },
+            "no": {
+              "add": -0.068289
+            }
+          }
+        },
+        "no": {
+          "input": "past1000",
+          "below": 1.156246629643367,
+          "yes": {
+            "input": "recent1000",
+            "below": 1.6094379124341003,
+            "yes": {
+              "add": -0.041808
+            },
+            "no": {
+              "add": 0.002512
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.6109179126442243,
+            "yes": {
+              "add": 0.066824
+            },
+            "no": {
+              "add": 0.019877
+            }
+          }
+        }
+      },
+      {
+        "input": "recent500",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "recent1000",
+          "below": 1.3862943611198906,
+          "yes": {
+            "input": "others100",
+            "below": 3.091042453358316,
+            "yes": {
+              "add": -0.081717
+            },
+            "no": {
+              "add": -0.010768
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": -0.036106
+            },
+            "no": {
+              "add": 0.018376
+            }
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 4.110873864173311,
+          "yes": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": -0.01173
+            },
+            "no": {
+              "add": 0.010276
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 4.02535169073515,
+            "yes": {
+              "add": 0.025868
+            },
+            "no": {
+              "add": 0.099779
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 1.3862943611198906,
+        "yes": {
+          "input": "deepest200",
+          "below": 1.0,
+          "yes": {
+            "input": "others100",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.097067
+            },
+            "no": {
+              "add": -0.046
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.49390991720579425,
+            "yes": {
+              "add": -0.046509
+            },
+            "no": {
+              "add": 0.03297
+            }
+          }
+        },
+        "no": {
+          "input": "past1000",
+          "below": 0.43107590129954326,
+          "yes": {
+            "input": "recent100",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.02496
+            },
+            "no": {
+              "add": 0.014258
+            }
+          },
+          "no": {
+            "input": "road",
+            "below": 0.03801315561749642,
+            "yes": {
+              "add": 0.045416
+            },
+            "no": {
+              "add": 0.005589
+            }
+          }
+        }
+      },
+      {
+        "input": "past500",
+        "below": 1.2283561163160162,
+        "yes": {
+          "input": "others100",
+          "below": 1.3862943611198906,
+          "yes": {
+            "input": "deepest200",
+            "below": 1.0,
+            "yes": {
+              "add": -0.05467
+            },
+            "no": {
+              "add": -0.00717
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 4.499809670330265,
+            "yes": {
+              "add": -0.004374
+            },
+            "no": {
+              "add": 0.029065
+            }
+          }
+        },
+        "no": {
+          "input": "recent1000",
+          "below": 3.4011973816621555,
+          "yes": {
+            "input": "past100",
+            "below": 2.0001415699978113,
+            "yes": {
+              "add": 0.032752
+            },
+            "no": {
+              "add": 0.095277
+            }
+          },
+          "no": {
+            "input": "deepest200",
+            "below": 3.0,
+            "yes": {
+              "add": -0.000266
+            },
+            "no": {
+              "add": 0.038142
+            }
+          }
+        }
+      },
+      {
+        "input": "recent500",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "share500",
+          "below": 0.0019621278838025855,
+          "yes": {
+            "input": "recent1000",
+            "below": 2.1972245773362196,
+            "yes": {
+              "add": -0.022194
+            },
+            "no": {
+              "add": 0.025262
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 2.70805020110221,
+            "yes": {
+              "add": -0.051544
+            },
+            "no": {
+              "add": 0.006562
+            }
+          }
+        },
+        "no": {
+          "input": "recent100",
+          "below": 1.0986122886681098,
+          "yes": {
+            "input": "others100",
+            "below": 3.4657359027997265,
+            "yes": {
+              "add": -0.005856
+            },
+            "no": {
+              "add": 0.012776
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.6109179126442243,
+            "yes": {
+              "add": 0.036176
+            },
+            "no": {
+              "add": 0.006457
+            }
+          }
+        }
+      },
+      {
+        "input": "past1000",
+        "below": 1.156246629643367,
+        "yes": {
+          "input": "share500",
+          "below": 0.016231325784996826,
+          "yes": {
+            "input": "past100",
+            "below": 1.0573411600798162,
+            "yes": {
+              "add": -0.018931
+            },
+            "no": {
+              "add": 0.005871
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 1.791759469228055,
+            "yes": {
+              "add": -0.016913
+            },
+            "no": {
+              "add": 0.010369
+            }
+          }
+        },
+        "no": {
+          "input": "recent500",
+          "below": 1.3862943611198906,
+          "yes": {
+            "input": "recent1000",
+            "below": 2.6390573296152584,
+            "yes": {
+              "add": -0.017953
+            },
+            "no": {
+              "add": 0.123943
+            }
+          },
+          "no": {
+            "input": "others500",
+            "below": 4.990432586778736,
+            "yes": {
+              "add": -0.038071
+            },
+            "no": {
+              "add": 0.022506
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "recent200",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "share500",
+            "below": 0.007888358688383806,
+            "yes": {
+              "add": -0.047498
+            },
+            "no": {
+              "add": -0.095169
+            }
+          },
+          "no": {
+            "add": -0.019095
+          }
+        },
+        "no": {
+          "input": "past500",
+          "below": 1.2283561163160162,
+          "yes": {
+            "input": "others100",
+            "below": 2.772588722239781,
+            "yes": {
+              "add": -0.009795
+            },
+            "no": {
+              "add": 0.003796
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.044522437723423,
+            "yes": {
+              "add": 0.053257
+            },
+            "no": {
+              "add": 0.008255
+            }
+          }
+        }
+      },
+      {
+        "input": "others500",
+        "below": 2.70805020110221,
+        "yes": {
+          "input": "recent1000",
+          "below": 1.0986122886681098,
+          "yes": {
+            "add": -0.10057
+          },
+          "no": {
+            "input": "past500",
+            "below": 0.20075534686501298,
+            "yes": {
+              "add": -0.002526
+            },
+            "no": {
+              "add": -0.076674
+            }
+          }
+        },
+        "no": {
+          "input": "recent1000",
+          "below": 4.30406509320417,
+          "yes": {
+            "input": "past200",
+            "below": 0.3014102384537163,
+            "yes": {
+              "add": -0.013954
+            },
+            "no": {
+              "add": 0.002155
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": 0.049925
+            },
+            "no": {
+              "add": -0.000543
+            }
+          }
+        }
+      },
+      {
+        "input": "recent1000",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "past500",
+          "below": 0.11768478704849632,
+          "yes": {
+            "input": "share500",
+            "below": 0.01209420625018865,
+            "yes": {
+              "add": -0.086353
+            },
+            "no": {
+              "add": -0.003644
+            }
+          },
+          "no": {
+            "input": "past500",
+            "below": 0.13821041440814652,
+            "yes": {
+              "add": 0.07391
+            },
+            "no": {
+              "add": -0.054266
+            }
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 4.499809670330265,
+          "yes": {
+            "input": "road",
+            "below": 0.396470679874313,
+            "yes": {
+              "add": -0.013651
+            },
+            "no": {
+              "add": 0.003371
+            }
+          },
+          "no": {
+            "input": "road",
+            "below": 1.0,
+            "yes": {
+              "add": 0.015373
+            },
+            "no": {
+              "add": 0.079866
+            }
+          }
+        }
+      },
+      {
+        "input": "road",
+        "below": 0.03801315561749642,
+        "yes": {
+          "input": "deepest200",
+          "below": 1.0,
+          "yes": {
+            "input": "others100",
+            "below": 4.499809670330265,
+            "yes": {
+              "add": 0.039031
+            },
+            "no": {
+              "add": 0.086726
+            }
+          },
+          "no": {
+            "input": "past500",
+            "below": 1.1233178338536265,
+            "yes": {
+              "add": -0.032307
+            },
+            "no": {
+              "add": 0.044391
+            }
+          }
+        },
+        "no": {
+          "input": "road",
+          "below": 0.20020489504505126,
+          "yes": {
+            "input": "road",
+            "below": 0.08300602387778853,
+            "yes": {
+              "add": 0.007711
+            },
+            "no": {
+              "add": -0.03609
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 1.6094379124341003,
+            "yes": {
+              "add": -0.023167
+            },
+            "no": {
+              "add": 0.003527
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "past1000",
+          "below": 0.30695139627844,
+          "yes": {
+            "input": "past200",
+            "below": 0.3014102384537163,
+            "yes": {
+              "add": -0.070157
+            },
+            "no": {
+              "add": 0.049133
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.7503514350414041,
+            "yes": {
+              "add": -0.08725
+            },
+            "no": {
+              "add": -0.035079
+            }
+          }
+        },
+        "no": {
+          "input": "share500",
+          "below": 0.009858386220105065,
+          "yes": {
+            "input": "recent500",
+            "below": 2.0794415416798357,
+            "yes": {
+              "add": -0.004295
+            },
+            "no": {
+              "add": -0.042886
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.8501476017100584,
+            "yes": {
+              "add": 0.001525
+            },
+            "no": {
+              "add": 0.02387
+            }
+          }
+        }
+      },
+      {
+        "input": "others500",
+        "below": 2.70805020110221,
+        "yes": {
+          "input": "recent1000",
+          "below": 1.0986122886681098,
+          "yes": {
+            "add": -0.084895
+          },
+          "no": {
+            "input": "past500",
+            "below": 0.20075534686501298,
+            "yes": {
+              "add": -0.000505
+            },
+            "no": {
+              "add": -0.067854
+            }
+          }
+        },
+        "no": {
+          "input": "recent100",
+          "below": 0.6931471805599453,
+          "yes": {
+            "input": "road",
+            "below": 0.03801315561749642,
+            "yes": {
+              "add": 0.034394
+            },
+            "no": {
+              "add": -0.004797
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.4011973816621555,
+            "yes": {
+              "add": 0.021295
+            },
+            "no": {
+              "add": -0.004393
+            }
+          }
+        }
+      },
+      {
+        "input": "recent1000",
+        "below": 4.30406509320417,
+        "yes": {
+          "input": "road",
+          "below": 0.4680683710741413,
+          "yes": {
+            "input": "past500",
+            "below": 1.5705159887691527,
+            "yes": {
+              "add": -0.012267
+            },
+            "no": {
+              "add": 0.054087
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 0.3014102384537163,
+            "yes": {
+              "add": -0.013189
+            },
+            "no": {
+              "add": 0.007022
+            }
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 2.1972245773362196,
+          "yes": {
+            "input": "recent100",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": 0.017033
+            },
+            "no": {
+              "add": -0.047556
+            }
+          },
+          "no": {
+            "input": "deepest200",
+            "below": 3.0,
+            "yes": {
+              "add": 0.01984
+            },
+            "no": {
+              "add": 0.06829
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 1.0986122886681098,
+        "yes": {
+          "input": "recent1000",
+          "below": 3.6109179126442243,
+          "yes": {
+            "input": "past1000",
+            "below": 0.8251928441250511,
+            "yes": {
+              "add": -0.031823
+            },
+            "no": {
+              "add": 0.048343
+            }
+          },
+          "no": {
+            "add": -0.079124
+          }
+        },
+        "no": {
+          "input": "others100",
+          "below": 4.499809670330265,
+          "yes": {
+            "input": "others500",
+            "below": 6.437751649736401,
+            "yes": {
+              "add": 0.001896
+            },
+            "no": {
+              "add": -0.01893
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.64089935265498,
+            "yes": {
+              "add": 0.060123
+            },
+            "no": {
+              "add": 0.007886
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 2.772588722239781,
+        "yes": {
+          "input": "deepest200",
+          "below": 1.0,
+          "yes": {
+            "input": "past1000",
+            "below": 0.5297985449468924,
+            "yes": {
+              "add": -0.020122
+            },
+            "no": {
+              "add": -0.004775
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.19848758271031094,
+            "yes": {
+              "add": 0.071739
+            },
+            "no": {
+              "add": 0.003693
+            }
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 0.5975110568048071,
+          "yes": {
+            "input": "past1000",
+            "below": 0.9550258230659837,
+            "yes": {
+              "add": 0.00931
+            },
+            "no": {
+              "add": 0.0428
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 0.7204175993887312,
+            "yes": {
+              "add": -0.048865
+            },
+            "no": {
+              "add": 0.002779
+            }
+          }
+        }
+      },
+      {
+        "input": "others500",
+        "below": 2.70805020110221,
+        "yes": {
+          "input": "past200",
+          "below": 0.3427344768679384,
+          "yes": {
+            "input": "recent1000",
+            "below": 1.0986122886681098,
+            "yes": {
+              "add": -0.055747
+            },
+            "no": {
+              "add": 0.010517
+            }
+          },
+          "no": {
+            "add": -0.079051
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 0.5975110568048071,
+          "yes": {
+            "input": "past200",
+            "below": 0.45230734511192366,
+            "yes": {
+              "add": -0.002641
+            },
+            "no": {
+              "add": 0.02752
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 0.7204175993887312,
+            "yes": {
+              "add": -0.048125
+            },
+            "no": {
+              "add": 0.000453
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "past1000",
+          "below": 0.30695139627844,
+          "yes": {
+            "input": "others500",
+            "below": 3.1780538303479458,
+            "yes": {
+              "add": -0.06039
+            },
+            "no": {
+              "add": 0.050343
+            }
+          },
+          "no": {
+            "input": "road",
+            "below": 0.9101351547984508,
+            "yes": {
+              "add": -0.020253
+            },
+            "no": {
+              "add": -0.066698
+            }
+          }
+        },
+        "no": {
+          "input": "recent1000",
+          "below": 4.30406509320417,
+          "yes": {
+            "input": "recent1000",
+            "below": 3.4965075614664802,
+            "yes": {
+              "add": 0.00264
+            },
+            "no": {
+              "add": -0.009983
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": 0.033841
+            },
+            "no": {
+              "add": -0.0051
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 3.2188758248682006,
+        "yes": {
+          "input": "deepest200",
+          "below": 3.0,
+          "yes": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": -0.003587
+            },
+            "no": {
+              "add": -0.032119
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 1.6694216778481137,
+            "yes": {
+              "add": -0.004427
+            },
+            "no": {
+              "add": 0.046585
+            }
+          }
+        },
+        "no": {
+          "input": "others500",
+          "below": 6.267200548541362,
+          "yes": {
+            "input": "past200",
+            "below": 0.3427344768679384,
+            "yes": {
+              "add": 0.031914
+            },
+            "no": {
+              "add": 0.007884
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 4.02535169073515,
+            "yes": {
+              "add": -0.008262
+            },
+            "no": {
+              "add": 0.045333
+            }
+          }
+        }
+      },
+      {
+        "input": "past1000",
+        "below": 0.43107590129954326,
+        "yes": {
+          "input": "past500",
+          "below": 0.5228878516677585,
+          "yes": {
+            "input": "deepest200",
+            "below": 2.0,
+            "yes": {
+              "add": -0.006669
+            },
+            "no": {
+              "add": 0.025998
+            }
+          },
+          "no": {
+            "input": "road",
+            "below": 0.20020489504505126,
+            "yes": {
+              "add": -0.093804
+            },
+            "no": {
+              "add": -0.022233
+            }
+          }
+        },
+        "no": {
+          "input": "road",
+          "below": 0.6270964838045259,
+          "yes": {
+            "input": "recent1000",
+            "below": 4.30406509320417,
+            "yes": {
+              "add": -0.006963
+            },
+            "no": {
+              "add": 0.028152
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": 0.009237
+            },
+            "no": {
+              "add": -0.018263
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 4.110873864173311,
+        "yes": {
+          "input": "past1000",
+          "below": 0.865931928075331,
+          "yes": {
+            "input": "road",
+            "below": 0.3279466420014085,
+            "yes": {
+              "add": -0.019773
+            },
+            "no": {
+              "add": -0.002757
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 3.4011973816621555,
+            "yes": {
+              "add": 0.033051
+            },
+            "no": {
+              "add": -0.010677
+            }
+          }
+        },
+        "no": {
+          "input": "past1000",
+          "below": 1.4143267090227827,
+          "yes": {
+            "input": "past1000",
+            "below": 0.64089935265498,
+            "yes": {
+              "add": 0.033027
+            },
+            "no": {
+              "add": -0.000598
+            }
+          },
+          "no": {
+            "add": 0.066069
+          }
+        }
+      },
+      {
+        "input": "road",
+        "below": 0.08300602387778853,
+        "yes": {
+          "input": "past100",
+          "below": 0.890507385258832,
+          "yes": {
+            "input": "share500",
+            "below": 0.01209420625018865,
+            "yes": {
+              "add": 0.014832
+            },
+            "no": {
+              "add": 0.048666
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 1.5079892317538872,
+            "yes": {
+              "add": -0.020505
+            },
+            "no": {
+              "add": 0.030769
+            }
+          }
+        },
+        "no": {
+          "input": "road",
+          "below": 0.20020489504505126,
+          "yes": {
+            "input": "past200",
+            "below": 0.8784040472565176,
+            "yes": {
+              "add": -0.048643
+            },
+            "no": {
+              "add": -0.004073
+            }
+          },
+          "no": {
+            "input": "recent1000",
+            "below": 0.6931471805599453,
+            "yes": {
+              "add": -0.036117
+            },
+            "no": {
+              "add": 0.001594
+            }
+          }
+        }
+      },
+      {
+        "input": "share500",
+        "below": 0.016231325784996826,
+        "yes": {
+          "input": "past1000",
+          "below": 1.2616758943656614,
+          "yes": {
+            "input": "recent500",
+            "below": 1.9459101490553132,
+            "yes": {
+              "add": -0.002097
+            },
+            "no": {
+              "add": -0.024044
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 2.4849066497880004,
+            "yes": {
+              "add": 0.110413
+            },
+            "no": {
+              "add": 0.018726
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 0.890507385258832,
+          "yes": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": 0.005577
+            },
+            "no": {
+              "add": 0.062586
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 1.0573411600798162,
+            "yes": {
+              "add": -0.034134
+            },
+            "no": {
+              "add": 0.000513
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 4.499809670330265,
+        "yes": {
+          "input": "others500",
+          "below": 6.437751649736401,
+          "yes": {
+            "input": "past1000",
+            "below": 0.8251928441250511,
+            "yes": {
+              "add": -0.004578
+            },
+            "no": {
+              "add": 0.00714
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.64089935265498,
+            "yes": {
+              "add": 0.037133
+            },
+            "no": {
+              "add": -0.022569
+            }
+          }
+        },
+        "no": {
+          "input": "recent1000",
+          "below": 3.4011973816621555,
+          "yes": {
+            "input": "past1000",
+            "below": 0.5979286082042095,
+            "yes": {
+              "add": 0.044415
+            },
+            "no": {
+              "add": -0.021012
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.865931928075331,
+            "yes": {
+              "add": 0.074668
+            },
+            "no": {
+              "add": 0.015523
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 3.091042453358316,
+        "yes": {
+          "input": "deepest200",
+          "below": 3.0,
+          "yes": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": -0.003269
+            },
+            "no": {
+              "add": -0.031217
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 1.6694216778481137,
+            "yes": {
+              "add": -0.003856
+            },
+            "no": {
+              "add": 0.039944
+            }
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 0.3427344768679384,
+          "yes": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": 0.012633
+            },
+            "no": {
+              "add": 0.083021
+            }
+          },
+          "no": {
+            "input": "past1000",
+            "below": 0.39473855662947965,
+            "yes": {
+              "add": -0.035544
+            },
+            "no": {
+              "add": 0.004019
+            }
+          }
+        }
+      },
+      {
+        "input": "others100",
+        "below": 0.6931471805599453,
+        "yes": {
+          "input": "past1000",
+          "below": 0.30695139627844,
+          "yes": {
+            "input": "others500",
+            "below": 2.70805020110221,
+            "yes": {
+              "add": -0.071977
+            },
+            "no": {
+              "add": 0.035126
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 0.5327011285613981,
+            "yes": {
+              "add": -0.020931
+            },
+            "no": {
+              "add": -0.063304
+            }
+          }
+        },
+        "no": {
+          "input": "past200",
+          "below": 0.5975110568048071,
+          "yes": {
+            "input": "past200",
+            "below": 0.45230734511192366,
+            "yes": {
+              "add": -0.002113
+            },
+            "no": {
+              "add": 0.023124
+            }
+          },
+          "no": {
+            "input": "past200",
+            "below": 0.7204175993887312,
+            "yes": {
+              "add": -0.038559
+            },
+            "no": {
+              "add": 0.000172
+            }
+          }
+        }
+      },
+      {
+        "input": "recent200",
+        "below": 1.0986122886681098,
+        "yes": {
+          "input": "past200",
+          "below": 0.5975110568048071,
+          "yes": {
+            "input": "past100",
+            "below": 0.8233068414233211,
+            "yes": {
+              "add": -0.002155
+            },
+            "no": {
+              "add": 0.025736
+            }
+          },
+          "no": {
+            "input": "recent500",
+            "below": 1.3862943611198906,
+            "yes": {
+              "add": 0.005989
+            },
+            "no": {
+              "add": -0.02372
+            }
+          }
+        },
+        "no": {
+          "input": "past100",
+          "below": 0.890507385258832,
+          "yes": {
+            "input": "past200",
+            "below": 1.1902003997130695,
+            "yes": {
+              "add": 0.003775
+            },
+            "no": {
+              "add": 0.047103
+            }
+          },
+          "no": {
+            "input": "past100",
+            "below": 1.0573411600798162,
+            "yes": {
+              "add": -0.047891
+            },
+            "no": {
+              "add": 0.00352
+            }
+          }
+        }
+      },
+      {
+        "input": "road",
+        "below": 0.03801315561749642,
+        "yes": {
+          "input": "deepest200",
+          "below": 1.0,
+          "yes": {
+            "input": "share500",
+            "below": 0.002590045402697836,
+            "yes": {
+              "add": -0.006588
+            },
+            "no": {
+              "add": 0.033902
+            }
+          },
+          "no": {
+            "input": "others100",
+            "below": 3.4657359027997265,
+            "yes": {
+              "add": -0.058878
+            },
+            "no": {
+              "add": 0.01105
+            }
+          }
+        },
+        "no": {
+          "input": "road",
+          "below": 0.20020489504505126,
+          "yes": {
+            "input": "past1000",
+            "below": 1.4143267090227827,
+            "yes": {
+              "add": -0.015124
+            },
+            "no": {
+              "add": 0.041447
+            }
+          },
+          "no": {
+            "input": "deepest200",
+            "below": 1.0,
+            "yes": {
+              "add": -0.002464
+            },
+            "no": {
+              "add": 0.006136
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ifModelLoses": {
+    "count": 200,
+    "model": {
+      "type": "logistic",
+      "intercept": -2.303185,
+      "inputs": [
+        {
+          "name": "past200",
+          "meaning": "ln(1 + all past flood reports within 200 m / the average for all places)",
+          "mean": 0.482192,
+          "scale": 0.568808,
+          "weight": 0.724688
+        }
+      ]
+    }
+  }
+}
