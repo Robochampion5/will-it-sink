@@ -7,7 +7,7 @@ import { distanceText, findSafeParking, type SaferPlace } from '@/lib/parking'
 import type { ParkingPlace } from '@/lib/types'
 import { SafeParkingList } from './SafeParkingList'
 
-const NOTE = "Use an upper floor. We don't know if spaces are free. Call or check before you go."
+const NOTE = "In a multi-storey car park, use an upper floor. We don't know if spaces are free. Call or check before you go."
 const STAY_NOTE =
   "Stay on higher ground and wait for the water to go down. Don't start the engine afterwards. Call a mechanic or your insurer first."
 const THAI = /[\u0e00-\u0e7f]/
@@ -98,7 +98,7 @@ describe('SafeParkingList', () => {
 
   it.each<[string, SaferPlace[], boolean, string]>([
     ['a pin is needed', places, true, 'Tap the map to show where your car is.'],
-    ['nothing is near', [], false, 'We found no safer car park within 5 km.'],
+    ['nothing is near', [], false, 'We found no suitable car park within 5 km.'],
   ])('shows no list when %s', (_name, shown, needsPin, message) => {
     render(<SafeParkingList status="AT_RISK" places={shown} needsPin={needsPin} />)
     expect(screen.getByText(message)).toBeTruthy()

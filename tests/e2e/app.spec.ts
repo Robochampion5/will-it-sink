@@ -146,3 +146,66 @@ test('water ticked during a zoom or before the fonts arrive causes no error', as
   await page.waitForTimeout(2000)
   expect(errors).toEqual([])
 })
+
+// Every road, in four parts so they can run side by side.
+for (const part of [0, 1, 2, 3])
+  test(`the pin and all three numbers can be seen on every road, part ${part + 1} of 4`, async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.getByRole('button', { name: 'See an example' }).click()
+    await expect(map(page).locator('.map-park')).toHaveCount(3)
+    const roads = data('roads') as { roadEn: string; districtEn: string }[]
+    const hidden: string[] = []
+    for (const { roadEn, districtEn } of roads.filter((_, i) => i % 4 === part)) {
+      const name = `${roadEn}, ${districtEn}`
+      if ((await roadBox(page).inputValue()) !== name) {
+        await roadBox(page).fill(`${roadEn} ${districtEn}`)
+        await page.getByRole('option', { name: `${roadEn} ${districtEn}`, exact: true }).click()
+      }
+      await expect(roadBox(page)).toHaveValue(name)
+      const problems = await page.evaluate(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+        const box = (el: Element) => el.getBoundingClientRect()
+        const all = (selector: string) => [...document.querySelectorAll(selector)]
+        const frame = box(document.querySelector('.leaflet-container')!)
+        const marks = [...all('.map-pin'), ...all('.map-park')]
+        const things = [...marks, ...all('.mapview-zoom, .mapview-foot > *')]
+        const found = marks.length === 4 ? [] : [`${marks.length} marks`]
+        marks.forEach((mark, i) => {
+          const a = box(mark)
+          const label = mark.textContent?.trim() || 'pin'
+          if (a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom)
+            found.push(`${label} is cut off`)
+          things.slice(i + 1).forEach((thing) => {
+            const b = box(thing)
+            // Two numbers are circles, so their corners may meet.
+            const round = [mark, thing].every((el) => el.classList.contains('map-park'))
+            const overlap = round
+              ? Math.hypot(a.left - b.left, a.top - b.top) < a.width
+              : a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom
+            if (overlap)
+              found.push(`${label} touches ${thing.textContent?.trim() || 'pin'}`)
+          })
+        })
+        return found
+      })
+      if (problems.length) hidden.push(`${name}: ${problems.join(', ')}`)
+    }
+    expect(hidden).toEqual([])
+  })
+
+test('a number that moved aside has a line to its real spot, and the line goes with the road', async ({ page }) => {
+  const lines = map(page).locator('path[stroke="#176442"]')
+  const dots = map(page).locator('path[fill="#176442"]')
+  const choose = async (road: string) => {
+    await roadBox(page).fill(road)
+    await page.getByRole('option', { name: road, exact: true }).click()
+  }
+  await choose('Yaowarat Phra Nakhon') // a car park 42 m from the pin
+  await carBox(page).fill('Honda City')
+  await page.getByRole('option', { name: /^Honda City Sedan/ }).click()
+  await expect(lines).toHaveCount(1)
+  await expect(dots).toHaveCount(1)
+  await choose('Sukhumvit Watthana') // nothing in the way
+  await expect(lines).toHaveCount(0)
+  await expect(dots).toHaveCount(0)
+})

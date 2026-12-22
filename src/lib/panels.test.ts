@@ -113,15 +113,20 @@ describe('rainText', () => {
 })
 
 describe('parkingText', () => {
-  const note = "Use an upper floor. We don't know if spaces are free. Call or check before you go."
+  const note = "In a multi-storey car park, use an upper floor. We don't know if spaces are free. Call or check before you go."
 
   it.each<[Status, string]>([
     ['REMOVE_NOW', 'Move it to one of these'],
     ['AT_RISK', 'Safer parking nearby'],
-    ['SAFE', 'Safer parking nearby'],
     ['NOT_ENOUGH_DATA', 'Safer parking nearby'],
   ])('for %s', (status, title) => {
     expect(parkingText(status)).toEqual({ title, note })
+  })
+
+  it('does not sound like a warning when the answer is Safe', () => {
+    const calm = "You don't need to move. These are here if you want them. "
+    expect(parkingText('SAFE')).toEqual({ title: 'Other parking nearby', note: calm + note })
+    expect(parkingText('SAFE', false).note).toBe(`${calm}We don't know if spaces are free. Call or check before you go.`)
   })
 
   it('does not mention an upper floor when every place is an open car park', () => {

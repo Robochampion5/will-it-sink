@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
 import { addBackground } from '@/components/mapBackground'
 import { floodsOften } from '@/lib/assess'
+import { placeNumbers } from '@/lib/mapNumbers'
 import type { SaferPlace } from '@/lib/parking'
 import { loadRoadLines } from '@/lib/roadLines'
 import type { RoadRecord } from '@/lib/types'
@@ -47,9 +48,27 @@ const spotsAlong = (lines: [number, number][][]): [number, number][] =>
     line.slice(1).map((b, i): [number, number] => [(line[i][0] + b[0]) / 2, (line[i][1] + b[1]) / 2]),
   )
 
+// Moves a number that something covers to a free place beside it, with a line back to its real spot.
+function spreadNumbers(map: L.Map, box: HTMLElement, layer: L.LayerGroup, numbers: L.Marker[], places: SaferPlace[]) {
+  const frame = box.getBoundingClientRect()
+  const taken = [...box.parentElement!.querySelectorAll('.map-pin, .mapview-zoom, .mapview-foot > *')].map((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect()
+    return { left: left - frame.left, right: right - frame.left, top: top - frame.top, bottom: bottom - frame.top }
+  })
+  const spots = places.map(({ lat, lon }) => map.latLngToContainerPoint([lat, lon]))
+  placeNumbers(spots, map.getSize(), taken).forEach((place, i) => {
+    const spot: [number, number] = [places[i].lat, places[i].lon]
+    const moved = place !== spots[i]
+    const at = moved ? map.containerPointToLatLng([place.x, place.y]) : L.latLng(spot)
+    numbers[i].setLatLng(at)
+    if (!moved) return
+    L.polyline([spot, at], { color: '#176442', weight: 3, interactive: false }).addTo(layer)
+    L.circleMarker(spot, { radius: 5, color: '#fff', weight: 2, fillColor: '#176442', fillOpacity: 1, interactive: false }).addTo(layer)
+  })
+}
+
 // Puts each label on a free spot, most important first, and drops it when there is none.
 function placeLabels(map: L.Map, box: HTMLElement, layer: L.LayerGroup, labels: Label[]) {
-  layer.clearLayers()
   const frame = box.getBoundingClientRect()
   const taken = [...box.parentElement!.querySelectorAll('.map-pin, .map-park, .mapview-zoom, .mapview-foot > *')].map(
     (element) => element.getBoundingClientRect(),
@@ -139,9 +158,9 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     const points: [number, number][] = [...(pin ? [pin] : []), ...places].map((p) => [p.lat, p.lon])
     const key = `${road === null ? 'city' : road === 'unlisted' ? 'unlisted' : road.id} ${places.length}`
     const target = `${key} ${points.join(' ')}`
-    // Room for the pin above its spot, and for the note and credit below.
-    const top: [number, number] = [40, points.length ? 64 : 40]
-    const bottom: [number, number] = points.length ? [60, 116] : [40, 60]
+    // Room for the pin above its spot, the zoom buttons on the right, and the note and credit below.
+    const top: [number, number] = [points.length ? 28 : 40, points.length ? 64 : 40]
+    const bottom: [number, number] = points.length ? [80, 116] : [40, 60]
     const fit = () => {
       if (points.length === 1) map.setView(points[0], 15, { animate: false })
       else {
@@ -173,9 +192,9 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     for (const r of often) if (r.id !== chosen?.id) draw(r, '#6aaad0', 4)
     if (chosen) draw(chosen, '#0f4f7d', 8)
 
-    places.forEach((place, i) => {
-      marker([place.lat, place.lon], 'map-park', String(i + 1), [30, 30], [15, 15]).addTo(drawn)
-    })
+    const numbers = places.map((place, i) =>
+      marker([place.lat, place.lon], 'map-park', String(i + 1), [30, 30], [15, 15]).addTo(drawn),
+    )
     if (pin) marker([pin.lat, pin.lon], 'map-pin', PIN, [38, 50], [19, 48]).addTo(drawn)
 
     const wanted: Label[] = []
@@ -185,7 +204,11 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
       wanted.push({ text: chosen.roadEn, kind: 'chosen', spots: spotsAlong(lines[chosen.id]).sort((a, b) => off(a) - off(b)) })
     }
     // Under its numbered circle. The list beside the map has every name, so a crowded one can go.
-    for (const place of places) wanted.push({ text: place.shownName.replace(/ m away/, '\u00a0m\u00a0away'), kind: 'near', spots: [[place.lat, place.lon]] })
+    const near = () =>
+      places.map((place, i): Label => {
+        const { lat, lng } = numbers[i].getLatLng()
+        return { text: place.shownName.replace(/ m away/, '\u00a0m\u00a0away'), kind: 'near', spots: [[lat, lng]] }
+      })
     const names = new Set(chosen ? [chosen.roadEn] : [])
     const big = [...often]
       .sort((a, b) => b.floodDays - a.floodDays)
@@ -200,7 +223,9 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
       frame = requestAnimationFrame(() => {
         const bounds = map.getBounds()
         const inView = big.filter((label) => label.spots.some((spot) => bounds.contains(spot))).slice(0, BIG_ROADS)
-        placeLabels(map, box.current!, labels, [...wanted, ...inView])
+        labels.clearLayers()
+        spreadNumbers(map, box.current!, labels, numbers, places)
+        placeLabels(map, box.current!, labels, [...wanted, ...near(), ...inView])
       })
     }
     relabel()

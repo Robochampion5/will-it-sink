@@ -20,7 +20,7 @@ function metresBetween(a: Point, b: Point): number {
 const nameOf = (p: ParkingPlace): string =>
   p.nameEn ?? (p.multistorey ? 'Multi-storey car park' : 'Open car park') + (p.nearRoadEn ? ` near ${p.nearRoadEn}` : '')
 
-export const NO_PARKING_NEARBY = `We found no safer car park within ${MAX_DISTANCE_M / 1000} km.`
+export const NO_PARKING_NEARBY = `We found no suitable car park within ${MAX_DISTANCE_M / 1000} km.`
 
 export type SaferPlace = ParkingPlace & { distanceM: number; shownName: string }
 

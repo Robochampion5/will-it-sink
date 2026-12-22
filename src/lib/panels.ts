@@ -84,8 +84,12 @@ export function parkingText(status: Status, hasMultistorey = true): { title: str
       title: 'Leave the car where it is',
       note: "Stay on higher ground and wait for the water to go down. Don't start the engine afterwards. Call a mechanic or your insurer first.",
     }
-  return {
-    title: status === 'REMOVE_NOW' ? 'Move it to one of these' : 'Safer parking nearby',
-    note: `${hasMultistorey ? 'Use an upper floor. ' : ''}We don't know if spaces are free. Call or check before you go.`,
-  }
+  const title =
+    status === 'REMOVE_NOW' ? 'Move it to one of these' : status === 'SAFE' ? 'Other parking nearby' : 'Safer parking nearby'
+  const note = [
+    status === 'SAFE' && "You don't need to move. These are here if you want them.",
+    hasMultistorey && 'In a multi-storey car park, use an upper floor.',
+    "We don't know if spaces are free. Call or check before you go.",
+  ]
+  return { title, note: note.filter(Boolean).join(' ') }
 }
