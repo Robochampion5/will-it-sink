@@ -208,6 +208,17 @@ describe('water and warnings', () => {
     expect(main()).not.toMatch(/don't need to move|leave it/i)
   })
 
+  it('an official warning upstairs on an unlisted road claims no flood records', async () => {
+    await start()
+    pick('Where is it parked?', '', "My road isn't listed")
+    await click(radio('Upper floor'))
+    await click(checkbox(WARNING))
+    act(() => mapProps().onPinChange({ lat: lakSi.lat, lon: lakSi.lon }))
+    expect(status()).toBe('SAFE')
+    expect(main()).toContain('Follow what the official warning tells you.')
+    expect(main()).not.toContain('higher than the floods')
+  })
+
   it('heavy rain on day 4 only does not', async () => {
     fetchMock.mockImplementation(() => ok(forecast([0, 0, 0, 80, 0, 0, 0])))
     await start()

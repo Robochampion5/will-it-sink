@@ -17,6 +17,8 @@ published before we opened the 2026 results.
 | Forecast is among the 50 highest (plain rain cutoff) | 50 | 21 | 25 | 29 |
 | Forecast is 20 mm or more | 8 | 4 | 42 | 4 |
 
+When days had equal rain at the cutoff, we put the flood days first, which helps the rain cutoff. In 2026 this made no difference.
+
 It was a tie. The rule was "more", so the model lost. We didn't change it and try again.
 
 All three miss more than half of the flood days. That is why the app shows "At risk" on dry days too.
@@ -86,7 +88,8 @@ rain band differ a little, probably because the forecasts were downloaded differ
 
 - **Real forecasts are older.** The saved forecasts join the first hours of many forecast runs, so they are fresher than what a
   driver sees for tomorrow. Results for tomorrow are probably worse. We didn't test that properly.
-- **The app looks at two days** and uses the wetter one. The test looked at one day at a time.
+- **The app looks at two days** and uses the wetter one. The test and the table count single days. So the chance of a flood
+  on either of the two days is higher than the percentage on screen: about 8%, 35% and 66% in our data, where the screen says 5%, 27% and 54%.
 - **A hint of 2026:** an early run printed counts from which rough 2026 totals could be worked out. The model had already been
   picked, and it didn't change afterwards.
 - The weather models behind the forecasts changed over the years, and 2025 had many more flood days than the years before.

@@ -123,6 +123,7 @@ export function Checker() {
                 needsPin={pin === null}
                 mapBroken={mapBroken}
                 officialWarning={officialWarning}
+                hasRecord={listed !== null}
               />
             </div>
           </>

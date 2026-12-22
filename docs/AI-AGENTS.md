@@ -50,3 +50,4 @@ each had one job.
 | 23 Dec | test-writer | Wrote tests for the citywide flood line before it existed | They also check the rain table in the app against the original data file |
 | 23 Dec | core-builder | Connected the rain table, because our model only tied with plain rain | No answer in the app changed |
 | 23 Dec | ui-builder | Added one line to the rain panel | The laptop layout stayed the same height |
+| 23 Dec | reviewer | Worked out the 2026 test again with separate code, and compared 635,800 answers before and after | Same result, and no answer changed. Found a sentence about "floods on record" showing on a road with no records. Fixed |

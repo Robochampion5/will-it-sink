@@ -163,6 +163,10 @@ describe('parkingText', () => {
     expect(parkingText('AT_RISK', true, true)).toEqual({ title: 'Safer parking nearby', note })
   })
 
+  it('claims nothing about flood records on a road without any', () => {
+    expect(parkingText('SAFE', true, true, false).note).toBe(`Follow what the official warning tells you. ${note}`)
+  })
+
   it('does not mention an upper floor when every place is an open car park', () => {
     expect(parkingText('AT_RISK', false).note).toBe("We don't know if spaces are free. Call or check before you go.")
   })
