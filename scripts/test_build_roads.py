@@ -8,10 +8,10 @@ class BuildRoads(unittest.TestCase):
     """The numbers must hold for a fresh build and for the finished file on disk."""
 
     def check(self, roads):
-        self.assertEqual(len(roads), 195)
+        self.assertEqual(len(roads), 189)
         self.assertEqual(sum(r["floodDays"] for r in roads), 1372)
         self.assertEqual(sum(r["floodDays"] >= 3 for r in roads), 105)
-        self.assertEqual(len({r["id"] for r in roads}), 195)
+        self.assertEqual(len({r["id"] for r in roads}), 189)
         self.assertTrue(all(r["worstCm"] >= r["medianCm"] > 0 for r in roads))
         self.assertTrue(all(13.4 < r["lat"] < 14.1 and 100.3 < r["lon"] < 101.0 for r in roads))
         for r in roads:
@@ -25,8 +25,8 @@ class BuildRoads(unittest.TestCase):
         self.assertEqual(days, sorted(days, reverse=True))
 
         lak_si = next(r for r in roads if r["id"] == "bangkok-lak-si|แจ้งวัฒนะ")
-        self.assertEqual(lak_si["floodDays"], 40)
-        self.assertEqual(sum(f["depthCm"] >= 13.4 for f in lak_si["floods"]), 29)
+        self.assertEqual(lak_si["floodDays"], 41)
+        self.assertEqual(sum(f["depthCm"] >= 13.4 for f in lak_si["floods"]), 30)
         self.assertEqual((lak_si["roadEn"], lak_si["districtEn"]), ("Chaeng Watthana", "Lak Si"))
 
     def test_fresh_build(self):
@@ -43,6 +43,31 @@ class BuildRoads(unittest.TestCase):
         later = ("lat", "lon", "precision", "roadEn")
         strip = lambda rs: [{k: v for k, v in r.items() if k not in later} for r in rs]
         self.assertEqual(strip(roads), strip(build()))
+
+    def test_few_records_plan_for_the_deepest_flood_on_that_road_anywhere(self):
+        roads = {r["id"]: r for r in build()}
+        don_mueang = roads["bangkok-don-mueang|วิภาวดีรังสิต"]
+        self.assertEqual((don_mueang["floodDays"], don_mueang["worstCm"], don_mueang["planWorstCm"]), (4, 10, 30))
+        for r in roads.values():
+            same_name = [other["worstCm"] for other in roads.values() if other["roadTh"] == r["roadTh"]]
+            self.assertEqual(r["planWorstCm"], r["worstCm"] if r["floodDays"] >= 5 else max(same_name))
+
+    def test_two_spellings_of_one_road_are_merged(self):
+        roads = {r["id"]: r for r in build()}
+        for slug, old, new in [
+            ("bangkok-chatuchak", "เสนานิคม 1 ซอย 1", "เสนานิคม"),
+            ("bangkok-pathum-wan", "ราชดำริห์", "ราชดำริ"),
+            ("bangkok-sathorn", "สาธรใต้", "สาทรใต้"),
+            ("bangkok-phaya-thai", "ประดิพัทธิ", "ประดิพัทธ์"),
+            ("bangkok-sathorn", "เซนต์หลุยส์", "เซนหลุยส์"),
+            ("bangkok-lak-si", "เเจ้งวัฒนะ", "แจ้งวัฒนะ"),
+        ]:
+            self.assertNotIn(f"{slug}|{old}", roads)
+            self.assertIn(f"{slug}|{new}", roads)
+        merged = roads["bangkok-chatuchak|เสนานิคม"]
+        self.assertEqual((merged["floodDays"], merged["worstCm"]), (10, 40))
+        # Same words in another district: not on the list, so not merged.
+        self.assertIn("bangkok-lat-phrao|เสนานิคม 1 ซอย 1", roads)
 
     def test_hotspots_order_by_days_then_depth_then_name(self):
         rows = [("d1", "ข", 10), ("d1", "ข", 20), ("d2", "ก", 30), ("d3", "ค", 5), ("d4", "ค", 5), ("d5", "ก2", 30)]

@@ -10,7 +10,7 @@ parking nearby. If water is already there, it tells you to stay away. First city
 ## How it decides
 
 1. Find the height where water reaches your car: the underside on a street, or the garage entrance for a basement.
-2. Find the worst flood on record for that road and add a safety margin.
+2. Find the worst flood on record for that road and add a safety margin. With few records, use the worst flood on that road in any district.
 3. If the water could get higher than your car, it's at risk. If heavy rain or an official warning is also in place, move it now.
 
 Plain, tested code makes this decision. AI never does. See [how it works](docs/HOW-IT-WORKS.md).
@@ -21,8 +21,12 @@ We replayed past floods in date order, guessing each one using only the floods b
 
 | Past flood days on that road | Margin | Cases tested | Real flood was deeper than our guess |
 |---|---|---|---|
-| 3 or more | 10 cm | 941 | 5 |
+| 3 or more | 10 cm | 947 | 5 |
 | 1 or 2 | 15 cm | 236 | 1 |
+
+If a road has fewer than 5 flood days, we have little to go on. So we plan for the deepest flood on any road with
+that name, in any district. We added this rule after looking at the results: one road had only four shallow floods
+in one district, but deeper ones next door. So this table is not a fresh test of that rule.
 
 Run it yourself: `python3 scripts/backtest_depth.py`
 
@@ -53,12 +57,12 @@ python3 -m unittest discover scripts   # data script tests
 - A record means the road flooded somewhere, not at every point on it.
 - Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
-- 26 of the 195 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
+- 21 of the 189 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
 - It can't say when a flood will start. We tested that and it didn't work.
 
 ## Data and credits
 
-- 1,372 flood days on 195 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
+- 1,372 flood days on 189 road sections: [ThaiFloodRisk.com](https://doi.org/10.5281/zenodo.23260465) (2026), from the Bangkok Metropolitan Administration, CC BY 4.0
 - Maps: © OpenStreetMap contributors, ODbL
 - Forecast: Open-Meteo
 - Font: Bai Jamjuree, SIL Open Font License

@@ -1,8 +1,10 @@
 """Test the depth rule on real Bangkok floods.
 
 For each road, walk through its flood days in date order. Before each one, guess
-"worst depth so far + margin" using only earlier floods, then check if the real
-flood was deeper. Needs only the Python standard library.
+"worst depth so far + margin" using only floods from earlier days, then check if
+the real flood was deeper. With fewer than 5 flood days so far, the worst depth
+also counts the same road in every other district.
+Needs only the Python standard library.
 
 Run: python3 scripts/backtest_depth.py
 Writes: public/data/backtest.json
@@ -12,10 +14,18 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from road_names import fix_road
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data/raw/bangkok-street-flooding-episodes-2021-2026.csv"
 OUT = ROOT / "public/data/backtest.json"
 MARGINS = (0, 5, 10, 15)
+FEW_FLOOD_DAYS = 5  # with fewer than this, look at the same road in other districts too
+
+
+def road_id(row):
+    slug = row["district_slug"]
+    return f"{slug}|{fix_road(slug, row['road_normalized_th'])}"
 
 
 def load_flood_days(path=SOURCE):
@@ -25,23 +35,41 @@ def load_flood_days(path=SOURCE):
         for row in csv.DictReader(f):
             if not row["road_normalized_th"] or not row["depth_cm"]:
                 continue
-            road = f"{row['district_slug']}|{row['road_normalized_th']}"
+            road = road_id(row)
             depth = float(row["depth_cm"])
             day = deepest[road]
             day[row["date"]] = max(day.get(row["date"], 0), depth)
     return {road: sorted(days.items()) for road, days in deepest.items()}
 
 
+def deepest_by_road_name(roads):
+    """Return {road name: [(date, cm), ...]} across all districts."""
+    floods = defaultdict(list)
+    for road, days in roads.items():
+        floods[road.split("|", 1)[1]] += days
+    return floods
+
+
+def plan_worst(road, worst, flood_days, floods_by_name, before="9999"):
+    """Return the worst depth to plan for, using only floods from days before `before`."""
+    if flood_days >= FEW_FLOOD_DAYS:
+        return worst
+    name = road.split("|", 1)[1]
+    return max([worst] + [depth for date, depth in floods_by_name[name] if date < before])
+
+
 def backtest(roads):
+    floods_by_name = deepest_by_road_name(roads)
     groups = {"3_or_more": [], "1_or_2": []}
     no_record = 0
-    for days in roads.values():
+    for road, days in roads.items():
         worst = 0.0
-        for i, (_, depth) in enumerate(days):
+        for i, (date, depth) in enumerate(days):
             if i == 0:
                 no_record += 1
             else:
-                groups["3_or_more" if i >= 3 else "1_or_2"].append(depth - worst)
+                guess = plan_worst(road, worst, i, floods_by_name, before=date)
+                groups["3_or_more" if i >= 3 else "1_or_2"].append(depth - guess)
             worst = max(worst, depth)
     result = {
         "roads": len(roads),

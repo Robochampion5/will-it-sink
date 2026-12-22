@@ -24,6 +24,11 @@ Checked in this order. The first match wins.
 **Your car's height** is its ground clearance on a street, or the height of the garage entrance for a basement.
 
 **Plan-for depth** is the worst flood on record plus a margin: 10 cm with 3 or more flood days on record, 15 cm with 1 or 2.
+
+**Few records:** if a road has fewer than 5 flood days, the worst flood is the deepest one on any road with the same name,
+in any district. The screen then says: "We have few records here, so we're being extra careful." The app still shows the
+real worst flood for that district.
+
 The README shows how we tested these margins.
 
 **Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so.

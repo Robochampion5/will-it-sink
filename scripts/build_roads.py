@@ -16,7 +16,7 @@ import json
 from collections import defaultdict
 from statistics import median
 
-from backtest_depth import ROOT, SOURCE, load_flood_days
+from backtest_depth import ROOT, SOURCE, deepest_by_road_name, load_flood_days, plan_worst, road_id
 
 DISTRICTS = ROOT / "data/raw/thailand-flood-risk-zones.csv"
 ENGLISH_NAMES = ROOT / "data/raw/bangkok-flooded-roads-2021-2026.csv"
@@ -52,29 +52,31 @@ def build():
     places = defaultdict(list)
     for row in read_csv(SOURCE):
         if row["location_th"] and row["depth_cm"]:
-            road = f"{row['district_slug']}|{row['road_normalized_th']}"
-            places[road].append((row["date"], row["location_th"], float(row["depth_cm"])))
+            places[road_id(row)].append((row["date"], row["location_th"], float(row["depth_cm"])))
 
     roads = []
-    for road_id, days in load_flood_days().items():
-        slug, name = road_id.split("|", 1)
+    flood_days = load_flood_days()
+    floods_by_name = deepest_by_road_name(flood_days)
+    for key, days in flood_days.items():
+        slug, name = key.split("|", 1)
         district = districts[slug]
         depths = [depth for _, depth in days]
         roads.append({
-            "id": road_id,
+            "id": key,
             "roadTh": name,
             "roadEn": english.get(name),
             "districtSlug": slug,
             "districtEn": district["name_en"],
             "floodDays": len(days),
             "worstCm": number(max(depths)),
+            "planWorstCm": number(plan_worst(key, max(depths), len(days), floods_by_name)),
             "medianCm": number(median(depths)),
             "lastFlood": days[-1][0],
             "floods": [{"date": date, "depthCm": number(depth)} for date, depth in days],
             "lat": float(district["lat"]),
             "lon": float(district["lon"]),
             "precision": "district",
-            "hotspots": top_hotspots(places[road_id]),
+            "hotspots": top_hotspots(places[key]),
         })
     return sorted(roads, key=lambda r: (-r["floodDays"], r["id"]))
 

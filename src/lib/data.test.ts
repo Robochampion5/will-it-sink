@@ -4,17 +4,31 @@ import { checkCars, checkParking, checkRoads, loadCars, loadParking, loadRoads }
 const uniqueIds = (rows: { id: string }[]) => new Set(rows.map((row) => row.id)).size
 
 describe('roads', () => {
-  it('loads 195 unique roads, 105 of them with 3 or more flood days', () => {
+  it('loads 189 unique roads, 105 of them with 3 or more flood days', () => {
     const roads = loadRoads()
-    expect(roads).toHaveLength(195)
-    expect(uniqueIds(roads)).toBe(195)
+    expect(roads).toHaveLength(189)
+    expect(uniqueIds(roads)).toBe(189)
     expect(roads.filter((road) => road.floodDays >= 3)).toHaveLength(105)
   })
 
-  it('has 40 flood days on Chaeng Watthana in Lak Si, 29 of them at 13.4 cm or more', () => {
+  it('has 41 flood days on Chaeng Watthana in Lak Si, 30 of them at 13.4 cm or more', () => {
     const road = loadRoads().find((r) => r.id === 'bangkok-lak-si|แจ้งวัฒนะ')
-    expect(road?.floodDays).toBe(40)
-    expect(road?.floods.filter((flood) => flood.depthCm >= 13.4)).toHaveLength(29)
+    expect(road?.floodDays).toBe(41)
+    expect(road?.floods.filter((flood) => flood.depthCm >= 13.4)).toHaveLength(30)
+  })
+})
+
+describe('safety', () => {
+  it('plans for 30 cm on Vibhavadi Rangsit in Don Mueang, where only 10 cm is on record', () => {
+    const road = loadRoads().find((r) => r.id === 'bangkok-don-mueang|วิภาวดีรังสิต')
+    expect([road?.worstCm, road?.planWorstCm]).toEqual([10, 30])
+  })
+
+  it('has no street with 3 or more flood days where a listed car clears the plan-for depth', () => {
+    const tallestCm = Math.max(...loadCars().map((car) => car.clearanceMm)) / 10
+    const roads = loadRoads().filter((road) => road.floodDays >= 3)
+    expect(roads).toHaveLength(105)
+    expect(roads.filter((road) => !(road.planWorstCm + 10 >= tallestCm))).toEqual([])
   })
 })
 
@@ -43,7 +57,7 @@ describe('parking', () => {
 
 describe('bad data throws and names the record', () => {
   const road = {
-    id: 'road-a', floodDays: 2, worstCm: 20, lat: 13.7, lon: 100.5,
+    id: 'road-a', floodDays: 2, worstCm: 20, planWorstCm: 30, lat: 13.7, lon: 100.5,
     floods: [{ date: '2024-01-01', depthCm: 10 }, { date: '2024-01-02', depthCm: 20 }],
   }
   const car = { id: 'car-a', clearanceMm: 160, sourceUrl: 'https://example.com' }
@@ -65,6 +79,8 @@ describe('bad data throws and names the record', () => {
     ['worstCm too low', { worstCm: 10 }, /road-a.*worstCm/],
     ['worstCm missing', { worstCm: undefined }, /road-a.*worstCm/],
     ['depths in metres', { worstCm: 0.2, floods: [{ date: '2024-01-01', depthCm: 0.1 }, { date: '2024-01-02', depthCm: 0.2 }] }, /road-a.*depth/],
+    ['planWorstCm missing', { planWorstCm: undefined }, /road-a.*planWorstCm/],
+    ['planWorstCm below the worst flood', { planWorstCm: 10 }, /road-a.*planWorstCm/],
     ['no position', { lat: null }, /road-a.*lat/],
     ['lat and lon swapped', { lat: 100.5, lon: 13.7 }, /road-a.*lat/],
   ])('road: %s', (_name, change, message) => {

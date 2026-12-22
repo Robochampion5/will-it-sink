@@ -33,6 +33,7 @@ export function checkRoads(rows: unknown): RoadRecord[] {
     if (new Set(road.floods.map((flood) => flood.date)).size !== road.floodDays) throw fail('lists the same flood date twice')
     if (road.worstCm !== Math.max(...road.floods.map((flood) => flood.depthCm)))
       throw fail('has a worstCm that is not its deepest flood')
+    if (!isBetween(road.planWorstCm, road.worstCm, 300)) throw fail('has a planWorstCm below its deepest flood')
     checkPosition('roads.json', road)
   }
   return roads

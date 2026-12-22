@@ -6,7 +6,9 @@ export interface RoadRecord {
   id: string            // "bangkok-lak-si|แจ้งวัฒนะ"
   roadTh: string; roadEn: string | null
   districtSlug: string; districtEn: string
-  floodDays: number; worstCm: number; medianCm: number; lastFlood: string // YYYY-MM-DD
+  floodDays: number; worstCm: number; medianCm: number;
+  planWorstCm: number   // worst depth to plan for: with under 5 flood days, the worst on this road in any district
+  lastFlood: string // YYYY-MM-DD
   floods: { date: string; depthCm: number }[] // deepest per flood day, by date; length === floodDays
   lat: number; lon: number; precision: 'road' | 'district'
   hotspots: Hotspot[]   // top 5
@@ -18,5 +20,5 @@ export interface Car {
   sourceUrl: string; sourceType: 'official' | 'spec-site' | 'dealer' | 'review'; checkedOn: string
 }
 export interface ParkingPlace { id: string; name: string | null; lat: number; lon: number; multistorey: boolean; metresFromFloodRoad: number | null }
-export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'worstCm'> | null; outlook: Outlook; waterPresent: boolean }
+export interface AssessInput { parking: ParkingType; limitCm: number | null; road: Pick<RoadRecord, 'floodDays' | 'planWorstCm'> | null; outlook: Outlook; waterPresent: boolean }
 export interface Assessment { status: Status; planForCm: number | null; marginCm: 10 | 15 | null }
