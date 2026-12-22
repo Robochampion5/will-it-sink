@@ -320,6 +320,11 @@ def usable(tags):
     )
 
 
+def thai_name(tags):
+    """Return the Thai name on the map exactly as it is there, or None."""
+    return next((tags[tag] for tag in MAIN_NAMES if re.search(r"[\u0e00-\u0e7f]", tags.get(tag, ""))), None)
+
+
 def named_road_grid(ways, roads):
     """Pieces of every road with an English name, to describe where a car park is."""
     ours = {name_key(name): r["roadEn"] for r in roads for name in (r["roadTh"], *r["searchNames"])}
@@ -332,18 +337,18 @@ def named_road_grid(ways, roads):
         if name:
             for piece in cut(way["geometry"]):
                 x, y = middle(piece)
-                grid[int(x // (BESIDE_M + PIECE_M)), int(y // (BESIDE_M + PIECE_M))].append((piece, name))
+                grid[int(x // (BESIDE_M + PIECE_M)), int(y // (BESIDE_M + PIECE_M))].append((piece, name, thai_name(tags) or ""))
     return grid
 
 
 def near_road(lat, lon, named_roads):
-    """Return the English name of the closest named road within BESIDE_M, or None."""
+    """Return the (English, Thai) names of the closest named road within BESIDE_M. None for a name it lacks."""
     p = to_xy(lat, lon)
     cx, cy = (int(v // (BESIDE_M + PIECE_M)) for v in p)
-    near = [(distance_to_segment(p, *piece), name) for i in (-1, 0, 1) for j in (-1, 0, 1)
-            for piece, name in named_roads.get((cx + i, cy + j), ())]
-    metres, name = min(near, default=(math.inf, None))
-    return name if metres <= BESIDE_M else None
+    near = [(distance_to_segment(p, *piece), name, name_th) for i in (-1, 0, 1) for j in (-1, 0, 1)
+            for piece, name, name_th in named_roads.get((cx + i, cy + j), ())]
+    metres, name, name_th = min(near, default=(math.inf, None, None))
+    return (name, name_th or None) if metres <= BESIDE_M else (None, None)
 
 
 def parking_places(elements, districts, grid, named_roads):
@@ -355,11 +360,13 @@ def parking_places(elements, districts, grid, named_roads):
         spot = item.get("center", item)
         if not any(d.contains(to_xy(spot["lat"], spot["lon"])) for d in districts):
             continue
+        near_en, near_th = near_road(spot["lat"], spot["lon"], named_roads)
         places.append({
             "id": f"{item['type']}/{item['id']}",
             "name": tags.get("name"),
             "nameEn": english_car_park(tags),
-            "nearRoadEn": near_road(spot["lat"], spot["lon"], named_roads),
+            "nearRoadEn": near_en,
+            "nearRoadTh": near_th,
             "lat": round(spot["lat"], 5),
             "lon": round(spot["lon"], 5),
             "multistorey": tags.get("parking") == "multi-storey",

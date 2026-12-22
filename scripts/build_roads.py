@@ -69,6 +69,7 @@ def build():
             "searchNames": search_names(slug, name),
             "districtSlug": slug,
             "districtEn": district["name_en"],
+            "districtTh": district["name_th"],
             "floodDays": len(days),
             "worstCm": number(max(depths)),
             "planWorstCm": number(plan_worst(key, max(depths), len(days), floods_by_name)),

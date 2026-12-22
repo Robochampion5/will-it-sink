@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from build_roads import OUT, build, top_hotspots
+from build_roads import DISTRICTS, OUT, build, read_csv, top_hotspots
 
 
 class BuildRoads(unittest.TestCase):
@@ -28,6 +28,9 @@ class BuildRoads(unittest.TestCase):
         self.assertEqual(lak_si["floodDays"], 41)
         self.assertEqual(sum(f["depthCm"] >= 13.4 for f in lak_si["floods"]), 30)
         self.assertEqual((lak_si["roadEn"], lak_si["districtEn"]), ("Chaeng Watthana", "Lak Si"))
+        self.assertEqual(lak_si["districtTh"], "หลักสี่")
+        official = {d["slug"]: d["name_th"] for d in read_csv(DISTRICTS)}
+        self.assertTrue(all(r["districtTh"] == official[r["districtSlug"]] for r in roads))
 
     def test_fresh_build(self):
         roads = build()

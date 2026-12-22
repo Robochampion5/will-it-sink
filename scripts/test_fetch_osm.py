@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 
 from build_roads import OUT as ROADS
@@ -232,14 +233,14 @@ class NearRoad(unittest.TestCase):
              "tags": {"highway": "motorway", "name": "ทางด่วน", "name:en": "Expressway"}},
             way("ซอยไม่มีชื่ออังกฤษ", [(13.7215, 100.50), (13.7215, 100.54)]),
         ], [])
-        self.assertEqual(near_road(13.721 + 20 * M, 100.52, grid), "Near")
-        self.assertEqual(near_road(13.721 + 140 * M, 100.52, grid), "Near")
-        self.assertIsNone(near_road(13.721 + 160 * M, 100.52, grid))
+        self.assertEqual(near_road(13.721 + 20 * M, 100.52, grid)[0], "Near")
+        self.assertEqual(near_road(13.721 + 140 * M, 100.52, grid)[0], "Near")
+        self.assertEqual(near_road(13.721 + 160 * M, 100.52, grid), (None, None))
 
     def test_our_road_name_is_used_but_not_for_a_soi_or_service_road(self):
         ours = [road(roadTh="ทดสอบ", roadEn="Our Name")]
         line = [(13.72, 100.50), (13.72, 100.54)]
-        shown = lambda w: near_road(13.72, 100.52, named_road_grid([w], ours))
+        shown = lambda w: near_road(13.72, 100.52, named_road_grid([w], ours))[0]
         self.assertEqual(shown(way("ถนนทดสอบ", line, name_en="Test Road")), "Our Name")
         self.assertEqual(shown(way("ซอยทดสอบ", line, name_en="Soi Test")), "Soi Test")
         ours[0]["searchNames"] = ["ชื่อเก่า"]  # a joined road, still under its old name on the map
@@ -247,6 +248,17 @@ class NearRoad(unittest.TestCase):
         service = way("ถนนทดสอบ", line, name_en="Test Road")
         service["tags"]["highway"] = "service"
         self.assertIsNone(shown(service))
+
+    def test_thai_name_is_the_same_roads_name_exactly_as_on_the_map(self):
+        line = [(13.72, 100.50), (13.72, 100.54)]
+        shown = lambda *ways: near_road(13.72, 100.52, named_road_grid(ways, []))
+        self.assertEqual(shown(way("ซอย  ทดสอบ ๒", line, name_en="Soi Test 2")), ("Soi Test 2", "ซอย  ทดสอบ ๒"))
+        self.assertEqual(shown(way("ถนนหนึ่ง", line, name_en="One", name_th="ถนนสอง")), ("One", "ถนนหนึ่ง"))
+        self.assertEqual(shown(way("Test", line, name_en="Test", name_th="ทดสอบ")), ("Test", "ทดสอบ"))
+        self.assertEqual(shown(way("Test", line, name_en="Test")), ("Test", None))
+        # A closer road without an English name is skipped for both names.
+        further = way("ถนนไกล", [(13.7205, 100.50), (13.7205, 100.54)], name_en="Further")
+        self.assertEqual(shown(way("ถนนใกล้", line), further), ("Further", "ถนนไกล"))
 
 
 class FinishedFiles(unittest.TestCase):
@@ -260,7 +272,8 @@ class FinishedFiles(unittest.TestCase):
         self.assertTrue(places)
         self.assertEqual(len({p["id"] for p in places}), len(places))
         for p in places:
-            self.assertEqual(set(p), {"id", "name", "nameEn", "nearRoadEn", "lat", "lon", "multistorey", "metresFromFloodRoad"})
+            self.assertEqual(set(p), {"id", "name", "nameEn", "nearRoadEn", "nearRoadTh", "lat", "lon", "multistorey", "metresFromFloodRoad"})
+            self.assertTrue(p["nearRoadTh"] is None or (p["nearRoadEn"] and re.search("[ก-๙]", p["nearRoadTh"])), p["id"])
             self.assertTrue(13.4 < p["lat"] < 14.1 and 100.3 < p["lon"] < 101.0)
             self.assertTrue(p["metresFromFloodRoad"] is None or 0 <= p["metresFromFloodRoad"] <= 1000)
 
