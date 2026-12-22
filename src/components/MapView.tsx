@@ -239,6 +239,20 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
     }
   }, [view, roads, road, pin, places])
 
+  // Zooms around the pin, so it stays put. If the driver moved the map away from it, brings it back to the middle.
+  const zoom = (by: number) => {
+    if (!view) return
+    const { map } = view
+    const to = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getZoom() + by))
+    if (!pin) return void map.setZoom(to)
+    const at = L.latLng(pin.lat, pin.lon)
+    const { x, y } = map.latLngToContainerPoint(at)
+    const size = map.getSize()
+    const isClear = x >= 20 && y >= 50 && x <= size.x - 78 && y <= size.y - 110
+    if (isClear) map.setZoomAround(at, to)
+    else map.setView(at, to)
+  }
+
   const approximate = road !== null && road !== 'unlisted' && road.precision === 'district' && pin?.lat === road.lat && pin.lon === road.lon
 
   return (
@@ -254,8 +268,8 @@ export function MapView({ roads, road, pin, places, onPinChange }: Props) {
         }
       />
       <div className="mapview-zoom">
-        <button type="button" aria-label="Zoom in" onClick={() => view?.map.zoomIn(1)}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => view?.map.zoomOut(1)}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoom(1)}>+</button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoom(-1)}>−</button>
       </div>
       <div className="mapview-foot">
         <p className="mapview-leg">

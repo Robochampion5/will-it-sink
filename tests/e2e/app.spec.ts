@@ -209,3 +209,40 @@ test('a number that moved aside has a line to its real spot, and the line goes w
   await expect(lines).toHaveCount(0)
   await expect(dots).toHaveCount(0)
 })
+
+test('the zoom buttons keep the pin in view, even after the map was moved away', async ({ page }, { project }) => {
+  await page.getByRole('button', { name: 'See an example' }).click()
+  const pin = map(page).locator('.map-pin')
+  await expect(pin).toBeVisible()
+  await map(page).scrollIntoViewIfNeeded()
+  const pinIsClear = () =>
+    pin.evaluate((el) => {
+      const a = el.getBoundingClientRect()
+      const frame = document.querySelector('.leaflet-container')!.getBoundingClientRect()
+      const covers = [...document.querySelectorAll('.mapview-zoom, .mapview-foot > *')].map((c) => c.getBoundingClientRect())
+      return (
+        a.left >= frame.left && a.right <= frame.right && a.top >= frame.top && a.bottom <= frame.bottom &&
+        covers.every((b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom)
+      )
+    })
+  const press = async (name: string, times: number) => {
+    for (let i = 0; i < times; i++) {
+      await page.getByRole('button', { name }).click()
+      expect(await pinIsClear(), `${name} ${i + 1}`).toBe(true)
+    }
+  }
+  await press('Zoom in', 5)
+  await press('Zoom out', 8)
+  await press('Zoom in', 4)
+
+  if (project.name === 'phone') return // one finger scrolls the page there
+  const box = (await map(page).boundingBox())!
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.move(box.x + 100, box.y + 60)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 700, box.y + 300, { steps: 5 })
+    await page.mouse.up()
+  }
+  expect(await pinIsClear()).toBe(false)
+  await press('Zoom in', 2)
+})
