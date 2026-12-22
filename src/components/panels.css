@@ -1,0 +1,42 @@
+/* Past floods and rain. Matches the working design. */
+@layer components {
+  .hist .sub, .rainp .sub { color: var(--color-sub); font-size: 15px; line-height: 1.4; }
+
+  .hist svg { display: block; margin-top: 10px; overflow: visible; }
+  .hist text { font-size: 13px; font-weight: 500; fill: var(--color-sub); }
+  .hist .grid-line { stroke: #e4eaee; }
+  .hist .base-line { stroke: #b9c6ce; }
+  /* Thin stems and small dots, so a month with many floods stays readable. */
+  .hist .flood { stroke: var(--color-water); fill: var(--color-water); }
+  .hist .flood.below { stroke: var(--color-pale); fill: var(--color-pale); }
+  .hist .flood path { stroke-width: 1.5; }
+  .hist .flood circle { stroke: #fff; stroke-width: 1; }
+  .hist .limit { stroke: #b8281f; stroke-width: 2.5; stroke-dasharray: 8 5; }
+
+  .hist summary { min-height: 44px; display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; cursor: pointer; }
+  .hist summary::before { content: "+"; font-size: 20px; width: 14px; text-align: center; }
+  .hist details[open] summary::before { content: "\2212"; }
+  .hist details ul { max-height: 264px; overflow: auto; }
+  .hist details li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 4px; border-top: 1px solid var(--color-line); font-variant-numeric: tabular-nums; }
+  .hist details li span:last-child { font-weight: 600; }
+
+  .rain, .rain-wait { margin: 18px 0 16px; }
+  .rain { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .rain li { text-align: center; font-size: 14px; color: var(--color-sub); }
+  .rain li:nth-child(-n+2) { color: var(--color-ink); font-weight: 700; }
+  .rain b { display: block; color: var(--color-ink); font-weight: 600; font-size: 15px; }
+  .rain li:nth-child(-n+2) b { font-weight: 700; }
+  .rain div { height: 72px; display: flex; align-items: flex-end; margin: 4px 0; border-bottom: 2px solid var(--color-line); }
+  .rain i { display: block; width: 100%; background: var(--color-water); border-radius: 3px 3px 0 0; }
+  .rain[data-dry] div { height: 12px; }
+  /* As tall as a wet week, so the panel doesn't jump when the forecast arrives. */
+  .rain-wait { height: 126px; }
+
+  .ch { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+  .ch button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--color-line); border-radius: 8px; background: #fff; font-weight: 500; cursor: pointer; }
+  .ch button:hover { border-color: var(--color-ink); }
+  .ch button[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+
+  .rainp .tick { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-weight: 500; cursor: pointer; }
+  .rainp .tick input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--color-ink); }
+}

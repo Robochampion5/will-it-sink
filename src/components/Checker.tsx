@@ -1,0 +1,167 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { bangkokDate } from '@/lib/bangkokDate'
+import { loadCars, loadParking, loadRoads } from '@/lib/data'
+import type { Forecast } from '@/lib/forecast'
+import { fetchForecast, needsRefresh } from '@/lib/forecastClient'
+import { drawingKey } from '@/lib/panels'
+import { findSafeParking } from '@/lib/parking'
+import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
+import { FloodHistory } from './FloodHistory'
+import { MapBoundary } from './MapBoundary'
+import { RainPanel } from './RainPanel'
+import { SafeParkingList } from './SafeParkingList'
+import { SpotDrawing } from './SpotDrawing'
+import { StatusCard } from './StatusCard'
+import { TopBar } from './TopBar'
+
+const roads = loadRoads()
+const cars = loadCars()
+const parking = loadParking()
+
+const MapView = dynamic(() => import('./MapView').then((m) => m.MapView), {
+  ssr: false,
+  loading: () => <div className="panel map-wait" />,
+})
+
+// The rain, and what the driver told us when there was no forecast. Their answer ends with the day or a good forecast.
+function useRain() {
+  const [forecast, setForecast] = useState<Forecast | null>(null)
+  const [rainAnswer, setRainAnswer] = useState<RainAnswer | null>(null)
+  useEffect(() => {
+    let gone = false
+    let latest: Forecast | null = null
+    let askedAt = 0
+    const ask = async () => {
+      if (bangkokDate(Date.now()) !== bangkokDate(askedAt)) setRainAnswer(null)
+      askedAt = Date.now()
+      const next = await fetchForecast()
+      if (gone) return
+      latest = next
+      setForecast(next)
+      if (next.rainMm !== null) setRainAnswer(null)
+    }
+    const askIfOld = () => {
+      if (needsRefresh(latest, askedAt, Date.now())) void ask()
+    }
+    askIfOld()
+    const timer = setInterval(askIfOld, 60_000)
+    document.addEventListener('visibilitychange', askIfOld)
+    window.addEventListener('online', askIfOld)
+    return () => {
+      gone = true
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', askIfOld)
+      window.removeEventListener('online', askIfOld)
+    }
+  }, [])
+  return { forecast, rainAnswer, setRainAnswer }
+}
+
+export function Checker() {
+  const [spot, setSpot] = useState(EMPTY_SPOT)
+  const [example, setExample] = useState(false)
+  const [waterPresent, setWaterPresent] = useState(false)
+  const [officialWarning, setOfficialWarning] = useState(false)
+  const [movedPin, setMovedPin] = useState<{ lat: number; lon: number } | null>(null)
+  const { forecast, rainAnswer, setRainAnswer } = useRain()
+  const answer = useRef<HTMLElement>(null)
+
+  // The button that was pressed is gone, so the answer takes the focus.
+  useEffect(() => {
+    if (example) answer.current?.focus()
+  }, [example])
+
+  const { road, car } = spot
+  const listed = road !== 'unlisted' ? road : null
+
+  // Ticking "water" stays ticked when the road changes: clearing it could send someone to a car standing in water.
+  const change = (next: Spot) => {
+    if (next.road !== road || next.parking !== spot.parking || next.car !== car) setExample(false)
+    if (next.road !== road) setMovedPin(null)
+    setSpot(next)
+  }
+
+  const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
+  const result = checkSpot(spot, conditions)
+  const stay = result?.status === 'STAY_AWAY'
+  const pin = useMemo(() => movedPin ?? (listed && { lat: listed.lat, lon: listed.lon }), [movedPin, listed])
+  const showParking = result !== null && !stay
+  const places = useMemo(() => (showParking && pin ? findSafeParking(pin, parking) : []), [showParking, pin])
+
+  return (
+    <>
+      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} />
+      <main>
+        {/* Always on the page, so screen readers read out the first answer too. */}
+        <p role="status" className="sr-only">
+          {result && `${result.title}. ${result.reason}`}
+        </p>
+        {example && <p className="example">Example. Choose your own road and car above.</p>}
+        {result ? (
+          <>
+            <section className="hero" ref={answer} tabIndex={-1} aria-label="Answer">
+              <StatusCard result={result} parking={spot.parking} waterPresent={waterPresent} onWaterChange={setWaterPresent} />
+              <SpotDrawing
+                parking={spot.parking}
+                body={car && car !== 'unlisted' ? car.body : 'sedan'}
+                limitCm={heightOf(spot).limitCm}
+                worstCm={listed?.worstCm ?? null}
+                drawingKey={drawingKey(spot)}
+                carName={carName(car)}
+              />
+            </section>
+            <div className={stay ? 'wide' : 'side'}>
+              <SafeParkingList status={result.status} places={places} needsPin={pin === null} />
+            </div>
+          </>
+        ) : (
+          <section className="panel start">
+            <h2>Choose your road and car to see if it&apos;s safe</h2>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setSpot(exampleSpot(roads, cars))
+                setMovedPin(null)
+                setExample(true)
+              }}
+            >
+              See an example
+            </button>
+          </section>
+        )}
+        {!stay && (
+          <div className={result ? 'map-slot' : 'wide'}>
+            <MapBoundary>
+              <MapView roads={roads} road={road} pin={pin} places={places} onPinChange={setMovedPin} />
+            </MapBoundary>
+          </div>
+        )}
+        {result && (
+          <>
+            <div className="side">
+              <RainPanel
+                conditions={conditions}
+                loading={forecast === null}
+                onRainAnswer={setRainAnswer}
+                onWarning={setOfficialWarning}
+              />
+            </div>
+            <div className="history">
+              <FloodHistory spot={spot} />
+            </div>
+          </>
+        )}
+      </main>
+      <footer>
+        Flood records: <a href="https://doi.org/10.5281/zenodo.23260465">ThaiFloodRisk.com</a>, from the Bangkok Metropolitan
+        Administration (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Roads and car parks: ©{' '}
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Forecast:{' '}
+        <a href="https://open-meteo.com/">Open-Meteo</a>.
+      </footer>
+    </>
+  )
+}
