@@ -40,7 +40,7 @@ Made from `public/data/cars.json`. The app lists the Thai-market cars. Ground cl
 
 ## Sold in India
 
-These are in our data file but not in the app.
+These are in my data file but not in the app.
 
 | Car | Type | Ground clearance | Source | Note |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # How AI agents helped build this
 
-We built this with Claude Code. A main session planned the work, checked it and made the commits. Five smaller agents
+I built this with Claude Code. A main session planned the work, checked it and made the commits. Five smaller agents
 each had one job.
 
 | Agent | Model | Job |
@@ -37,7 +37,7 @@ The counts of answers compared come from the agents' own runs. Those one-off scr
 | 22 Dec | reviewer | Ranked all 1,632 car parks again with separate code, from 5,185 places | No differences. Found one flood road that the map lists under a slightly different name. Fixed later that day |
 | 22 Dec | reviewer | Checked the rules, forecast and parking together, with over a million combinations | No wrong Safe, and no Remove now with water present. Found three forecast checks with no test. Added |
 | 22 Dec | reviewer | Checked the map fix and the rule that stops one place being suggested twice, with separate code | No differences on 185 roads and 5,000 random points. Found a missing test for the shown names. Added |
-| 22 Dec | data-engineer | Cut the lines of our flood roads out of the saved map data | 170 roads in a 117 KB file. The other 15 have no line, because we don't draw guesses |
+| 22 Dec | data-engineer | Cut the lines of my flood roads out of the saved map data | 170 roads in a 117 KB file. The other 15 have no line, because I don't draw guesses |
 | 22 Dec | test-writer | Wrote tests for the 7-day forecast, the height box and every sentence on the result card before the code existed | Pointed out that picking the example by hand would wrongly show the "Example" label. Fixed |
 | 22 Dec | core-builder | Wrote the 7-day forecast and the words for every result | Passed every test. The answer still uses only today and tomorrow |
 | 22 Dec | reviewer | Read every kind of sentence from 547,584 combinations | No wrong Safe. Found that "The worst flood on Sukhumvit was 30 cm" was only true for one district, and that a door-sill height typed as the car's height could come out as Safe. Both fixed |
@@ -50,7 +50,7 @@ The counts of answers compared come from the agents' own runs. Those one-off scr
 | 23 Dec | data-engineer | Trained a small flood model on past rain forecasts, with the 2026 results locked away | Said openly that it barely beat a plain rain cutoff on 2025. Its first run printed counts that hinted at 2026 totals, after the model was already chosen. Removed |
 | 23 Dec | reviewer | Checked the data and retrained the model with separate code, before the 2026 test was run | Same model, no leaks. Had the switch that allowed a second test removed, and warned that the archive holds fresher forecasts than a driver sees |
 | 23 Dec | test-writer | Wrote tests for the citywide flood line before it existed | They also check the rain table in the app against the original data file |
-| 23 Dec | core-builder | Connected the rain table, because our model only tied with plain rain | No answer in the app changed |
+| 23 Dec | core-builder | Connected the rain table, because my model only tied with plain rain | No answer in the app changed |
 | 23 Dec | ui-builder | Added one line to the rain panel | The laptop layout stayed the same height |
 | 23 Dec | reviewer | Worked out the 2026 test again with separate code, and compared 635,800 answers before and after | Same result, and no answer changed. Found a sentence about "floods on record" showing on a road with no records. Fixed |
 | 23 Dec | data-engineer | Downloaded 1.56 million public reports, cleaned them and trained a model on those up to October 2025, with 2026 locked | Found points used as default pins and left them out. Also found and fixed its own small leak: a clean-up rule could see one month too far |
@@ -68,9 +68,9 @@ The counts of answers compared come from the agents' own runs. Those one-off scr
 | 23 Dec | ui-builder | Built the language switch and put both languages on every screen | Also found that the map background was read out in English |
 | 23 Dec | reviewer | Attacked the finished Thai screens in two browsers | No answer changed with the language. But swapping the Thai labels for "basement" and "upper floor" passed every unit test. Now each of those sentences is checked word for word |
 | 23 Dec | reviewer | Tried to break the finished app: 11.7 million answers in both languages against its own rules, and 420 random click runs in two browsers | No wrong answer. Found that an old forecast arriving late around midnight could replace a new one, that a page left open overnight showed yesterday's rain for up to 8 seconds, and that high contrast mode hid the chosen spot. All fixed |
-| 23 Dec | reviewer | Checked every number in the public documents, then scored the project as a strict judge | No wrong number in the main tables. But nothing told readers that every car in our list is At risk on every listed street, and a claim about New York sensors had no data here. The first is now in the README, the second is gone |
+| 23 Dec | reviewer | Checked every number in the public documents, then scored the project as a strict judge | No wrong number in the main tables. But nothing told readers that every car in my list is At risk on every listed street, and a claim about New York sensors had no data here. The first is now in the README, the second is gone |
 | 23 Dec | reviewer | Attacked the warning reader and "Or describe it" with replies Gemini could give, before any real Gemini was used | Found 12 problems. The worst: "a basement in Bang Na" was filled in as Bang Na-Trat road, and could then say Safe. Also, the district and year of a pasted warning were not compared with its text. All fixed, with tests |
-| 23 Dec | reviewer | Tried to fool "Or describe it" with 24 new messages to the real Gemini, after it had passed its final test | Found a wrong Safe: "you go down 60 cm from the road" was read as an entrance 60 cm high. We removed the whole feature |
+| 23 Dec | reviewer | Tried to fool "Or describe it" with 24 new messages to the real Gemini, after it had passed its final test | Found a wrong Safe: "you go down 60 cm from the road" was read as an entrance 60 cm high. I removed the whole feature |
 | 23 Dec | reviewer | Checked that removing "Or describe it" broke nothing | Compared about 4.6 million answers before and after. None changed |
-| 23 Dec | reviewer | Worked out our New York test again with separate code, before opening ours | Same numbers, and both pass marks missed. Pointed out that tidal corners made the result look better than it is on other streets. That is now in the report |
+| 23 Dec | reviewer | Worked out my New York test again with separate code, before opening mine | Same numbers, and both pass marks missed. Pointed out that tidal corners made the result look better than it is on other streets. That is now in the report |
 | 23 Dec | reviewer | Wrote a new rule for high garage entrances again on its own, compared about 15 million answers before and after, and measured every open car park against the flood roads | No wrong Safe: only the intended answers changed. Found that no test would notice if the city's deepest flood were typed in by hand instead of read from the data. Fixed |
