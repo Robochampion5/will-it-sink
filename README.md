@@ -137,3 +137,7 @@ Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows two 
 ## Built with AI agents
 
 See [how AI agents helped](docs/AI-AGENTS.md).
+
+## Licence
+
+Our code is under the [MIT licence](LICENSE). The data isn't ours: each source keeps its own licence, listed under [Data and credits](#data-and-credits) and in [data credits](data/raw/CREDITS.md). Traffy Fondue asks for credit, and we found no named licence for it.
