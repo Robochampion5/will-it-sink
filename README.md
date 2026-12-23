@@ -99,7 +99,7 @@ Run it yourself: `python3 scripts/backtest_depth.py`
 
 ## How to run it
 
-You need Node.js 20.19+, 22.13+ or 24+, and Python 3.12 or newer for the data scripts. There are no API keys to set up: every feature works without one.
+You need Node.js 20.19+, 22.13+ or 24+, and Python 3.12 or newer for the data scripts. You don't need an API key. Everything on the live site works without one.
 
 ```bash
 npm install
@@ -108,6 +108,8 @@ npm run check    # types, lint, tests and build
 npx playwright install chromium && npm run test:e2e   # tests in a real browser, laptop and phone size
 python3 -m unittest discover scripts   # data script tests
 ```
+
+Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows two more boxes. One reads a flood warning you paste, the other fills in the form from your own words. They are not on the live site, because we have not scored them with the real Gemini yet. Gemini never picks the answer: our own code checks every reply, and only your "Yes" ticks the warning box.
 
 ## Limits
 
