@@ -9,7 +9,7 @@ each had one job.
 | core-builder | Opus | Decision rules, forecast and parking |
 | ui-builder | Sonnet | Screens and components |
 | test-writer | Sonnet | Tests, written before the code |
-| reviewer | Opus | Checked each task. It could not edit files |
+| reviewer | Opus | Checked each task. It had no editing tools and was told not to change files |
 
 ## Log
 
@@ -71,3 +71,5 @@ The counts of answers compared come from the agents' own runs. Those one-off scr
 | 23 Dec | reviewer | Checked every number in the public documents, then scored the project as a strict judge | No wrong number in the main tables. But nothing told readers that every car in our list is At risk on every listed street, and a claim about New York sensors had no data here. The first is now in the README, the second is gone |
 | 23 Dec | reviewer | Attacked the warning reader and "Or describe it" with replies Gemini could give, before any real Gemini was used | Found 12 problems. The worst: "a basement in Bang Na" was filled in as Bang Na-Trat road, and could then say Safe. Also, the district and year of a pasted warning were not compared with its text. All fixed, with tests |
 | 23 Dec | reviewer | Tried to fool "Or describe it" with 24 new messages to the real Gemini, after it had passed its final test | Found a wrong Safe: "you go down 60 cm from the road" was read as an entrance 60 cm high. We removed the whole feature |
+| 23 Dec | reviewer | Checked that removing "Or describe it" broke nothing | Compared about 4.6 million answers before and after. None changed |
+| 23 Dec | reviewer | Worked out our New York test again with separate code, before opening ours | Same numbers, and both pass marks missed. Pointed out that tidal corners made the result look better than it is on other streets. That is now in the report |

@@ -279,3 +279,39 @@ All three warning mistakes miss a real warning. None invents one.
 The warnings we wrote are in `tests/fixtures/ai/`. The descriptions and the removed code are in [commit 29e1209](https://github.com/Robochampion5/will-it-sink/tree/29e1209), the exact version we tested. The news texts belong to the publishers, so we don't publish them. The 11 in the final test came from
 The Nation ([1](https://www.nationthailand.com/news/general/40071959), [2](https://www.nationthailand.com/news/general/40071792), [3](https://www.nationthailand.com/news/general/40071871), [4](https://www.nationthailand.com/news/general/40071906), [5](https://www.nationthailand.com/news/40071826), [6](https://www.nationthailand.com/news/40071766), [7](https://www.nationthailand.com/news/general/40072035)),
 Thansettakij ([8](https://www.thansettakij.com/general-news/670629), [9](https://www.thansettakij.com/general-news/670489)) and Thairath ([10](https://en.thairath.co.th/news/local/bangkok/2957649)). One page gave two texts.
+
+# New York: we tested our rule there, and it isn't live
+
+We asked if the main rule, "worst flood so far plus a margin", also works in another city. New York has street sensors that measure flood depth, so we
+could check it. We wrote both pass marks down before we saw any result, and tested once, on 23 December 2026.
+
+| Pass mark | Goal | Result | Passed? |
+|---|---|---|---|
+| 1. The real flood is deeper than our guess, places with 3 or more flood days | 2% or less | 32 of 1,458 (2.2%) | **No** |
+| 1. The same, places with 1 or 2 flood days | 2% or less | 9 of 343 (2.6%) | **No** |
+| 2. Useful answers: Safe on the street for a car with 17 cm of ground clearance, places with 3 or more flood days | 15% or more | 15 of 182 (8.2%) | **No** |
+
+**How we tested.** The records hold 3,097 flood days at 315 street corners. We chose the margins on floods up to the end of 2024 and tested on 2025 and 2026.
+Bangkok's 10 cm passed on the older floods (13 of 907 deeper). Its 15 cm for places with 1 or 2 flood days did not (8 of 74), so we used 40 cm there.
+The worst misses in the test were 41 cm and 48 cm. Our reviewer got the same numbers with separate code.
+
+**Why we didn't launch it**
+
+- It missed both marks. The first was close and a few big storms decided it, but big storms are what the rule is for.
+- Away from tidal water it did worse: 14 of 403 deeper (3.5%) at places with 3 or more flood days.
+- Most of the sensors stand over sidewalks, higher than the lowest part of the street. Counted from that lowest part, no place was Safe for the same car.
+- Tides also flood some streets on dry days. Our app only looks at rain.
+
+**Bangkok would miss the second mark too.** No car in our list is ever Safe on a listed street there, so its score would be 0%. That is why the app also shows how many past
+floods reached your car, when to move it and where to go. Bangkok does well on the first mark: 5 of 950 cases (0.5%) and 1 of 234 (0.4%).
+The two cities weren't tested in exactly the same way: Bangkok's numbers come from all years, we chose its
+margins on those same floods, so it isn't a fresh test, and its rule also looks at the same road in other districts.
+
+We removed six New York floods that came with no rain, no tide and almost no other flood that day, and corrected one false jump in a sensor. Without that clean-up
+the result is the same. The test script isn't in this repo.
+
+Flood data: FloodNet (New York University and The City University of New York), from
+[NYC Open Data](https://data.cityofnewyork.us/Environment/FloodNet-Street-Flooding-Events-Measured-by-FloodN/aq7i-eu5q). Mydlarz, C., Sai Venkat Challagonda, P., Steers, B.,
+Rucker, J., Brain, T., Branco, B., Burnett, H.E., Kaur, A., Fischman, R., Graziano, K., Krueger, K., Henaff, E., Ignace, V., Jozwiak, E., Palchuri, J., Pierone, P., Rothman, P.,
+Toledo-Crow, R., Silverman, A.I. (2024) FloodNet: Low-cost ultrasonic sensors for real-time measurement of hyperlocal, street-level floods in New York City.
+*Water Resources Research*, 60, e2023WR036806. https://doi.org/10.1029/2023WR036806. Rain: NOAA daily summaries.

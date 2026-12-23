@@ -84,6 +84,8 @@ See the [full report](docs/MODEL-REPORT.md), with everything we tried.
 The other filled in the form from your own words: 17 of 18 right, but then a reviewer found a sentence that led to a wrong Safe, so we removed it.
 See [what went wrong](docs/MODEL-REPORT.md#googles-gemini-two-helpers-we-tested-neither-is-live).
 
+**We tested our main rule on New York floods too.** It missed both of our pass marks, so the app covers only Bangkok. See [the New York test](docs/MODEL-REPORT.md#new-york-we-tested-our-rule-there-and-it-isnt-live).
+
 ## Is the main rule right?
 
 We replayed past floods in date order, guessing each one using only the floods before it.
@@ -122,7 +124,7 @@ Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows one 
   on Chaeng Watthana in Lak Si, 30 of 41 flood days for a Honda City, but 1 of 41 for a Ford Ranger XLT 4x4.
 - Flood depths for main roads in Bangkok only, mostly rounded to 5 cm. Smaller streets have only public reports, and people don't report every flood.
 - A record means the road flooded somewhere, not at every point on it.
-- Most car heights come from car websites, not makers. See [car details](docs/CARS.md).
+- Most car heights don't come from the makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
 - We can't check garage entrances of 1 metre or higher, or cars that sit more than 30 cm off the road.
 - 15 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
