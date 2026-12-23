@@ -80,6 +80,10 @@ caught 21 of 46 flood days. So did a plain rain cutoff. The app uses [a table of
 
 See the [full report](docs/MODEL-REPORT.md), with everything we tried.
 
+**We also tested Google's Gemini for two helpers, and neither is live.** One read flood warnings: 8 of 11 real ones right, below our goal of 90%.
+The other filled in the form from your own words: 17 of 18 right, but then a reviewer found a sentence that led to a wrong Safe, so we removed it.
+See [what went wrong](docs/MODEL-REPORT.md#googles-gemini-two-helpers-we-tested-neither-is-live).
+
 ## Is the main rule right?
 
 We replayed past floods in date order, guessing each one using only the floods before it.
@@ -109,7 +113,7 @@ npx playwright install chromium && npm run test:e2e   # tests in a real browser,
 python3 -m unittest discover scripts   # data script tests
 ```
 
-Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows two more boxes. One reads a flood warning you paste, the other fills in the form from your own words. They are not on the live site, because we have not scored them with the real Gemini yet. Gemini never picks the answer: our own code checks every reply, and only your "Yes" ticks the warning box.
+Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows one more box, which reads a flood warning you paste. It is not on the live site: in its final test it read only 8 of 11 real warnings right, and our goal was 90%. Gemini never picks the answer: our own code checks every reply, and only your "Yes" ticks the warning box.
 
 ## Limits
 
