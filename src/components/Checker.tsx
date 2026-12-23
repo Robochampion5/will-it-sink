@@ -13,7 +13,6 @@ import { forgetCar, rememberCar, rememberedCar } from '@/lib/rememberCar'
 import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
 import { readShare, shareHash, type Pin } from '@/lib/share'
 import { joinSentences } from '@/lib/text'
-import { Describe } from './Describe'
 import { FloodHistory } from './FloodHistory'
 import { useLang } from './LangContext'
 import { MapBoundary } from './MapBoundary'
@@ -91,7 +90,7 @@ function useFloodReports(road: Spot['road'], movedPin: Pin | null) {
   return reports
 }
 
-/** ai: show the two boxes that ask Gemini. Everything else works without them. */
+/** ai: show the flood warning reader, which asks Gemini. Everything else works without it. */
 export function Checker({ ai = false }: { ai?: boolean }) {
   const { lang, t } = useLang()
   const [spot, setSpot] = useState(EMPTY_SPOT)
@@ -193,22 +192,7 @@ export function Checker({ ai = false }: { ai?: boolean }) {
   return (
     <>
       {/* Only a car the driver picks is remembered, never the example's or a link's. */}
-      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} onPickCar={rememberCar} onForget={remembered ? forget : null}>
-        {ai && !waterPresent && (
-          <Describe
-            roads={roads}
-            cars={cars}
-            spot={spot}
-            pin={movedPin}
-            onFill={(next) => {
-              setSpot(next)
-              if (next.road !== road) setMovedPin(null)
-              setExample(false)
-            }}
-            onWater={() => setWaterPresent(true)}
-          />
-        )}
-      </TopBar>
+      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} onPickCar={rememberCar} onForget={remembered ? forget : null} />
       <main>
         {/* Always on the page, so screen readers read out the first answer too. */}
         <p role="status" className="sr-only">

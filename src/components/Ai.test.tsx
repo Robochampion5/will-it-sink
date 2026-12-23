@@ -2,7 +2,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bangkokDate } from '@/lib/bangkokDate'
-import type { Described } from '@/lib/describe'
 import type { Warning } from '@/lib/warning'
 import { Checker } from './Checker'
 import { LangProvider } from './LangContext'
@@ -23,7 +22,6 @@ const today = bangkokDate(Date.now())
 const dry = { rainMm: 0, days: [{ date: today, rainMm: 0 }, { date: today, rainMm: 0 }], fetchedAt: new Date().toISOString() }
 const warning = (part: Partial<Warning> = {}): Warning =>
   ({ isFloodWarning: true, wholeCity: true, districts: [], unknown: false, startDate: today, endDate: today, summary: 'Heavy rain may flood roads.', ...part })
-const described = (part: Partial<Described> = {}): Described => ({ road: null, car: null, spot: null, entranceCm: null, waterPresent: false, ...part })
 
 let sent: { path: string; body: Record<string, unknown>; signal: AbortSignal; reply: (body: unknown) => void }[] = []
 beforeEach(() => {
@@ -69,11 +67,10 @@ const road = async (text: string, option: RegExp) => {
 }
 const OPEN = 'Have a flood warning? Paste it or add a screenshot.'
 
-it('shows neither box without a key', async () => {
+it('does not show the box without a key', async () => {
   await start(false)
   await click(button('See an example'))
   expect(screen.queryByText(OPEN)).toBeNull()
-  expect(screen.queryByText('Or describe it')).toBeNull()
 })
 
 describe('flood warning reader', () => {
@@ -189,7 +186,6 @@ describe('flood warning reader', () => {
     expect(status()).toBe('STAY_AWAY')
     expect(sent[0].signal.aborted).toBe(true)
     expect(screen.queryByText(OPEN)).toBeNull()
-    expect(screen.queryByText('Or describe it')).toBeNull()
     await reply(warning())
     await click(water())
     expect(screen.queryByText('Use this warning?')).toBeNull()
@@ -236,65 +232,5 @@ describe('flood warning reader', () => {
     await read({ summary: 'ฝนตกหนัก' })
     expect(screen.getByText('Use this warning?')).toBeTruthy()
     expect(screen.queryByText('ฝนตกหนัก')).toBeNull()
-  })
-})
-
-describe('describe it', () => {
-  const say = async (text: string, answer: Partial<Described> | null) => {
-    await start()
-    await click(button('Or describe it'))
-    type('Describe where your car is', text)
-    await click(button('Fill in the form'))
-    if (answer !== undefined) await reply(answer && described(answer))
-  }
-  const roadBox = () => (screen.getByRole('combobox', { name: 'Where is it parked?' }) as HTMLInputElement).value
-
-  it('fills in the normal boxes', async () => {
-    await say('Honda City on Chaeng Watthana, Lak Si', { road: 'Chaeng Watthana', car: 'Honda City', spot: 'street' })
-    expect(roadBox()).toBe('Chaeng Watthana, Lak Si')
-    expect(status()).toBe('AT_RISK')
-    expect(screen.getByText(/We filled in what we found/)).toBeTruthy()
-  })
-  it('lets the driver choose between roads, and says what is missing', async () => {
-    await say('Sukhumvit', { road: 'Sukhumvit' })
-    expect(roadBox()).toBe('')
-    expect(screen.getByText("You didn't name a car. Choose it in the list.")).toBeTruthy()
-    await click(screen.getAllByRole('button', { name: /^Sukhumvit in / })[0])
-    expect(roadBox()).toMatch(/^Sukhumvit, /)
-    expect(document.activeElement).not.toBe(document.body)
-  })
-  it('never shows Safe before the driver confirms an upper floor', async () => {
-    await say('5th floor, Chaeng Watthana, Lak Si', { road: 'Chaeng Watthana', spot: 'upper' })
-    expect(status()).toBeNull()
-    expect(screen.getByText('Is your car on an upper floor?')).toBeTruthy()
-    await click(button('Yes'))
-    expect(status()).toBe('SAFE')
-  })
-  it('does not fill in the spot after No', async () => {
-    await say('5th floor, Chaeng Watthana, Lak Si', { road: 'Chaeng Watthana', spot: 'upper' })
-    await click(button('No'))
-    expect(roadBox()).toBe('Chaeng Watthana, Lak Si')
-    expect((screen.getByRole('radio', { name: 'Street' }) as HTMLInputElement).checked).toBe(true)
-    expect(status()).toBeNull()
-  })
-  it('water means Stay away at once, even without a road', async () => {
-    await say('water is around my car', { waterPresent: true })
-    expect(status()).toBe('STAY_AWAY')
-    expect(screen.queryByTestId('map')).toBeNull()
-  })
-  it('drops a late reply when the driver chose something meanwhile', async () => {
-    await start()
-    await click(button('Or describe it'))
-    type('Describe where your car is', '5th floor')
-    await click(button('Fill in the form'))
-    await click(screen.getByRole('radio', { name: 'Basement' }))
-    expect(sent[0].signal.aborted).toBe(true)
-    await reply(described({ spot: 'upper' }))
-    expect((screen.getByRole('radio', { name: 'Basement' }) as HTMLInputElement).checked).toBe(true)
-    expect(screen.queryByText('Is your car on an upper floor?')).toBeNull()
-  })
-  it('says so when it fails', async () => {
-    await say('x', null)
-    expect(screen.getByText("We couldn't read it. Choose your road and car yourself.")).toBeTruthy()
   })
 })

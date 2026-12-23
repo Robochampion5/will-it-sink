@@ -3,7 +3,7 @@
 const MODEL = 'gemini-3.5-flash-lite' // free tier, reads Thai and pictures. The bigger free models allow about 20 questions a day and are often overloaded
 const TIMEOUT_MS = 14_000 // the page gives up after 15 seconds
 
-// Not on the live site until both features have passed their final test. The page and the routes ask this.
+// Not on the live site until the warning reader has passed a final test: in the first one it read 8 of 11 real warnings right. The page and the route ask this.
 export const aiIsOn = (): boolean => !!process.env.GEMINI_API_KEY && !process.env.VERCEL
 
 export interface Question { instructions: string; shape: object; text: string | null; jpeg: string | null }

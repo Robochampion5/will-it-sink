@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { askAi } from '@/lib/askAi'
 
 /** One question at a time. A late reply is dropped after a cancel, when the box goes away, or when the spot or the pin changes. */
-export function useAsk<T>(path: '/api/warning' | '/api/describe', spot?: unknown, pin?: unknown) {
+export function useAsk<T>(path: '/api/warning', spot?: unknown, pin?: unknown) {
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const running = useRef<AbortController | null>(null)
 
