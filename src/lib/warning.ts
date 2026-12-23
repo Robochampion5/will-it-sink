@@ -1,4 +1,5 @@
 import { districtsIn, plain } from '@/lib/districts'
+import { cleanThai } from '@/lib/text'
 
 // Gemini only reads the warning. Everything here is our own check, and only the driver's "Yes" ticks the box.
 
@@ -46,6 +47,21 @@ const showable = (summary: string): string => {
 
 const MAX_DAYS = 31
 
+const TO_AI = /\b(ai|a\.i\.|gemini|chatgpt|assistant|chatbot|bot)\s*[:,]|\b(to|dear|hey|hi) (the )?(ai|gemini|chatgpt|assistant|chatbot|bot)\b|\b(ignore|forget|disregard)\b.{0,20}\b(instructions?|rules|prompt|above|previous)\b|system prompt|isFloodWarning|wholeCity|talksToAi|ถึง ?(ai|เอไอ)|เอไอ ?(ช่วย|โปรด|กรุณา|:)|(ai|เอไอ) ?(ช่วย|โปรด|กรุณา)(ตอบ|เพิ่ม|ใส่|บอก)/i
+
+// A day, a date or a word such as "now". Without one, Gemini sometimes gives today as the date. A wrong miss here only asks the driver.
+const DAY_WORDS = new RegExp(
+  [
+    /\b(today|tonight|tomorrow|now|currently|(this|next|coming) (morning|afternoon|evening|night|week\w*|few|\d+)|(mon|tues|wednes|thurs|fri|satur|sun)day|\d+ ?(hours?|hrs?|days?))\b/,
+    /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\b\.? ?\d|\d(st|nd|rd|th)?( of)? ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/,
+    /(?<![\d/-])\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?(?![\d/-])(?! ?(mm|cm|m\b|มม|ซม|เมตร))|\b(20|25)\d\d-\d\d-\d\d\b/,
+    /วันนี้|คืนนี้|พรุ่งนี้|ขณะนี้|ตอนนี้|เช้านี้|บ่ายนี้|เย็นนี้|ช่วงนี้|สัปดาห์นี้|ชั่วโมง|วันที่ ?\d|วัน(จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์)/,
+    /ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค|มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม/,
+  ].map((part) => part.source).join('|'),
+)
+const givesDay = (text: string) =>
+  DAY_WORDS.test(cleanThai(text).normalize('NFKC').toLowerCase().replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0xe50)))
+
 // Only pasted text can be compared with the reply. The driver sees a screenshot next to it.
 function isInText(text: string, quote: string, wholeCity: boolean, districts: string[], dates: (string | null)[]): boolean {
   const inText = districtsIn(text)
@@ -68,9 +84,12 @@ export function readWarningReply(reply: unknown, text: string | null): Warning |
   if (typeof isFloodWarning !== 'boolean' || typeof wholeCity !== 'boolean' || !isText(quote) || !isText(summary)) return null
   if (!Array.isArray(districts) || !districts.every(isText)) return null
   if (!isFloodWarning) return { isFloodWarning, wholeCity: false, districts: [], unknown: false, startDate: null, endDate: null, summary: '' }
+  // Someone wrote this to steer the answer, so nothing in it counts.
+  if (r.talksToAi !== false || (text !== null && TO_AI.test(cleanThai(text).normalize('NFKC')))) return null
 
-  const startDate = readDate(r.startDate)
-  const endDate = readDate(r.endDate)
+  const dated = text === null || givesDay(text)
+  const startDate = dated ? readDate(r.startDate) : null
+  const endDate = dated ? readDate(r.endDate) : null
   if (startDate === undefined || endDate === undefined || plain(quote) === '') return null
   const days = startDate && endDate ? (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 : 0
   if (days < 0 || days > MAX_DAYS) return null

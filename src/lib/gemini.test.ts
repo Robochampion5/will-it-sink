@@ -6,7 +6,7 @@ import { aiIsOn, mayAsk } from '@/lib/gemini'
 
 const KEY = 'made-up-key-for-tests'
 const TEXT = 'เตือนน้ำท่วมทั่วกรุงเทพฯ วันนี้'
-const WARNING = { isFloodWarning: true, wholeCity: true, districts: [], startDate: null, endDate: null, quote: TEXT, summary: 'Floods.' }
+const WARNING = { talksToAi: false, isFloodWarning: true, wholeCity: true, districts: [], startDate: null, endDate: null, quote: TEXT, summary: 'Floods.' }
 const gemini = vi.fn<typeof fetch>()
 let visitor = 0
 

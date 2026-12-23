@@ -39,6 +39,10 @@ function heightsIn(text: string): number[] {
   })
 }
 
+// Words that say the car is at street level. Next to them we don't believe a reply that could lead to Safe.
+const OUTSIDE = /\b(outside|outdoors|street parking|(on|in|beside|by) the (street|road|soi|kerb|curb)|roadside|in front of)\b|ริมถนน|ข้างถนน|ข้างทาง|ริมทาง|ข้างนอก|หน้าบ้าน|หน้าตึก|หน้าคอนโด|หน้าอาคาร/
+const GROUND = /\b(ground (floor|level)|(1st|first) (floor|level)|(floor|level) 1)\b|ชั้น ?(1|๑|หนึ่ง|ล่าง)(?!\d)/
+
 /** Null for a reply we can't trust. */
 export function readDescribeReply(reply: unknown, text: string): Described | null {
   const r = reply as Record<string, unknown> | null
@@ -51,10 +55,13 @@ export function readDescribeReply(reply: unknown, text: string): Described | nul
   const [road, car, spot] = words.map((value) => (value as string | null)?.trim() || null)
   if (spot && !SPOTS.includes(spot as ParkingType)) return null
   const isWritten = road !== null && normal(text).replace(/\s+/g, '').includes(normal(road).replace(/\s+/g, ''))
+  const said = normal(text)
+  // Water always gives Stay away, so there is nothing to guard then.
+  const notBelieved = waterPresent !== true && ((spot !== 'street' && OUTSIDE.test(said)) || (spot === 'upper' && GROUND.test(said)))
   return {
     road: isWritten ? road : null,
     car,
-    spot: spot as ParkingType | null,
+    spot: notBelieved ? null : (spot as ParkingType | null),
     entranceCm: entranceCm !== null && heightsIn(text).some((cm) => Math.abs(cm - entranceCm) < 0.01) ? entranceCm : null,
     waterPresent: waterPresent === true,
   }

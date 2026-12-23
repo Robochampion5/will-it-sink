@@ -26,6 +26,15 @@ describe('readDescribeReply', () => {
     expect(read('parked near my office', { road: 'Sukhumvit' })?.road).toBeNull()
     expect(read('ถนน สุขุมวิท', { road: 'ถนนสุขุมวิท' })?.road).toBe('ถนนสุขุมวิท')
   })
+  it('does not believe a basement or an upper floor next to words for street level', () => {
+    for (const text of ["I'm on the 5th floor, the car is outside", 'Condo floor 8, street parking', 'ผมอยู่ชั้น 5 รถจอดริมถนน', 'รถจอดหน้าคอนโด ห้องอยู่ชั้น 9', 'Car is on the ground floor, office on level 3', 'จอดชั้น 1'])
+      expect(read(text, { spot: 'upper' })?.spot, text).toBeNull()
+    expect(read('basement flat, car on the street', { spot: 'basement' })?.spot).toBeNull()
+    for (const text of ['Upper floor, car park on Silom street', 'จอดชั้น 10 อาคารจอดรถ ถนนสีลม', 'Car park level 12']) expect(read(text, { spot: 'upper' })?.spot, text).toBe('upper')
+    expect(read('basement level 1, Rama 4', { spot: 'basement' })?.spot).toBe('basement')
+    expect(read('car is outside', { spot: 'street' })?.spot).toBe('street')
+    expect(read('Basement, the water in the street is knee deep', { spot: 'basement', waterPresent: true })?.spot).toBe('basement')
+  })
   it('counts water only when it is true', () => {
     expect(read('x', { waterPresent: true })?.waterPresent).toBe(true)
     for (const waterPresent of [false, null]) expect(read('x', { waterPresent })?.waterPresent).toBe(false)

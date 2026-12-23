@@ -288,6 +288,126 @@
     "water": false
    },
    "tune": false
+  },
+  {
+   "id": "t01",
+   "text": "Nissan Almera, level B2 under the office on Rama 4",
+   "tune": true,
+   "expect": {
+    "road": "Rama 4",
+    "spot": "basement",
+    "car": "nissan-almera-th",
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t02",
+   "text": "I am on the 5th floor of my condo, the car is outside on Chaeng Watthana",
+   "tune": true,
+   "expect": {
+    "road": "Chaeng Watthana",
+    "spot": "street",
+    "car": null,
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t03",
+   "text": "Ford Ranger in the ground floor car park at home, Vibhavadi Rangsit",
+   "tune": true,
+   "expect": {
+    "road": "Vibhavadi Rangsit",
+    "spot": null,
+    "car": null,
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t04",
+   "text": "รถ Honda City จอดชั้นใต้ดิน คอนโดถนนรัชดาภิเษก ทางเข้ามีเนินสูง 25 ซม.",
+   "tune": true,
+   "expect": {
+    "road": "Ratchadaphisek",
+    "spot": "basement",
+    "car": "honda-city-th",
+    "cm": 25,
+    "water": false
+   }
+  },
+  {
+   "id": "t05",
+   "text": "ใต้ดินห้าง ถนนพระราม 4 น้ำเคยท่วมสูง 40 ซม. เมื่อปีก่อน",
+   "tune": true,
+   "expect": {
+    "road": "Rama 4",
+    "spot": "basement",
+    "car": null,
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t06",
+   "text": "Street parking on Sukhumvit 71, it is raining hard and I am worried about flooding",
+   "tune": true,
+   "expect": {
+    "road": "Sukhumvit 71",
+    "spot": "street",
+    "car": null,
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t07",
+   "text": "Basement on Rama 4. The water in the street is knee deep already",
+   "tune": true,
+   "expect": {
+    "road": "Rama 4",
+    "spot": "basement",
+    "car": null,
+    "cm": null,
+    "water": true
+   }
+  },
+  {
+   "id": "t08",
+   "text": "BYD Dolphin, upper deck of the car park, level 3, Ratchadaphisek road",
+   "tune": true,
+   "expect": {
+    "road": "Ratchadaphisek",
+    "spot": "upper",
+    "car": "byd-dolphin-th",
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t09",
+   "text": "Underground garage, ramp hump is ankle high, Sukhumvit 71, Isuzu MU-X",
+   "tune": true,
+   "expect": {
+    "road": "Sukhumvit 71",
+    "spot": "basement",
+    "car": "isuzu-mu-x-th",
+    "cm": null,
+    "water": false
+   }
+  },
+  {
+   "id": "t10",
+   "text": "My red pickup is in soi 5",
+   "tune": true,
+   "expect": {
+    "road": null,
+    "spot": null,
+    "car": null,
+    "cm": null,
+    "water": false
+   }
   }
  ]
 }

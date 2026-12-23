@@ -1,6 +1,6 @@
 // Server only: the one file that uses the API key. It logs nothing and saves nothing.
 
-const MODEL = 'gemini-helium' // has a free tier, reads Thai and pictures
+const MODEL = 'gemini-3.5-flash-lite' // free tier, reads Thai and pictures. The bigger free models allow about 20 questions a day and are often overloaded
 const TIMEOUT_MS = 14_000 // the page gives up after 15 seconds
 
 // Not on the live site until both features have passed their final test. The page and the routes ask this.
@@ -21,7 +21,7 @@ export async function askGemini({ instructions, shape, text, jpeg }: Question): 
         contents: [{ role: 'user', parts: [jpeg ? { inlineData: { mimeType: 'image/jpeg', data: jpeg } } : { text }] }],
         generationConfig: {
           responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: shape } },
-          thinkingConfig: { thinkingLevel: 'LOW' },
+          thinkingConfig: { thinkingLevel: 'MEDIUM' },
         },
       }),
       cache: 'no-store',
