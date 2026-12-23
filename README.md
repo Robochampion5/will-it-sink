@@ -120,14 +120,15 @@ Optional: with a free `GEMINI_API_KEY` in `.env.local`, your own copy shows one 
 ## Limits
 
 - **On a street, every car in our list comes out "At risk" on all 185 roads.** Even the tallest one (23.5 cm) sits lower than the depth we plan
-  for. "Safe" is for upper floors, and for basements with a high enough entrance. What changes between cars is how many past floods reached them:
+  for. "Safe" is for upper floors, and for basements with a high enough entrance. On a road with only 1 or 2 flood days, that means higher
+  than the deepest flood on any road in our records plus 15 cm, which is 65 cm today. What changes between cars is how many past floods reached them:
   on Chaeng Watthana in Lak Si, 30 of 41 flood days for a Honda City, but 1 of 41 for a Ford Ranger XLT 4x4.
 - Flood depths for main roads in Bangkok only, mostly rounded to 5 cm. Smaller streets have only public reports, and people don't report every flood.
 - A record means the road flooded somewhere, not at every point on it.
 - Most car heights don't come from the makers. See [car details](docs/CARS.md).
 - We don't know if car parks have free spaces.
 - We can't check garage entrances of 1 metre or higher, or cars that sit more than 30 cm off the road.
-- 15 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. An open car park near one may look further from a flood road than it is.
+- 15 of the 185 roads couldn't be matched on the map, and part of Ratchadaphisek is missing. So the app may suggest an open car park close to one of them.
 - The Thai was written with AI and hasn't been checked by a native speaker yet.
 - It can't say when a flood will start. We trained a model to spot flood days from the forecast, and it did no better than a plain rain cutoff.
 

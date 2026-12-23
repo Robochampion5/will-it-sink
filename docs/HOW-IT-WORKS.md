@@ -22,7 +22,11 @@ Checked in this order. The first match wins.
 4. No flood record for the road:
    - Our model says "Higher than usual" for the spot: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
    - Any other level, or none: **At risk** if heavy rain or a warning is in place, otherwise **Not enough data**
-5. Your car is higher than the plan-for depth: **Safe** with 3 or more flood days on record, otherwise **At risk**
+5. Your car is higher than the plan-for depth:
+   - 3 or more flood days on record: **Safe**
+   - 1 or 2 flood days, in a basement: **Safe** only if the garage entrance is also higher than the deepest flood on any road in our
+     records plus 15 cm. That is 50 + 15 = 65 cm today, so 66 cm is Safe and 65 cm isn't. Otherwise **At risk**
+   - 1 or 2 flood days, on a street: **At risk**
 6. Anything else: **Remove now** if heavy rain or a warning is in place, otherwise **At risk**
 
 **Your car's height** is its ground clearance on a street, or the height of the garage entrance for a basement.
@@ -33,7 +37,7 @@ Checked in this order. The first match wins.
 in any district. The screen then says: "We have few records here, so we're being extra careful." The app still shows the
 real worst flood for that district.
 
-The README shows how we tested these margins.
+The README shows how we tested these margins. The 65 cm rule for basements isn't part of that test: we chose it after seeing the records.
 
 **Heavy rain** means 20 mm or more in the forecast for today or tomorrow. If the forecast can't load, the app says so and asks
 what your own weather app says.
@@ -67,8 +71,9 @@ Only 46 of 243 flood days had 20 mm or more in the forecast. That's why "At risk
 ## Safer parking
 
 The app suggests multi-storey car parks first, then the nearest. It leaves out underground and private ones, and
-open car parks close to a road that floods often. Many have no useful name on the map, so they show as "Multi-storey car park" or
-"Open car park" with a nearby road. Car parks within 200 m of each other count as one place, so only the first is shown. If two
+open car parks within 100 m of any road in our flood records, even one that flooded only once. 15 of the 185 roads and part of
+Ratchadaphisek aren't on our map, so it can't check those. Many car parks have no useful name on the map, so they show as "Multi-storey car park" or "Open car park"
+with a nearby road. Car parks within 200 m of each other count as one place, so only the first is shown. If two
 places would still have the same name, the app adds how far away each one is. It never suggests moving the car once water has arrived.
 
 ## Names
