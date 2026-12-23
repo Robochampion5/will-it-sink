@@ -278,7 +278,7 @@ def find_road(road, districts, index):
 
 
 def locate(roads, districts, index):
-    """Move matched roads onto the map. Returns the pieces of roads with 3+ flood days."""
+    """Move matched roads onto the map. Returns the pieces of every road that has flooded."""
     grid = defaultdict(set)  # a set: one road can have a record in several districts
     for road in roads:
         match = find_road(road, districts, index)
@@ -287,9 +287,8 @@ def locate(roads, districts, index):
         road.update(lat=match.lat, lon=match.lon, precision="road", roadEn=road["roadEn"] or english_road(road["roadTh"], match.name_en))
         if not match.in_district or match.kind == "soi":
             print(f"  check: {road['id']} ({match.kind}, in district: {match.in_district})")
-        if road["floodDays"] >= 3:
-            for piece in match.pieces:
-                grid[cell(middle(piece))].add(piece)
+        for piece in match.pieces:
+            grid[cell(middle(piece))].add(piece)
     return grid
 
 

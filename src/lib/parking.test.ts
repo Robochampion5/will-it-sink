@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { loadParking, loadRoads } from '@/lib/data'
+import { loadRoadLines } from '@/lib/roadLines'
 import { distanceText, findSafeParking } from '@/lib/parking'
 import type { ParkingPlace } from '@/lib/types'
 
@@ -208,4 +209,23 @@ describe('real car parks', () => {
     expect(violations).toEqual([])
     expect(results).toBeGreaterThan(0)
   })
+})
+
+// Works out the distance again from the lines on our map.
+it('never suggests an open car park within 100 m of a road that has flooded, even once', () => {
+  const metresTo = (p: ParkingPlace, [a, b]: [[number, number], [number, number]]) => {
+    const [ax, ay, bx, by] = [a, b].flatMap(([lat, lon]) => [
+      (lon - p.lon) * Math.cos((13.75 * Math.PI) / 180) * METRES_PER_DEGREE,
+      (lat - p.lat) * METRES_PER_DEGREE,
+    ])
+    const [dx, dy] = [bx - ax, by - ay]
+    const along = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)))
+    return Math.hypot(ax + along * dx, ay + along * dy)
+  }
+  const segments = Object.values(loadRoadLines()).flat().flatMap((line) => line.slice(1).map((b, i): [[number, number], [number, number]] => [line[i], b]))
+  const places = loadParking()
+  const suggested = new Map(loadRoads().flatMap((road) => findSafeParking(road, places)).filter((p) => !p.multistorey).map((p) => [p.id, p]))
+  expect(suggested.size).toBeGreaterThan(0)
+  // The lines on the map may be 3 m off, plus 1 m of rounding.
+  expect([...suggested.values()].filter((p) => segments.some((s) => metresTo(p, s) < 96)).map((p) => p.id)).toEqual([])
 })

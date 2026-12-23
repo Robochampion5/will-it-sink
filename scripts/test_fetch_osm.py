@@ -220,8 +220,9 @@ class FloodRoadDistance(unittest.TestCase):
         self.assertAlmostEqual(metres_from_flood_road(13.72 + 13 * M, 100.59, grid), 13, delta=1)
         self.assertIsNone(metres_from_flood_road(13.80, 100.52, grid))
 
-    def test_roads_with_under_3_flood_days_do_not_count(self):
-        self.assertIsNone(metres_from_flood_road(13.72, 100.52, self.pieces(floodDays=2)))
+    def test_a_road_that_flooded_only_once_counts(self):
+        for days in (1, 2):
+            self.assertEqual(metres_from_flood_road(13.72, 100.52, self.pieces(floodDays=days)), 0)
 
 
 class NearRoad(unittest.TestCase):
