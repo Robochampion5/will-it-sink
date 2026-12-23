@@ -14,7 +14,7 @@ Files made from them in `public/data/` are changed: grouped by road and day.
 Car parks, road positions, road lines and some English road names in `public/data/`: © OpenStreetMap contributors, ODbL.
 https://www.openstreetmap.org/copyright
 
-`flood-reports.json` in `public/data/` and `data/place-model.json`: made by us from public reports to Traffy Fondue, by NECTEC and the
+`flood-reports.json` in `public/data/` and `data/place-model.json`: made by me from public reports to Traffy Fondue, by NECTEC and the
 Bangkok Metropolitan Administration. https://bangkok.traffy.in.th
-Traffy Fondue asks people who use its open data to name this source. We found no named licence for it. The first file holds only totals for 100 m
+Traffy Fondue asks people who use its open data to name this source. I found no named licence for it. The first file holds only totals for 100 m
 squares and the second only the model's settings and scores: no report, comment, photo or address.
