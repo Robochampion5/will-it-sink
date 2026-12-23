@@ -178,6 +178,53 @@ describe('real roads', () => {
   })
 })
 
+describe('a high basement entrance on a road with 1 or 2 flood days', () => {
+  const cityWorstCm = Math.max(...loadRoads().map((r) => r.worstCm))
+  const once = { floodDays: 1, planWorstCm: 20 }
+  const at = (limitCm: number, change: Partial<AssessInput> = {}) => assess(input({ limitCm, road: once, cityWorstCm, ...change }))
+
+  it('is safe only above the deepest flood on any road plus 15 cm', () => {
+    expect(cityWorstCm).toBe(50)
+    for (const outlook of outlooks)
+      for (const floodDays of [1, 2]) {
+        const change = { outlook, road: { floodDays, planWorstCm: 20 } }
+        expect(at(66, change)).toEqual({ status: 'SAFE', planForCm: 65, marginCm: 15 })
+        expect(at(99.9, change).status).toBe('SAFE')
+        for (const cm of [35.1, 40, 60, 65]) expect(at(cm, change)).toEqual({ status: 'AT_RISK', planForCm: 35, marginCm: 15 })
+      }
+    expect(at(100).status).toBe('NOT_ENOUGH_DATA')
+    expect(at(90, { waterPresent: true }).status).toBe('STAY_AWAY')
+  })
+
+  it('follows the data, not a fixed 65 cm', () => {
+    expect(at(66, { cityWorstCm: 60 }).status).toBe('AT_RISK')
+    expect(at(75, { cityWorstCm: 60 }).status).toBe('AT_RISK')
+    expect(at(76, { cityWorstCm: 60 }).status).toBe('SAFE')
+  })
+
+  // A city figure below the road's own plan would be wrong too.
+  it.each([undefined, null, NaN, 0, -50, Infinity, -Infinity, '50', 10])('is never safe with a deepest flood of %s', (bad) => {
+    for (const cm of [36, 66, 90, 99.9]) expect(at(cm, { cityWorstCm: bad as number }).status).toBe('AT_RISK')
+  })
+
+  it('changes no answer for a street, 3 or more flood days or a road with no record', () => {
+    const others: Partial<AssessInput>[] = [
+      { parking: 'street' },
+      { parking: 'upper' },
+      { road: null },
+      { road: { floodDays: 0, planWorstCm: 0 } },
+      { road: { floodDays: 1, planWorstCm: NaN } },
+      { road: { floodDays: NaN, planWorstCm: 20 } },
+      ...[3, 4, 5, 41].map((floodDays) => ({ road: { floodDays, planWorstCm: 20 } })),
+    ]
+    for (const change of others)
+      for (const outlook of outlooks)
+        for (const placeLevel of [null, ...levels])
+          for (let cm = 0; cm <= 100; cm++)
+            expect(at(cm, { ...change, outlook, placeLevel })).toEqual(at(cm, { ...change, outlook, placeLevel, cityWorstCm: undefined }))
+  })
+})
+
 const levels: PlaceLevel[] = ['lower', 'average', 'higher']
 
 describe('a road with no record, and the place level', () => {

@@ -1,4 +1,5 @@
 import { assess, daysReached, limitFromCar } from '@/lib/assess'
+import { loadRoads } from '@/lib/data'
 import type { PlaceReports } from '@/lib/floodReports'
 import type { Forecast } from '@/lib/forecast'
 import { formatCm, heightMessages, readHeight, type HeightReading } from '@/lib/height'
@@ -47,6 +48,8 @@ export function heightOf({ parking, car, carHeight, garageHeight }: Spot): Heigh
   return { limitCm, problem: null, suggestCm: null }
 }
 
+const cityWorstCm = Math.max(...loadRoads().map((road) => road.worstCm))
+
 const forecastOutlook = (c: Conditions): Outlook => outlookFromRain(c.forecast?.rainMm ?? null, false)
 
 export function outlookNow(c: Conditions): Outlook {
@@ -78,6 +81,7 @@ export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null
     outlook: outlookNow(c),
     waterPresent: c.waterPresent,
     placeLevel: place?.level,
+    cityWorstCm,
   })
   const t = TEXT[lang].answer
   const say = (reason: string, details: string[]): Result =>
@@ -110,7 +114,10 @@ export function checkSpot(spot: Spot, c: Conditions, place?: PlaceReports | null
   const floodedTo = t.flooded(where, worst)
   const few = road.planWorstCm > road.worstCm ? [t.fewRecords] : []
 
-  if (status === 'SAFE') return say(t.safe(where, worst, mine), [...(c.officialWarning ? [] : [t.canLeaveIt]), ...few])
+  // With 1 or 2 flood days, only a garage entrance above the deepest flood in the city is safe.
+  const whySafe =
+    road.floodDays < 3 ? t.safeInCity(formatCm(cityWorstCm, lang), formatCm(limitCm, lang)) : t.safe(where, worst, mine)
+  if (status === 'SAFE') return say(whySafe, [...(c.officialWarning ? [] : [t.canLeaveIt]), ...few])
   if (status === 'REMOVE_NOW') return say(t.moveNow, [`${whyHigh(c, lang)} ${floodedTo}`, ...few])
 
   const atRisk = (reason: string) => say(reason, [t.floodsWithoutRain, ...few])

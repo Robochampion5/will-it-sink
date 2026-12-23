@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { assess } from '@/lib/assess'
 import { loadCars, loadRoads } from '@/lib/data'
 import type { PlaceReports } from '@/lib/floodReports'
@@ -411,5 +411,35 @@ describe('checkSpot with flood reports near the pin', () => {
 
   it('higher than usual never overrides water', () => {
     expect(checkSpot(street('unlisted'), wet, place('higher'))?.status).toBe('STAY_AWAY')
+  })
+})
+
+describe('a high garage entrance on Pracha Uthit in Thung Khru, which flooded once', () => {
+  const pracha = roads.find((r) => r.id === 'bangkok-thung-khru|ประชาอุทิศ') as RoadRecord
+  const reason = 'The deepest flood in our Bangkok road records was 50 cm. Your garage entrance is 90 cm high.'
+
+  it('is safe at 90 cm and says why, in both languages', () => {
+    expect(checkSpot(basement(pracha, '90'), dry)).toEqual(result('SAFE', 'Safe', reason, ['You can leave it where it is.']))
+    expect(checkSpot(basement(pracha, '90'), dry, null, 'th')?.reason).toBe(
+      'น้ำท่วมสูงสุดในบันทึกถนนกรุงเทพฯ ของเราคือ 50 ซม. ทางเข้าที่จอดรถของคุณสูง 90 ซม.',
+    )
+  })
+
+  it('does not say to leave the car there with an official warning', () => {
+    expect(checkSpot(basement(pracha, '90'), warned)).toEqual(result('SAFE', 'Safe', reason, []))
+  })
+
+  it('takes the deepest flood from the data', async () => {
+    const deeper = { ...roads[0], worstCm: 60 }
+    vi.resetModules()
+    vi.doMock('@/lib/data', () => ({ loadRoads: () => [...roads, deeper] }))
+    const fresh = await import('@/lib/result')
+    vi.doUnmock('@/lib/data')
+    expect(fresh.checkSpot(basement(pracha, '75'), dry)?.status).toBe('AT_RISK')
+    expect(fresh.checkSpot(basement(pracha, '76'), dry)?.reason).toContain('was 60 cm. Your garage entrance is 76 cm high.')
+  })
+
+  it.each([['40', 'AT_RISK'], ['65', 'AT_RISK'], ['66', 'SAFE'], ['99.9', 'SAFE'], ['100', 'NOT_ENOUGH_DATA']])('%s cm is %s', (height, status) => {
+    expect(checkSpot(basement(pracha, height), dry)?.status).toBe(status)
   })
 })

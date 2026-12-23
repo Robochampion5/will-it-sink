@@ -21,7 +21,7 @@ export const daysReached = (road: RoadRecord, limitCm: number): number =>
   road.floods.filter((flood) => reaches(flood.depthCm, limitCm)).length
 
 // The order matters: the first rule that matches wins.
-export function assess({ parking, limitCm, road, outlook, waterPresent, placeLevel }: AssessInput): Assessment {
+export function assess({ parking, limitCm, road, outlook, waterPresent, placeLevel, cityWorstCm }: AssessInput): Assessment {
   const withoutPlan = (status: Status): Assessment => ({ status, planForCm: null, marginCm: null })
 
   // Anything but a clear "no water" counts as water.
@@ -41,7 +41,14 @@ export function assess({ parking, limitCm, road, outlook, waterPresent, placeLev
   if (!road || marginCm === null) return withoutPlan(outlook === 'HIGH' ? 'AT_RISK' : 'NOT_ENOUGH_DATA')
 
   const planForCm = road.planWorstCm + marginCm
-  if (limitCm > planForCm) return { status: road.floodDays >= 3 ? 'SAFE' : 'AT_RISK', planForCm, marginCm }
+  if (limitCm > planForCm) {
+    if (road.floodDays >= 3) return { status: 'SAFE', planForCm, marginCm }
+    // 1 or 2 flood days say too little about this road. A garage entrance is safe only above the deepest flood on any
+    // road plus the margin. A missing or impossible figure fails the first comparison, so it never leads to SAFE.
+    if (parking === 'basement' && cityWorstCm && cityWorstCm >= road.planWorstCm && limitCm > cityWorstCm + marginCm)
+      return { status: 'SAFE', planForCm: cityWorstCm + marginCm, marginCm }
+    return { status: 'AT_RISK', planForCm, marginCm }
+  }
 
   return { status: outlook === 'HIGH' ? 'REMOVE_NOW' : 'AT_RISK', planForCm, marginCm }
 }

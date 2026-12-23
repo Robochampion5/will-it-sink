@@ -58,6 +58,8 @@ const en = {
     floodedOnce: (place: Value) => `${place} has flooded only once on record, so we can't call it safe.`,
     floodedTwice: (place: Value) => `${place} has flooded only twice on record, so we can't call it safe.`,
     safe: (place: Value, worst: Value, yours: Value) => `The worst flood on ${place} was ${worst}. That doesn't reach ${yours}.`,
+    safeInCity: (deepest: Value, height: Value) =>
+      `The deepest flood in our Bangkok road records was ${deepest}. Your garage entrance is ${height} high.`,
     canLeaveIt: 'You can leave it where it is.',
     floodsWithoutRain: 'Roads here can also flood on days with little rain in the forecast.',
     fewRecords: "We have few records here, so we're being extra careful.",
@@ -342,6 +344,7 @@ const th: Text = {
     floodedOnce: (place) => `${place} มีบันทึกน้ำท่วมเพียงครั้งเดียว เราจึงบอกไม่ได้ว่าปลอดภัย`,
     floodedTwice: (place) => `${place} มีบันทึกน้ำท่วมเพียงสองครั้ง เราจึงบอกไม่ได้ว่าปลอดภัย`,
     safe: (place, worst, yours) => `น้ำท่วมสูงสุดที่เคยบันทึกไว้ที่${place} คือ ${worst} ซึ่งไม่ถึง${yours}`,
+    safeInCity: (deepest, height) => `น้ำท่วมสูงสุดในบันทึกถนนกรุงเทพฯ ของเราคือ ${deepest} ทางเข้าที่จอดรถของคุณสูง ${height}`,
     canLeaveIt: 'จอดไว้ที่เดิมได้',
     floodsWithoutRain: 'ถนนแถวนี้ท่วมได้ แม้ในวันที่พยากรณ์ว่าฝนตกน้อย',
     fewRecords: 'ที่นี่มีบันทึกน้อย เราจึงประเมินอย่างระวังเป็นพิเศษ',
