@@ -79,16 +79,8 @@ function Chart({ road, limitCm, label }: { road: RoadRecord; limitCm: number | n
 
 export function FloodHistory({ spot }: { spot: Spot }) {
   const { lang, t } = useLang()
-  if (spot.road === null) return null
   const text = historyText(spot, lang)
-
-  if (spot.road === 'unlisted' || !text)
-    return (
-      <section className="panel hist">
-        <h2>{t.history.none}</h2>
-        <p className="sub">{t.history.noneNote}</p>
-      </section>
-    )
+  if (spot.road === null || spot.road === 'unlisted' || !text) return null
 
   return (
     <section className="panel hist">

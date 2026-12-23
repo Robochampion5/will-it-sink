@@ -37,7 +37,7 @@ export function Share({ spot, pin, answer }: { spot: Spot; pin: Pin | null; answ
   }
 
   return (
-    <div className="share">
+    <div className={pin && spot.road === 'unlisted' ? 'share compact' : 'share'}>
       {pin && (
         <label className="tick">
           <input

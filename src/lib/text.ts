@@ -130,8 +130,6 @@ const en = {
 
   // Flood history
   history: {
-    none: 'No floods on record',
-    noneNote: 'We have no flood record for this road. That does not mean it stays dry.',
     days: (place: Value, days: Value, since: Value) => `${place} has flooded on ${days} ${days === 1 ? 'day' : 'days'} since ${since}`,
     reached: (reached: Value, days: Value, yours: Value) =>
       `${reached} of ${days} past flood ${days === 1 ? 'day' : 'days'} here reached ${yours}'s height`,
@@ -434,8 +432,6 @@ const th: Text = {
 
   // Flood history
   history: {
-    none: 'ไม่มีบันทึกน้ำท่วม',
-    noneNote: 'เราไม่มีบันทึกน้ำท่วมของถนนนี้ แต่ไม่ได้แปลว่าถนนนี้จะไม่ท่วม',
     days: (place, days, since) => `${place} เคยท่วม ${days} วัน ตั้งแต่ปี ${since}`,
     reached: (reached, days, yours) => `ที่นี่เคยท่วม ${days} วัน มี ${reached} วันที่น้ำสูงถึงระดับ${yours}`,
     last: (date, worst) => `ท่วมล่าสุด: ${date} สูงสุด: ${worst}`,

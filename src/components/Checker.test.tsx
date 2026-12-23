@@ -350,7 +350,7 @@ describe('changing what is checked', () => {
     pick('Where is it parked?', '', "My road isn't listed")
     await settle()
     expect(status()).toBe('NOT_ENOUGH_DATA')
-    expect(screen.getByRole('heading', { name: 'No floods on record' })).toBeTruthy()
+    expect(main()).toContain('We have no flood record for this road')
     expect(mapProps().pin).toBeNull()
     expect(mapProps().places).toEqual([])
     expect(directions()).toHaveLength(0)

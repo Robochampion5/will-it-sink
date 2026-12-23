@@ -83,13 +83,9 @@ describe('FloodHistory', () => {
     expectAllDates(oneFlood)
   })
 
-  it('does not call an unlisted road dry', () => {
-    render(<FloodHistory spot={{ ...onStreet, road: 'unlisted' }} />)
-    expect(screen.getByRole('heading', { name: 'No floods on record' })).toBeTruthy()
-    expect(screen.getByText('We have no flood record for this road. That does not mean it stays dry.')).toBeTruthy()
-    expect(dots()).toHaveLength(0)
-    expect(limitLine()).toBeNull()
-    expect(details()).toBeNull()
+  it('shows nothing for an unlisted road: the answer already says there is no record', () => {
+    const { container } = render(<FloodHistory spot={{ ...onStreet, road: 'unlisted' }} />)
+    expect(container.textContent).toBe('')
   })
 
   it('draws every flood of every road inside the chart', () => {

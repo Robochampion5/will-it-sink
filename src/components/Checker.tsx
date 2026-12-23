@@ -178,7 +178,7 @@ export function Checker({ ai = false }: { ai?: boolean }) {
   // On a road without records this follows the map, where the tap happens. Otherwise it is extra, after the history.
   const nearbyFirst = !listed && nearby !== null
   const reportsPanel = !stay && (
-    <div className="history">
+    <div className={listed ? 'history' : 'history own-height'}>
       <PlaceReports text={nearby} reached={pin && roadsReachedText(spot, lang)} />
     </div>
   )
@@ -280,9 +280,11 @@ export function Checker({ ai = false }: { ai?: boolean }) {
                 {ai && !stay && <WarningReader notice={notice} onNotice={setNotice} district={district} spot={noticeSpot} />}
               </RainPanel>
             </div>
-            <div className="history">
-              <FloodHistory spot={spot} />
-            </div>
+            {listed && (
+              <div className="history">
+                <FloodHistory spot={spot} />
+              </div>
+            )}
             {!nearbyFirst && reportsPanel}
           </>
         )}

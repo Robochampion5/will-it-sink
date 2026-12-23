@@ -230,11 +230,16 @@ describe('read out after a tap', () => {
     await tap()
     expect(spoken()).toContain(HIGHER_TITLE)
   })
-  it('puts the panel before the flood history on an unlisted road', async () => {
+  it('shows no flood history panel on an unlisted road, and keeps it on a listed one', async () => {
     await unlistedWithCar()
     await tap()
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(titles.indexOf(HIGHER_TITLE)).toBeLessThan(titles.indexOf('No floods on record'))
+    expect(heading(HIGHER_TITLE)).toBeTruthy()
+    expect(document.querySelector('.hist')).toBeNull()
+    expect(document.querySelectorAll('main > .history')).toHaveLength(1)
+    expect(document.querySelector('.share.compact')).toBeTruthy()
+    await pickRoad(sukhumvit)
+    expect(document.querySelector('.hist')).toBeTruthy()
+    expect(document.querySelector('.share.compact')).toBeNull()
   })
 })
 
