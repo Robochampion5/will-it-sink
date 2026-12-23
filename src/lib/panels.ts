@@ -16,6 +16,8 @@ function dateParts(date: string, lang: Lang) {
   return { weekday: t.weekdays[day.getUTCDay()], shown: `${day.getUTCDate()} ${t.months[day.getUTCMonth()]} ${day.getUTCFullYear()}` }
 }
 
+export const dateText = (date: string, lang: Lang = 'en'): string => dateParts(date, lang).shown
+
 const listedRoad = ({ road }: Spot): RoadRecord | null => (road === 'unlisted' ? null : road)
 
 // The driver's car or garage entrance, as something a flood can reach.

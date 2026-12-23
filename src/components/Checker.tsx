@@ -13,6 +13,7 @@ import { forgetCar, rememberCar, rememberedCar } from '@/lib/rememberCar'
 import { carName, checkSpot, EMPTY_SPOT, exampleSpot, heightOf, type RainAnswer, type Spot } from '@/lib/result'
 import { readShare, shareHash, type Pin } from '@/lib/share'
 import { joinSentences } from '@/lib/text'
+import { Describe } from './Describe'
 import { FloodHistory } from './FloodHistory'
 import { useLang } from './LangContext'
 import { MapBoundary } from './MapBoundary'
@@ -23,6 +24,7 @@ import { Share } from './Share'
 import { SpotDrawing } from './SpotDrawing'
 import { StatusCard } from './StatusCard'
 import { TopBar } from './TopBar'
+import { judgeNotice, WarningReader, type Notice } from './WarningReader'
 
 const roads = loadRoads()
 const cars = loadCars()
@@ -89,12 +91,14 @@ function useFloodReports(road: Spot['road'], movedPin: Pin | null) {
   return reports
 }
 
-export function Checker() {
+/** ai: show the two boxes that ask Gemini. Everything else works without them. */
+export function Checker({ ai = false }: { ai?: boolean }) {
   const { lang, t } = useLang()
   const [spot, setSpot] = useState(EMPTY_SPOT)
   const [example, setExample] = useState(false)
   const [waterPresent, setWaterPresent] = useState(false)
-  const [officialWarning, setOfficialWarning] = useState(false)
+  const [warningTicked, setWarningTicked] = useState(false) // by hand
+  const [notice, setNotice] = useState<Notice | null>(null)
   const [movedPin, setMovedPin] = useState<Pin | null>(null)
   const { forecast, rainAnswer, setRainAnswer } = useRain()
   const [mapBroken, setMapBroken] = useState(false)
@@ -116,9 +120,10 @@ export function Checker() {
       setExample(false)
     }
     const car = rememberedCar(cars)
+    // With no car, the spot must stay the same object: a new one looks like a change and drops an open question.
     // Once, after mount: the prerendered page can't know the stored car.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSpot((now) => (now.car ? now : { ...now, car }))
+    if (car) setSpot((now) => (now.car ? now : { ...now, car }))
     openLink()
     window.addEventListener('hashchange', openLink)
     return () => window.removeEventListener('hashchange', openLink)
@@ -145,6 +150,18 @@ export function Checker() {
     forgetCar()
     setExample(false)
     setSpot((now) => ({ ...now, car: null }))
+  }
+
+  // A warning the reader read is judged again for each road and pin. The box unticks only when that warning is for
+  // somewhere else, and never if the driver ticked it.
+  // A moved pin can be in another district, so then the driver is asked.
+  const district = listed && !movedPin ? listed.districtEn : null
+  const noticeSpot = JSON.stringify([listed?.id, movedPin])
+  const noticeFits = notice?.used === true && judgeNotice(notice, district, noticeSpot) !== 'otherDistrict'
+  const officialWarning = warningTicked || noticeFits
+  const tickWarning = (ticked: boolean) => {
+    setWarningTicked(ticked)
+    if (!ticked) setNotice(null)
   }
 
   const conditions = { forecast, rainAnswer, officialWarning, waterPresent }
@@ -176,7 +193,22 @@ export function Checker() {
   return (
     <>
       {/* Only a car the driver picks is remembered, never the example's or a link's. */}
-      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} onPickCar={rememberCar} onForget={remembered ? forget : null} />
+      <TopBar roads={roads} cars={cars} spot={spot} onChange={change} onPickCar={rememberCar} onForget={remembered ? forget : null}>
+        {ai && !waterPresent && (
+          <Describe
+            roads={roads}
+            cars={cars}
+            spot={spot}
+            pin={movedPin}
+            onFill={(next) => {
+              setSpot(next)
+              if (next.road !== road) setMovedPin(null)
+              setExample(false)
+            }}
+            onWater={() => setWaterPresent(true)}
+          />
+        )}
+      </TopBar>
       <main>
         {/* Always on the page, so screen readers read out the first answer too. */}
         <p role="status" className="sr-only">
@@ -243,8 +275,10 @@ export function Checker() {
                 conditions={conditions}
                 loading={forecast === null}
                 onRainAnswer={setRainAnswer}
-                onWarning={setOfficialWarning}
-              />
+                onWarning={tickWarning}
+              >
+                {ai && !stay && <WarningReader notice={notice} onNotice={setNotice} district={district} spot={noticeSpot} />}
+              </RainPanel>
             </div>
             <div className="history">
               <FloodHistory spot={spot} />

@@ -1,0 +1,22 @@
+/* The two boxes that ask Google's AI. Same boxes and buttons as the rest. */
+@layer components {
+  .ai { display: grid; gap: 10px; min-width: 0; }
+  .ai:focus { outline: none; } /* focused by code only, when a pressed button goes away */
+  .ai > label { font-size: 14px; font-weight: 500; color: var(--color-sub); }
+  .ai textarea.box { height: auto; padding: 10px 14px; font-weight: 500; line-height: 1.4; resize: vertical; }
+  .ai .btn { margin: 0; }
+  .ai-open { min-height: 44px; font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; }
+  .ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ai-row:empty { display: none; }
+  .ai [role="status"] { display: grid; gap: 8px; overflow-wrap: anywhere; }
+  .ai [role="status"]:empty { display: none; }
+  .ai .ai-send { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+  .ai .ai-send:disabled { background: #fff; border-color: var(--color-line); color: var(--color-sub); cursor: default; }
+  .ai-file { position: relative; display: inline-flex; align-items: center; overflow: hidden; }
+  .ai-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .ai-file:focus-within { outline: 3px solid var(--color-water); outline-offset: 2px; }
+  .asks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+  /* The negative margin keeps the 44 px line from pushing the first screen down. */
+  .asks > .ai > .ai-open { margin-block: -10px; font-size: 15px; justify-self: start; }
+  .rainp .ai { margin-top: 8px; }
+}

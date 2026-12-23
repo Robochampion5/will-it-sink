@@ -3,8 +3,8 @@ import ts from 'typescript'
 import { expect, it } from 'vitest'
 
 // Every sentence on screen lives in text.ts. These files hold none that a driver sees:
-// developer errors (data.ts), words that search matches (search.ts) and link keys (share.ts).
-const SKIP = ['text.ts', 'data.ts', 'search.ts', 'share.ts']
+// developer errors (data.ts), words that search matches (search.ts), link keys (share.ts) and what we tell Gemini (prompts.ts), and district names (districts.ts).
+const SKIP = ['text.ts', 'data.ts', 'search.ts', 'share.ts', 'prompts.ts', 'districts.ts']
 // Names and required credits, and the English page title and description of the prerendered page.
 const ALLOWED = [
   'Will It Sink?',

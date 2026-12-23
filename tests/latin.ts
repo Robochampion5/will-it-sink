@@ -8,7 +8,7 @@ const THAI = /[\u0e00-\u0e7f]/
 
 const BRANDS = [
   'Will It Sink?', 'Data from OpenStreetMap', 'OpenStreetMap', 'OpenFreeMap', 'OpenMapTiles', 'ThaiFloodRisk.com',
-  'Open-Meteo', 'Traffy Fondue', 'CC BY 4.0', 'Google Maps', 'Gemini', 'Google', 'SUV', 'MPV',
+  'Open-Meteo', 'Traffy Fondue', 'CC BY 4.0', 'Google Maps', 'Gemini', 'Google', 'AI', 'SUV', 'MPV',
 ]
 
 const cars = data<CarName>('cars').flatMap(({ make, model }) => {

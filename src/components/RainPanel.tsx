@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { chanceText, rainBars, rainText } from '@/lib/panels'
 import type { Conditions, RainAnswer } from '@/lib/result'
 import { useLang } from './LangContext'
@@ -14,9 +15,10 @@ interface Props {
   loading: boolean
   onRainAnswer: (answer: RainAnswer) => void
   onWarning: (ticked: boolean) => void
+  children?: ReactNode // under the warning box
 }
 
-export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Props) {
+export function RainPanel({ conditions, loading, onRainAnswer, onWarning, children }: Props) {
   const { lang, t } = useLang()
   const { title, subtitle } = rainText(conditions, loading, lang)
   const chance = loading ? null : chanceText(conditions, lang)
@@ -60,6 +62,7 @@ export function RainPanel({ conditions, loading, onRainAnswer, onWarning }: Prop
         <input type="checkbox" checked={conditions.officialWarning} onChange={(e) => onWarning(e.target.checked)} />
         <span>{t.rain.warning}</span>
       </label>
+      {children}
     </section>
   )
 }

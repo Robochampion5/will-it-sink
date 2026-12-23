@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "next build && playwright test",
+    "test:e2e": "GEMINI_API_KEY=test next build && GEMINI_API_KEY=test playwright test",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
