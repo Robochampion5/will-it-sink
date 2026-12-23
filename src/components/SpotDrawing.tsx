@@ -50,14 +50,14 @@ function CarShape({ body, u, x, y, k = 1 }: { body: Car['body']; u: number; x: n
   )
 }
 
-// A measuring post, 0 to 100 cm.
+// A measuring post, 0 to 100 cm. Drawn after the water, or the water would cover its numbers.
 function Post({ x, narrow }: { x: number; narrow: boolean }) {
   return (
     <g>
       <rect x={x} y={Y - 104} width={16} height={104} fill="#fff" stroke={INK} strokeWidth={2} />
       {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={x + 1} y={Y - i * 20 - 10} width={14} height={10} fill={INK} />)}
       {(narrow ? [20, 60, 100] : [20, 40, 60, 80, 100]).map((n) => (
-        <text key={n} x={x + 22} y={Y - n + (narrow ? 8 : 5)} fontSize={narrow ? 22 : 16} fontWeight={600} fill={INK}>{n}</text>
+        <text key={n} x={x + 22} y={Y - n + (narrow ? 8 : 5)} fontSize={narrow ? 22 : 16} fontWeight={600} fill={INK} stroke="#fff" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{n}</text>
       ))}
     </g>
   )
@@ -125,8 +125,8 @@ export function SpotDrawing({ parking, body, limitCm, worstCm, drawingKey, carNa
     scene = (
       <>
         <CarShape body={body} u={u} x={x} y={Y} />
-        <Post x={post} narrow={narrow} />
         {worstCm !== null && <Water width={760} cm={worstCm} />}
+        <Post x={post} narrow={narrow} />
         {limit !== null && <Limit from={x - 34} to={x + length + (narrow ? 8 : 34)} cm={limit} />}
         <Ground />
       </>
@@ -139,8 +139,8 @@ export function SpotDrawing({ parking, body, limitCm, worstCm, drawingKey, carNa
       <>
         <rect x={420} y={Y - 132} width={340} height={14} fill={ROAD} />
         <CarShape body={body} u={u} x={478} y={Y + 25} k={0.5} />
-        <Post x={narrow ? 162 : 26} narrow={narrow} />
         {worstCm !== null && <Water width={300} cm={worstCm} />}
+        <Post x={narrow ? 162 : 26} narrow={narrow} />
         <rect data-testid="ground" x={0} y={Y} width={258} height={60} fill={ROAD} />
         <path d={`M257 ${Y}L276 ${Y - e}H324L348 ${Y}L560 ${Y + 26}H760V296H257Z`} fill={ROAD} />
         {flooded && <path data-testid="garage-water" d={`M300 ${Y - e}H324L348 ${Y}L560 ${Y + 26}H760V${Y - 6}H356L326 ${Y - worstCm}H300Z`} fill={WATER} fillOpacity={0.55} />}
@@ -157,8 +157,8 @@ export function SpotDrawing({ parking, body, limitCm, worstCm, drawingKey, carNa
         <CarShape body={body} u={u} x={x} y={floor} k={0.98} />
         <rect x={40} y={floor} width={620} height={13} fill="#445865" />
         {[60, 340, 622].map((px) => <rect key={px} x={px} y={floor + 13} width={18} height={50} fill="#7c8e9a" />)}
-        <Post x={post} narrow={narrow} />
         {worstCm !== null && <Water width={760} cm={worstCm} />}
+        <Post x={post} narrow={narrow} />
         <Ground />
       </>
     )

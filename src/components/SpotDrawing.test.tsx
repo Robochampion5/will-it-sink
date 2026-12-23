@@ -105,4 +105,16 @@ describe('SpotDrawing', () => {
     draw({ parking: 'basement', limitCm: 99.9 })
     expect(num('ground', 'y') - num('limit-line', 'data-y')).toBeCloseTo(99.9)
   })
+
+  it.each(['street', 'basement', 'upper'] as const)('%s: the water never covers the numbers on the scale', (parking) => {
+    const { container } = draw({ parking, limitCm: 90, worstCm: 20 })
+    const numbers = [...container.querySelectorAll('svg text')]
+    expect(numbers.map((n) => n.textContent)).toEqual(['20', '40', '60', '80', '100'])
+    for (const number of numbers) {
+      // Drawn later means drawn on top.
+      expect(screen.getByTestId('water').compareDocumentPosition(number) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(number.getAttribute('stroke')).toBe('#fff') // an outline, so the water line behind it doesn't cut through
+      expect(number.getAttribute('paint-order')).toBe('stroke')
+    }
+  })
 })
